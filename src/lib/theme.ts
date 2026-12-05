@@ -23,7 +23,6 @@ export const BRAND_FONTS = [
   { key: "jetbrains-mono", label: "JetBrains Mono", family: "JetBrains Mono", googleFontsSlug: "JetBrains+Mono:wght@400;500;600" },
 ] as const;
 
-export type BrandFontKey = (typeof BRAND_FONTS)[number]["key"];
 
 export function findBrandFont(key: string | null | undefined) {
   return BRAND_FONTS.find((f) => f.key === key) ?? null;

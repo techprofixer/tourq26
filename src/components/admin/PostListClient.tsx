@@ -3,19 +3,15 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import type { BlogPost } from "@/lib/content";
-import type { TechNewsPost } from "@/lib/tech-news-content";
 import { EntityListActions } from "@/components/admin/EntityListActions";
 import { AdminSearchBox } from "@/components/admin/AdminSearchBox";
 import { StatusPill } from "@/components/admin/EditorPanels";
 import { formatShortDate } from "@/lib/date-format";
 
 type Filter = "all" | "published" | "draft";
-type ListPost = BlogPost | TechNewsPost;
 
-/** Admin list for article-style content. Blog shows tags; tech news shows its category. */
-export type PostListProps =
-  | { kind: "blog"; posts: BlogPost[]; initialFilter?: Filter }
-  | { kind: "tech-news"; posts: TechNewsPost[]; initialFilter?: Filter };
+/** Admin list for article-style content. Shows blog tags. */
+export type PostListProps = { kind: "blog"; posts: BlogPost[]; initialFilter?: Filter };
 
 const LIST_KINDS = {
   blog: {
@@ -26,19 +22,10 @@ const LIST_KINDS = {
     searchPlaceholder: "Search title, slug, or tag…",
     deleteConfirm: "Delete this post? This cannot be undone.",
   },
-  "tech-news": {
-    adminBase: "/admin/tech-news",
-    apiBase: "/api/admin/content/tech-news",
-    noun: "stories",
-    labelColumn: "Category",
-    searchPlaceholder: "Search title, slug, or category…",
-    deleteConfirm: "Delete this story? This cannot be undone.",
-  },
 } as const;
 
-/** Tags for blog posts, the single category for tech-news stories. */
-function postLabels(post: ListPost): string[] {
-  return "category" in post ? [post.category] : (post.tags ?? []).slice(0, 4);
+function postLabels(post: BlogPost): string[] {
+  return (post.tags ?? []).slice(0, 4);
 }
 
 export function PostListClient({ kind, posts, initialFilter = "all" }: PostListProps) {
@@ -48,7 +35,7 @@ export function PostListClient({ kind, posts, initialFilter = "all" }: PostListP
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return (posts as ListPost[])
+    return posts
       .filter((p) => {
         const status = p.status ?? "published";
         if (filter !== "all" && status !== filter) return false;
@@ -63,7 +50,7 @@ export function PostListClient({ kind, posts, initialFilter = "all" }: PostListP
   }, [posts, query, filter]);
 
   const counts = useMemo(() => {
-    const published = (posts as ListPost[]).filter((p) => (p.status ?? "published") === "published").length;
+    const published = posts.filter((p) => (p.status ?? "published") === "published").length;
     return { all: posts.length, published, draft: posts.length - published };
   }, [posts]);
 

@@ -57,7 +57,6 @@ export const PUT = withAdmin(async (request: NextRequest) => {
     "/industries/[slug]",
     "/solutions/[slug]",
     "/technologies/[slug]",
-    "/tech-news/[slug]",
     "/freebies/[slug]",
     "/locations/[slug]",
     "/[...slug]",

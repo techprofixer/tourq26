@@ -47,7 +47,7 @@ export async function findInternalLinkSuggestions(input: {
   ]);
   if (queryTokens.size === 0) return [];
 
-  const [pages, blogPosts, caseStudies, techNewsPosts] = await Promise.all([
+  const [pages, blogPosts, caseStudies] = await Promise.all([
     withDbTimeout(
       prisma.page.findMany({
         where: { status: "PUBLISHED" },
@@ -65,13 +65,6 @@ export async function findInternalLinkSuggestions(input: {
     withDbTimeout(
       prisma.caseStudyPost.findMany({
         select: { slug: true, title: true, description: true, services: true },
-        take: 300,
-      }),
-    ).catch(() => []),
-    withDbTimeout(
-      prisma.techNewsPost.findMany({
-        where: { status: "published" },
-        select: { slug: true, title: true, description: true, focusKeyword: true },
         take: 300,
       }),
     ).catch(() => []),
@@ -95,12 +88,6 @@ export async function findInternalLinkSuggestions(input: {
       path: `/case-studies/${c.slug}`,
       anchor: c.title.trim(),
       tokens: new Set([...tokenize(c.title), ...tokenize(c.description ?? ""), ...c.services.flatMap(tokenize)]),
-    })),
-    ...techNewsPosts.map((n) => ({
-      title: n.title,
-      path: `/tech-news/${n.slug}`,
-      anchor: (n.focusKeyword || n.title).trim(),
-      tokens: new Set([...tokenize(n.title), ...tokenize(n.description ?? ""), ...tokenize(n.focusKeyword ?? "")]),
     })),
   ];
 

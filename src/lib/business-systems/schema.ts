@@ -45,4 +45,3 @@ export const auditLeadSchema = z.object({
   landingPage: z.string().trim().max(300).optional(),
 });
 
-export type AuditLeadInput = z.infer<typeof auditLeadSchema>;

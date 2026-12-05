@@ -27,7 +27,7 @@ export type SlugCollectionConfig<T extends SlugItem> = {
 };
 
 /**
- * Admin CRUD handlers for slug-keyed content collections (blog, tech news, case studies).
+ * Admin CRUD handlers for slug-keyed content collections (blog, case studies).
  * `collection` serves `/api/admin/content/<kind>`; `item` serves `/api/admin/content/<kind>/[slug]`.
  */
 export function createSlugCollectionRoutes<T extends SlugItem>(cfg: SlugCollectionConfig<T>) {

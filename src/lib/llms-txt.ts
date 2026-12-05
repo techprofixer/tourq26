@@ -2,7 +2,6 @@ import TurndownService from "turndown";
 import type { PageType } from "@prisma/client";
 import { publishedBlogPosts, readBlogPosts, readSiteContent } from "@/lib/content";
 import { readCaseStudies } from "@/lib/case-studies-content";
-import { publishedTechNewsPosts, readTechNewsPosts } from "@/lib/tech-news-content";
 import { getPageBlocks } from "@/lib/cms/pages";
 import { isIndexablePage } from "@/lib/cms/paths";
 import { getResolvedFeatureFlags } from "@/lib/feature-flags";
@@ -87,11 +86,10 @@ function cmsSections(pages: CmsPageRow[], base: string): string {
 export async function buildLlmsTxtBody(): Promise<string> {
   const site = await readSiteContent();
   const base = site.siteUrl.replace(/\/$/, "");
-  const [cmsPages, allBlog, caseStudies, techNews, flags] = await Promise.all([
+  const [cmsPages, allBlog, caseStudies, flags] = await Promise.all([
     loadCmsPages(base, false),
     readBlogPosts().then(publishedBlogPosts),
     readCaseStudies(),
-    readTechNewsPosts().then(publishedTechNewsPosts),
     getResolvedFeatureFlags(),
   ]);
   // Flag-gated sections redirect away when off, so they must not be advertised.
@@ -133,9 +131,6 @@ ${cmsSections(cmsPages, base)}${section(
   )}## Optional
 
 ${[
-    ...techNews
-      .slice(0, 30)
-      .map((p) => linkLine(p.title, `${base}/tech-news/${p.slug}`, p.description)),
     `- [Free resources](${base}/freebies): Downloadable checklists and templates`,
     `- [Sitemap](${base}/sitemap.xml): Every public URL`,
     `- [Privacy policy](${base}/privacy)`,

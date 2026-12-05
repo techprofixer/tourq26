@@ -5,7 +5,7 @@
 import type { CmsBlock } from "@/lib/cms/blocks";
 
 export type Severity = "error" | "warning" | "info";
-export type PageKind = "home" | "page" | "service" | "blog" | "case-study" | "tech-news";
+export type PageKind = "home" | "page" | "service" | "blog" | "case-study";
 
 export const PAGE_KIND_LABEL: Record<PageKind, string> = {
   home: "Home",
@@ -13,7 +13,6 @@ export const PAGE_KIND_LABEL: Record<PageKind, string> = {
   service: "Service",
   blog: "Blog",
   "case-study": "Case study",
-  "tech-news": "Tech news",
 };
 
 export type SeoIssue = { code: string; severity: Severity; message: string };
@@ -158,11 +157,10 @@ export type SeoHealthData = {
 };
 
 export async function loadSeoHealth(): Promise<SeoHealthData> {
-  const [{ readBlogPosts, publishedBlogPosts, readSiteContent }, { readCaseStudies }, tn, { servicePages }] =
+  const [{ readBlogPosts, publishedBlogPosts, readSiteContent }, { readCaseStudies }, { servicePages }] =
     await Promise.all([
       import("@/lib/content"),
       import("@/lib/case-studies-content"),
-      import("@/lib/tech-news-content"),
       import("@/data/services-content"),
     ]);
   const { seoTitle, fitDescription } = await import("@/lib/seo");
@@ -273,21 +271,8 @@ export async function loadSeoHealth(): Promise<SeoHealthData> {
         editHref: `/admin/case-studies/${c.slug}/edit`,
       });
     }
-    for (const n of tn.publishedTechNewsPosts(await tn.readTechNewsPosts())) {
-      inputs.push({
-        id: `news:${n.slug}`,
-        kind: "tech-news",
-        path: `/tech-news/${n.slug}`,
-        name: n.title,
-        title: t(n.seoTitle?.trim() || n.title),
-        description: fitDescription(n.description) ?? "",
-        hasImage: !!n.coverImage?.trim(),
-        hasFocusKeyword: !!n.focusKeyword?.trim(),
-        editHref: `/admin/tech-news/${n.slug}/edit`,
-      });
-    }
   } catch (e) {
-    notices.push(`Blog / case study / tech news content could not be read (${e instanceof Error ? e.message : "database unavailable"}).`);
+    notices.push(`Blog / case study content could not be read (${e instanceof Error ? e.message : "database unavailable"}).`);
   }
 
   return { reports: analyzePages(inputs), notices };

@@ -2,7 +2,6 @@ import { listPages } from "@/lib/cms/pages";
 import { servicePages } from "@/data/services-content";
 import { readCaseStudies } from "@/lib/case-studies-content";
 import { readBlogPosts, publishedBlogPosts } from "@/lib/content";
-import { readTechNewsPosts, publishedTechNewsPosts } from "@/lib/tech-news-content";
 
 export type RelatedLink = { title: string; description: string; href: string };
 export type RelatedLinkGroup = { key: string; heading: string; description: string; links: RelatedLink[] };
@@ -88,37 +87,21 @@ async function blogGroup(excludeSlug?: string): Promise<RelatedLinkGroup | null>
   };
 }
 
-async function techNewsGroup(excludeSlug?: string): Promise<RelatedLinkGroup | null> {
-  const posts = publishedTechNewsPosts(await readTechNewsPosts()).filter((p) => p.slug !== excludeSlug);
-  const links = posts
-    .slice(0, MAX_LINKS_PER_GROUP)
-    .map((p) => ({ title: p.title, description: p.excerpt || p.description, href: `/tech-news/${p.slug}` }));
-  if (links.length === 0) return null;
-  return {
-    key: "tech-news",
-    heading: "Tech news",
-    description: "Briefings on the same topics from our tech news desk.",
-    links,
-  };
-}
-
 /**
  * Automatic "related content" cards for the bottom of a page — services, industries, case
- * studies, blog posts, and tech news stories, so every published page/post/case-study gets
+ * studies, and blog posts, so every published page/post/case-study gets
  * internal links to the other content types without any manual linking work.
  */
 export async function getRelatedContentGroups(input: {
   path: string;
   blogSlug?: string;
   caseStudySlug?: string;
-  techNewsSlug?: string;
 }): Promise<RelatedLinkGroup[]> {
   const groups = await Promise.all([
     servicesGroup(input.path),
     industriesGroup(input.path),
     caseStudiesGroup(input.caseStudySlug),
     blogGroup(input.blogSlug),
-    techNewsGroup(input.techNewsSlug),
   ]);
   return groups.filter((g): g is RelatedLinkGroup => g !== null);
 }

@@ -130,29 +130,11 @@ export function WalletIcon({ className }: IconProps) {
   );
 }
 
-export function ZapIcon({ className }: IconProps) {
-  return (
-    <svg {...base} className={className}>
-      <path d="M12.5 3.5 6 13h4.5l-1 7.5 6.5-9.5H11.5l1-7.5Z" />
-    </svg>
-  );
-}
-
 export function TrendingUpIcon({ className }: IconProps) {
   return (
     <svg {...base} className={className}>
       <polyline points="4 16 9.5 10.5 13.5 14.5 20 7" />
       <polyline points="14.5 7 20 7 20 12.5" />
-    </svg>
-  );
-}
-
-export function PlugIcon({ className }: IconProps) {
-  return (
-    <svg {...base} className={className}>
-      <path d="M9 9V4.5M15 9V4.5" />
-      <rect x="7" y="9" width="10" height="6" rx="2" />
-      <path d="M12 15v2.5a3 3 0 0 1-3 3H7.5" />
     </svg>
   );
 }

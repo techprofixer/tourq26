@@ -64,10 +64,7 @@ export const TIMELINE_OPTIONS = [
   { value: "exploring", label: "Just exploring" },
 ] as const satisfies readonly Option[];
 
-export type BusinessType = (typeof BUSINESS_TYPE_OPTIONS)[number]["value"];
 export type TeamSize = (typeof TEAM_SIZE_OPTIONS)[number]["value"];
-export type CurrentProblem = (typeof CURRENT_PROBLEM_OPTIONS)[number]["value"];
-export type RequestedService = (typeof REQUESTED_SERVICE_OPTIONS)[number]["value"];
 export type Budget = (typeof BUDGET_OPTIONS)[number]["value"];
 export type Timeline = (typeof TIMELINE_OPTIONS)[number]["value"];
 

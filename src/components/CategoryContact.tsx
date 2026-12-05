@@ -12,7 +12,7 @@ import {
 
 /**
  * Per-category "contact us" block, rendered at the bottom of every page in a category (services,
- * solutions, industries, technologies, locations, case studies, blog, tech news). Each category has
+ * solutions, industries, technologies, locations, case studies, blog). Each category has
  * its own headline and pre-filled WhatsApp / email / form context, so the lead arrives already
  * labelled with what the visitor was reading.
  */

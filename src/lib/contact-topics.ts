@@ -41,8 +41,7 @@ export type CategoryKey =
   | "technologies"
   | "locations"
   | "case-studies"
-  | "blog"
-  | "tech-news";
+  | "blog";
 
 export const CONTACT_CATEGORIES: Record<
   CategoryKey,
@@ -90,12 +89,6 @@ export const CONTACT_CATEGORIES: Record<
     headline: "Got a question this article didn't answer?",
     blurb: "Ask the engineers who wrote it. Short questions are welcome — no sales call required.",
   },
-  "tech-news": {
-    label: "Tech news",
-    eyebrow: "HOW DOES THIS AFFECT YOUR STACK?",
-    headline: "Wondering what this means for your product?",
-    blurb: "Send us the context and we'll give you a practical read on risks and opportunities.",
-  },
 };
 
 const PATH_PREFIX_TO_CATEGORY: Record<string, CategoryKey> = {
@@ -106,7 +99,6 @@ const PATH_PREFIX_TO_CATEGORY: Record<string, CategoryKey> = {
   locations: "locations",
   "case-studies": "case-studies",
   blog: "blog",
-  "tech-news": "tech-news",
 };
 
 /** "/industries/healthcare" → "industries"; null for pages outside a category. */

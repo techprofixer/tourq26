@@ -56,7 +56,6 @@ const RESERVED_PREFIXES = [
   "freebies",
   "maintenance",
   "privacy",
-  "tech-news",
   "terms",
   "torqos",
   "_next",

@@ -4,11 +4,6 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "reac
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import type { BlogPost } from "@/lib/content";
-import {
-  TECH_NEWS_CATEGORIES,
-  type TechNewsCategory,
-  type TechNewsPost,
-} from "@/lib/tech-news-content";
 import { RichTextEditor } from "@/components/admin/RichTextEditor";
 import { BlogEditorInsights } from "@/components/admin/BlogEditorInsights";
 import { BlogPostPreview } from "@/components/admin/BlogPostPreview";
@@ -31,15 +26,13 @@ type PostStatus = "draft" | "published";
 const noopSubscribe = () => () => {};
 
 /**
- * Editor for article-style content (blog posts and tech-news stories). Everything that differs
- * between kinds lives in `POST_KINDS`; kind-specific fields (blog tags + content blocks + cover
- * alt/title, tech-news dek + category) are toggled by `kind`.
+ * Editor for article-style content (blog posts). Everything that differs
+ * between kinds lives in `POST_KINDS`; blog-specific fields (tags, content blocks, cover
+ * alt/title) are toggled by `kind`.
  */
-export type PostEditorProps =
-  | { kind: "blog"; post?: BlogPost; siteUrl: string; siteName: string }
-  | { kind: "tech-news"; post?: TechNewsPost; siteUrl: string; siteName: string };
+export type PostEditorProps = { kind: "blog"; post?: BlogPost; siteUrl: string; siteName: string };
 
-type DraftFields = Partial<BlogPost & TechNewsPost>;
+type DraftFields = Partial<BlogPost>;
 
 const POST_KINDS = {
   blog: {
@@ -53,18 +46,6 @@ const POST_KINDS = {
     focusKeywordPlaceholder: "e.g. mvp vs full product",
     seoHint: "Live Google and social previews. Generate meta from the post body anytime.",
     authorHint: "USED IN ARTICLE SCHEMA + AUTHOR BYLINE",
-  },
-  "tech-news": {
-    publicBase: "/tech-news",
-    adminBase: "/admin/tech-news",
-    apiBase: "/api/admin/content/tech-news",
-    backLabel: "← TECH NEWS",
-    newLabel: "New story",
-    kicker: "TECH NEWS",
-    titlePlaceholder: "Write a headline that names what changed…",
-    focusKeywordPlaceholder: "e.g. post-quantum tls",
-    seoHint: "Live Google and social previews. Generate meta from the story body anytime.",
-    authorHint: "USED IN ARTICLE SCHEMA + BYLINE",
   },
 } as const;
 
@@ -84,7 +65,6 @@ export function PostEditorForm(props: PostEditorProps) {
   const { kind, siteUrl, siteName } = props;
   const post: DraftFields | undefined = props.post;
   const cfg = POST_KINDS[kind];
-  const isBlog = kind === "blog";
 
   const router = useRouter();
   const isNew = !post;
@@ -111,9 +91,6 @@ export function PostEditorForm(props: PostEditorProps) {
   const [blocks, setBlocks] = useState<CmsBlock[]>(post?.blocks ?? parseBlocks(savedDraft?.blocks));
   const [coverAlt, setCoverAlt] = useState(post?.coverAlt ?? savedDraft?.coverAlt ?? "");
   const [coverTitle, setCoverTitle] = useState(post?.coverTitle ?? savedDraft?.coverTitle ?? "");
-  // Tech-news-only
-  const [dek, setDek] = useState(post?.dek ?? savedDraft?.dek ?? "");
-  const [category, setCategory] = useState<TechNewsCategory>(post?.category ?? savedDraft?.category ?? "AI & ML");
 
   const [saving, setSaving] = useState(false);
   const [pendingAction, setPendingAction] = useState<"draft" | "publish" | "save" | null>(null);
@@ -132,8 +109,8 @@ export function PostEditorForm(props: PostEditorProps) {
   const effectiveSlug = slugTouched ? slug : slugify(title);
   const effectiveReadTime = readTimeTouched ? readTime : readTimeFromWordCount(wordCount);
   const kindFields = useMemo(
-    () => (isBlog ? { tags, blocks, coverAlt, coverTitle } : { dek, category }),
-    [isBlog, tags, blocks, coverAlt, coverTitle, dek, category],
+    () => ({ tags, blocks, coverAlt, coverTitle }),
+    [tags, blocks, coverAlt, coverTitle],
   );
   // Body + content blocks — what the SEO / excerpt / tag AI prompts read.
   const bodyText = [stripHtmlToText(body), extractTextFromCmsBlocks(blocks)].filter(Boolean).join(" ");
@@ -232,8 +209,7 @@ export function PostEditorForm(props: PostEditorProps) {
 
   const bodyBrief = [
     description,
-    !isBlog && dek,
-    isBlog ? tags.length > 0 && `Tags: ${tags.join(", ")}` : `Category: ${category}`,
+    tags.length > 0 && `Tags: ${tags.join(", ")}`,
   ]
     .filter(Boolean)
     .join(". ");
@@ -322,23 +298,6 @@ export function PostEditorForm(props: PostEditorProps) {
                 />
               </Field>
 
-              {!isBlog ? (
-                <Field
-                  label="Dek"
-                  hint="Short subtitle shown between the headline and the excerpt."
-                  charCount={dek.length}
-                  softMax={140}
-                >
-                  <textarea
-                    value={dek}
-                    onChange={(e) => setDek(e.target.value)}
-                    rows={2}
-                    className="text-input"
-                    placeholder="One sentence on why this matters."
-                  />
-                </Field>
-              ) : null}
-
               <Field
                 label="Description (meta)"
                 hint="Shown in Google & social cards. 120–160 chars is ideal."
@@ -359,7 +318,7 @@ export function PostEditorForm(props: PostEditorProps) {
                   <AiGenerateButton<string>
                     task="longFormBody"
                     variant="inline"
-                    context={{ title, contentType: isBlog ? "blog post" : "tech news story", brief: bodyBrief }}
+                    context={{ title, contentType: "blog post", brief: bodyBrief }}
                     onResult={setBody}
                     disabled={!title.trim()}
                     extraFields={longFormExtraFields({
@@ -379,30 +338,28 @@ export function PostEditorForm(props: PostEditorProps) {
                 </div>
               </Field>
 
-              {isBlog ? (
-                <div>
-                  <label className="mono-label text-muted-foreground">CONTENT BLOCKS</label>
-                  <p className="mb-2 mt-1.5 text-[12.5px] text-muted-foreground">
-                    Optional. Add key takeaways, extra sections with images, feature cards, an FAQ or a call
-                    to action — they render after the body, in this order.
-                  </p>
-                  <BlockListEditor
-                    blocks={blocks}
-                    setBlocks={setBlocks}
-                    allowedTypes={BLOG_BLOCK_TYPES}
-                    pageTitle={title}
-                    pageContext={description || excerpt}
-                    focusKeyword={focusKeyword}
-                  />
-                </div>
-              ) : null}
+              <div>
+                <label className="mono-label text-muted-foreground">CONTENT BLOCKS</label>
+                <p className="mb-2 mt-1.5 text-[12.5px] text-muted-foreground">
+                  Optional. Add key takeaways, extra sections with images, feature cards, an FAQ or a call
+                  to action — they render after the body, in this order.
+                </p>
+                <BlockListEditor
+                  blocks={blocks}
+                  setBlocks={setBlocks}
+                  allowedTypes={BLOG_BLOCK_TYPES}
+                  pageTitle={title}
+                  pageContext={description || excerpt}
+                  focusKeyword={focusKeyword}
+                />
+              </div>
             </div>
           ) : null}
 
           {tab === "preview" ? (
             <BlogPostPreview
               title={title}
-              description={(!isBlog && dek) || description}
+              description={description}
               date={date}
               readTime={effectiveReadTime}
               authorName={authorName.trim()}
@@ -514,22 +471,6 @@ export function PostEditorForm(props: PostEditorProps) {
             ) : null}
           </Card>
 
-          {!isBlog ? (
-            <Card title="CATEGORY">
-              <select
-                value={category}
-                onChange={(e) => setCategory(e.target.value as TechNewsCategory)}
-                className="text-input text-[13px]"
-              >
-                {TECH_NEWS_CATEGORIES.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </select>
-            </Card>
-          ) : null}
-
           <Card title="SEO">
             <div className="flex gap-2">
               <button type="button" className="btn-base btn-secondary mb-3 w-full" onClick={generateSeo} disabled={noContent}>
@@ -582,21 +523,19 @@ export function PostEditorForm(props: PostEditorProps) {
               />
               <p className="mono-label mt-1 text-muted-foreground">USED FOR CONTENT-SCORE CHECKS ONLY</p>
             </SidebarField>
-            {isBlog ? (
-              <SidebarField label="TAGS">
-                <div className="mb-1 flex justify-end">
-                  <AiGenerateButton<{ keywords: string[] }>
-                    task="keywordSuggestions"
-                    variant="inline"
-                    label="Suggest"
-                    context={{ title, bodyText: bodyText || description }}
-                    onResult={({ keywords }) => setTags(Array.from(new Set([...tags, ...keywords])))}
-                    disabled={noContent}
-                  />
-                </div>
-                <TagInput value={tags} onChange={setTags} />
-              </SidebarField>
-            ) : null}
+            <SidebarField label="TAGS">
+              <div className="mb-1 flex justify-end">
+                <AiGenerateButton<{ keywords: string[] }>
+                  task="keywordSuggestions"
+                  variant="inline"
+                  label="Suggest"
+                  context={{ title, bodyText: bodyText || description }}
+                  onResult={({ keywords }) => setTags(Array.from(new Set([...tags, ...keywords])))}
+                  disabled={noContent}
+                />
+              </div>
+              <TagInput value={tags} onChange={setTags} />
+            </SidebarField>
             <SidebarField label="COVER IMAGE">
               <ImageUploadField
                 value={coverImage}
@@ -606,7 +545,7 @@ export function PostEditorForm(props: PostEditorProps) {
                   if (asset?.alt) setCoverAlt(asset.alt);
                   if (asset?.title) setCoverTitle(asset.title);
                 }}
-                meta={isBlog ? { alt: coverAlt, title: coverTitle } : undefined}
+                meta={{ alt: coverAlt, title: coverTitle }}
                 onMetaChange={({ alt, title: t }) => {
                   setCoverAlt(alt);
                   setCoverTitle(t);

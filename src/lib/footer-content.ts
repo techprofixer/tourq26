@@ -39,7 +39,6 @@ function getDefaultFooterContent(): FooterContent {
           { href: "/case-studies", label: "Case studies" },
           { href: "/blog", label: "Blog & guides" },
           { href: "/freebies", label: "Free templates" },
-          { href: "/tech-news", label: "Tech news" },
           { href: "/#testimonials", label: "Client voices" },
         ],
       },

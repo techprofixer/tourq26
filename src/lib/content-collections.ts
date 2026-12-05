@@ -1,8 +1,6 @@
 import { readBlogPosts, writeBlogPosts, type BlogPost } from "@/lib/content";
 import { normaliseBlogInput } from "@/lib/blog-server";
 import { slugify } from "@/lib/slug";
-import { readTechNewsPosts, writeTechNewsPosts, type TechNewsPost } from "@/lib/tech-news-content";
-import { normaliseTechNewsInput } from "@/lib/tech-news-server";
 import { readCaseStudies, writeCaseStudies, type CaseStudy } from "@/lib/case-studies-content";
 import { createSlugCollectionRoutes } from "@/lib/slug-collection-routes";
 
@@ -55,16 +53,6 @@ export const blogRoutes = createSlugCollectionRoutes<BlogPost>({
   label: "blog post",
   publicBase: "/blog",
   fallbackSlugPrefix: "post",
-});
-
-export const techNewsRoutes = createSlugCollectionRoutes<TechNewsPost>({
-  read: readTechNewsPosts,
-  write: writeTechNewsPosts,
-  normalise: normaliseTechNewsInput,
-  entityType: "tech-news",
-  label: "tech news story",
-  publicBase: "/tech-news",
-  fallbackSlugPrefix: "story",
 });
 
 export const caseStudyRoutes = createSlugCollectionRoutes<CaseStudy>({

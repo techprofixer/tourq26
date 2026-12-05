@@ -3,7 +3,7 @@
 import { clampText } from "@/lib/seo-generate";
 type Props = {
   siteUrl: string;
-  /** Full path including leading slash, e.g. `/tech-news/my-story`. Preferred over `slug`. */
+  /** Full path including leading slash, e.g. `/blog/my-post`. Preferred over `slug`. */
   path?: string;
   /** @deprecated Prefer `path`. Kept for older callers — treated as `/blog/{slug}`. */
   slug?: string;
@@ -11,7 +11,7 @@ type Props = {
   description: string;
   coverImage?: string;
   siteName: string;
-  /** Eyebrow label on the gradient fallback card, e.g. "BLOG" or "TECH NEWS". */
+  /** Eyebrow label on the gradient fallback card, e.g. "BLOG". */
   kicker?: string;
 };
 

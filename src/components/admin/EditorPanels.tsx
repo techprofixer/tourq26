@@ -1,4 +1,4 @@
-/** Shared building blocks for admin content editors (blog / case study / tech news / CMS pages)
+/** Shared building blocks for admin content editors (blog / case study / CMS pages)
  *  so every editor gets the same sidebar cards, rows and status pill. */
 
 export function StatusPill({ status }: { status: "draft" | "published" }) {

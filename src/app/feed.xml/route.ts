@@ -1,5 +1,4 @@
 import { publishedBlogPosts, readBlogPosts } from "@/lib/content";
-import { publishedTechNewsPosts, readTechNewsPosts } from "@/lib/tech-news-content";
 import { getSiteUrl } from "@/lib/site-url";
 import { readSiteContent } from "@/lib/content";
 import { getResolvedFeatureFlags } from "@/lib/feature-flags";
@@ -9,13 +8,12 @@ export const revalidate = 3600;
 const esc = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
 
-/** RSS 2.0 of the newest blog + tech-news posts — for feed readers, aggregators and AI crawlers. */
+/** RSS 2.0 of the newest blog posts — for feed readers, aggregators and AI crawlers. */
 export async function GET() {
-  const [baseUrl, site, blog, news, flags] = await Promise.all([
+  const [baseUrl, site, blog, flags] = await Promise.all([
     getSiteUrl(),
     readSiteContent(),
     readBlogPosts(),
-    readTechNewsPosts(),
     getResolvedFeatureFlags(),
   ]);
 
@@ -29,13 +27,6 @@ export async function GET() {
           category: "Blog",
         }))
       : []),
-    ...publishedTechNewsPosts(news).map((p) => ({
-      path: `/tech-news/${p.slug}`,
-      title: p.title,
-      description: p.excerpt || p.description,
-      date: p.dateUpdated ?? p.date,
-      category: p.category,
-    })),
   ]
     .map((i) => ({ ...i, ts: new Date(i.date).getTime() }))
     .filter((i) => !Number.isNaN(i.ts))

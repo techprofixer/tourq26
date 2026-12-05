@@ -3,7 +3,6 @@ import { publishedBlogPosts, readBlogPosts } from "@/lib/content";
 import { readCaseStudies } from "@/lib/case-studies-content";
 import { freebies } from "@/data/freebies";
 import { servicePages } from "@/data/services-content";
-import { publishedTechNewsPosts, readTechNewsPosts } from "@/lib/tech-news-content";
 import { getSiteUrl } from "@/lib/site-url";
 import { isIndexablePage } from "@/lib/cms/paths";
 import { getResolvedFeatureFlags } from "@/lib/feature-flags";
@@ -64,15 +63,13 @@ function toDate(value: string | undefined): Date | undefined {
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = (await getSiteUrl()).replace(/\/$/, "");
-  const [allBlogPosts, caseStudies, allTechNews, flags] = await Promise.all([
+  const [allBlogPosts, caseStudies, flags] = await Promise.all([
     readBlogPosts(),
     readCaseStudies(),
-    readTechNewsPosts(),
     getResolvedFeatureFlags(),
   ]);
   // Feature-flagged sections redirect to /feature-unavailable when off — never list redirecting URLs.
   const blogPosts = flags.marketing_blog ? publishedBlogPosts(allBlogPosts) : [];
-  const techNewsPosts = publishedTechNewsPosts(allTechNews);
 
   const newest = (dates: (Date | undefined)[]) =>
     dates.reduce<Date | undefined>((a, b) => (b && (!a || b > a) ? b : a), undefined);
@@ -112,12 +109,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
     { url: `${baseUrl}/freebies`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${baseUrl}/resources/glossary`, changeFrequency: "monthly", priority: 0.6 },
-    {
-      url: `${baseUrl}/tech-news`,
-      lastModified: newest(techNewsPosts.map((p) => toDate(p.dateUpdated ?? p.date))),
-      changeFrequency: "weekly",
-      priority: 0.82,
-    },
     { url: `${baseUrl}/privacy`, changeFrequency: "yearly", priority: 0.3 },
     { url: `${baseUrl}/terms`, changeFrequency: "yearly", priority: 0.3 },
   ];
@@ -142,14 +133,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     changeFrequency: "monthly" as const,
     priority: 0.75,
     images: absoluteImage(baseUrl, c.coverImage),
-  }));
-
-  const techNewsUrls: MetadataRoute.Sitemap = techNewsPosts.map((item) => ({
-    url: `${baseUrl}/tech-news/${item.slug}`,
-    lastModified: toDate(item.dateUpdated ?? item.date),
-    changeFrequency: "weekly" as const,
-    priority: 0.72,
-    images: absoluteImage(baseUrl, item.coverImage),
   }));
 
   /** Published, indexable, self-canonical CMS pages (authoritative over the static fallbacks). */
@@ -201,7 +184,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...caseStudyUrls,
     ...freebieUrls,
     ...blogUrls,
-    ...techNewsUrls,
   ]) {
     const safeUrl = xmlSafeUrl(entry.url);
     if (!safeUrl) continue;

@@ -46,7 +46,7 @@ npm start
 - **Breadcrumbs** on about, contact, blog, freebies, privacy, terms.
 - **`robots.txt`:** allows public pages; **disallows `/admin` and `/api/`**.
 - **`/llms.txt`:** curated Markdown index for LLMs/agents ([llmstxt.org](https://llmstxt.org/) shape); built from **Site & SEO** URL + copy via `src/lib/llms-txt.ts` and `src/app/llms.txt/route.ts`. Listed in **`sitemap.xml`** for discovery.
-- **`sitemap.xml`** built from Site URL + CMS pages + blog + tech news + case studies + freebies + **`/llms.txt`**.
+- **`sitemap.xml`** built from Site URL + CMS pages + blog + case studies + freebies + **`/llms.txt`**.
 - **404** uses `noindex`.
 
 ### Security model
@@ -64,13 +64,13 @@ npm start
 | `POST /api/contact` | Contact form submission |
 | `POST /api/business-systems/audit` | Business-systems audit lead |
 | `POST /api/chat`, `POST /api/chat/feedback` | RAG chat assistant (feature-flagged) |
-| `/api/admin/content/*` | Site, home, footer, navigation, brand, pricing, testimonials, blog, tech news, case studies |
+| `/api/admin/content/*` | Site, home, footer, navigation, brand, pricing, testimonials, blog, case studies |
 | `/api/admin/cms/*` | CMS pages, entities (services, solutions, industries, technologies, locations), link suggestions |
 | `/api/admin/{media,knowledge-base,leads,redirects,feature-flags,ai}` | Admin tools |
 
 ## Structure
 
-- `src/app/` — Marketing pages, blog, tech news, case studies, freebies, entity hubs (services, solutions, industries, technologies, locations), business-systems funnel, `admin/**`, `api/**`, robots, sitemap, `llms.txt`
+- `src/app/` — Marketing pages, blog, case studies, freebies, entity hubs (services, solutions, industries, technologies, locations), business-systems funnel, `admin/**`, `api/**`, robots, sitemap, `llms.txt`
 - `src/proxy.ts` — DB-backed redirects, maintenance mode, feature flags, admin API guard
 - `src/components/` — Marketing UI, `cms/*` (block renderer, CMS page view), `admin/*`
 - `src/lib/` — Content access, CMS, auth, SEO, RAG (`rag/*`)
