@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { ogLogoDataUri } from "@/lib/og-logo";
 import { getTechNewsPostBySlug } from "@/lib/tech-news-content";
 
 export const alt = "Tech news article";
@@ -6,6 +7,7 @@ export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
+  const logo = await ogLogoDataUri();
   const { slug } = await params;
   const article = await getTechNewsPostBySlug(slug);
   const title = article?.title ?? "Tech news";
@@ -26,8 +28,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <span style={{ fontSize: 28, fontWeight: 800, color: "#fff" }}>torq</span>
-          <span style={{ fontSize: 28, fontWeight: 800, color: "#f59e0b" }}>studio</span>
+          <img src={logo} alt="" height={44} style={{ height: 44 }} />
           <span style={{ fontSize: 18, color: "#64748b", marginLeft: 12 }}>Tech news</span>
         </div>
         <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center", gap: 20 }}>

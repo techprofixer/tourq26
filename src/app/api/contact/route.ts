@@ -71,6 +71,6 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: true });
   } catch (e) {
     console.error("Contact submission error:", e);
-    return jsonError(500, "Something went wrong. Please try again or email us at contact@torqstudio.com.");
+    return jsonError(500, "Something went wrong. Please try again or email us at connect@torqstudio.com.");
   }
 }

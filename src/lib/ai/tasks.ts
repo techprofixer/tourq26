@@ -69,6 +69,7 @@ export const TASK_LABELS: Record<string, string> = {
   heroCopy: "Hero section",
   ctaCopy: "Call to action",
   itemCopy: "Card copy",
+  sectionCopy: "Section intro",
   faqItem: "FAQ entry",
   shortCopy: "Short copy",
   polishQuote: "Polish testimonial",
@@ -85,6 +86,7 @@ export const TASK_FIELDS: Record<string, string[]> = {
   heroCopy: ["Eyebrow", "Heading", "Subheading"],
   ctaCopy: ["Heading", "Body", "Button label"],
   itemCopy: ["Title", "Description"],
+  sectionCopy: ["Eyebrow", "Heading", "Intro"],
   faqItem: ["Question", "Answer"],
   shortCopy: ["Text"],
   polishQuote: ["Quote", "Result tag"],
@@ -205,6 +207,7 @@ export type TaskName =
   | "heroCopy"
   | "ctaCopy"
   | "itemCopy"
+  | "sectionCopy"
   | "faqItem"
   | "shortCopy"
   | "polishQuote"
@@ -310,6 +313,18 @@ export const TASKS: Record<TaskName, TaskDef> = {
     buildBrief: (context) =>
       `Write one ${ctx(context, "kind") || "feature"} card for the theme: ${ctxOrNone(context, "theme")}.${avoidRepeating(context)}`,
     responseContract: `Return JSON: { "title": string (2-5 words), "description": string (one sentence, ~15-25 words, concrete outcome not adjectives) }.`,
+  },
+  sectionCopy: {
+    mode: "object",
+    system: HOUSE_VOICE,
+    schema: z.object({
+      eyebrow: z.string(),
+      heading: z.string(),
+      intro: z.string(),
+    }),
+    buildBrief: (context) =>
+      `Write the intro copy for the "${ctx(context, "section")}" section of a software studio's homepage.\nWhat the section contains: ${ctxOrNone(context, "items", 1500)}\nCurrent heading (improve on it, keep any facts it states): ${ctxOrNone(context, "currentHeading", 300)}\nCurrent intro: ${ctxOrNone(context, "currentIntro", 600)}`,
+    responseContract: `Return JSON: { "eyebrow": string (2-4 words, uppercase label above the heading), "heading": string (one complete sentence naming the outcome or promise, up to ~12 words), "intro": string (1-2 complete sentences, ~25-40 words, concrete and specific to what the section contains) }.`,
   },
   faqItem: {
     mode: "object",

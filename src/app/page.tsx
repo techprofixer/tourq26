@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import type { Metadata } from "next";
 import MarketingHeader from "@/components/MarketingHeader";
 import Hero from "@/components/Hero";
@@ -16,7 +17,7 @@ import HomePageContent from "@/components/HomePageContent";
 import Footer from "@/components/Footer";
 import JsonLd from "@/components/JsonLd";
 import { readTestimonials, readSiteContent } from "@/lib/content";
-import { readHomeContent, isOfferBannerLive, customHomeJsonLd } from "@/lib/home-content";
+import { readHomeContent, isOfferBannerLive, customHomeJsonLd, type HomeSectionKey } from "@/lib/home-content";
 import { readCaseStudies } from "@/lib/case-studies-content";
 import { webPageJsonLd, faqPageJsonLd, DEFAULT_OG_IMAGE } from "@/lib/seo";
 import { getEntityCatalogCards } from "@/lib/entity-catalog";
@@ -54,7 +55,9 @@ export async function generateMetadata(): Promise<Metadata> {
             siteName: site.siteName,
             title: ogTitle || site.ogTitle,
             description: ogDescription || site.ogDescription,
-            images: [ogImage ? { url: ogImage, width: 1200, height: 630, alt: ogTitle || site.ogTitle } : DEFAULT_OG_IMAGE],
+            images: [
+              ogImage ? { url: ogImage, width: 1200, height: 630, alt: ogTitle || site.ogTitle } : DEFAULT_OG_IMAGE,
+            ],
           },
           twitter: {
             card: "summary_large_image" as const,
@@ -79,9 +82,7 @@ export default async function Home() {
     getEntityCatalogCards("INDUSTRY"),
   ]);
   // Admin-written FAQ wins; otherwise build from the service pages so there is always something real.
-  const faqs = home.faqItems.length
-    ? home.faqItems
-    : servicePages.flatMap((p) => p.faqs.slice(0, 2)).slice(0, 10);
+  const faqs = home.faqItems.length ? home.faqItems : servicePages.flatMap((p) => p.faqs.slice(0, 2)).slice(0, 10);
   const siteUrl = site.siteUrl.replace(/\/$/, "");
   const servicesLd = {
     "@context": "https://schema.org",
@@ -104,6 +105,58 @@ export default async function Home() {
   const customLd = customHomeJsonLd(home.seoJsonLdCustom);
 
   const bannerActive = isOfferBannerLive(home);
+
+  const bodySections: Record<HomeSectionKey, React.ReactNode> = {
+    services: home.servicesEnabled ? (
+      <Services
+        servicesEyebrow={home.servicesEyebrow}
+        servicesHeading={home.servicesHeading}
+        servicesIntro={home.servicesIntro}
+        servicesItems={home.servicesItems}
+      />
+    ) : null,
+    caseStudies: home.caseStudiesEnabled ? (
+      <CaseStudies
+        caseStudiesEyebrow={home.caseStudiesEyebrow}
+        caseStudiesHeading={home.caseStudiesHeading}
+        caseStudiesIntro={home.caseStudiesIntro}
+        items={caseStudies}
+      />
+    ) : null,
+    whyUs: home.whyUsEnabled ? (
+      <WhyChooseUs
+        whyUsEyebrow={home.whyUsEyebrow}
+        whyUsHeading={home.whyUsHeading}
+        whyUsIntro={home.whyUsIntro}
+        whyUsItems={home.whyUsItems}
+      />
+    ) : null,
+    process: home.processEnabled ? (
+      <Process
+        eyebrow={home.processEyebrow}
+        heading={home.processHeading}
+        intro={home.processIntro}
+        steps={home.processSteps}
+      />
+    ) : null,
+    industries: home.industriesEnabled ? (
+      <Industries
+        items={industries}
+        eyebrow={home.industriesEyebrow}
+        heading={home.industriesHeading}
+        intro={home.industriesIntro}
+      />
+    ) : null,
+    testimonials: home.testimonialsEnabled ? (
+      <Testimonials
+        items={testimonials}
+        eyebrow={home.testimonialsEyebrow}
+        heading={home.testimonialsHeading}
+        intro={home.testimonialsIntro}
+      />
+    ) : null,
+    faq: home.faqEnabled ? <Faq items={faqs} heading={home.faqHeading} intro={home.faqIntro} /> : null,
+  };
 
   return (
     <>
@@ -141,49 +194,9 @@ export default async function Home() {
         {home.offersEnabled ? (
           <Offers offersHeading={home.offersHeading} offersIntro={home.offersIntro} offersItems={home.offersItems} />
         ) : null}
-        <Services
-          servicesEyebrow={home.servicesEyebrow}
-          servicesHeading={home.servicesHeading}
-          servicesIntro={home.servicesIntro}
-          servicesItems={home.servicesItems}
-        />
-        <CaseStudies
-          caseStudiesEyebrow={home.caseStudiesEyebrow}
-          caseStudiesHeading={home.caseStudiesHeading}
-          caseStudiesIntro={home.caseStudiesIntro}
-          items={caseStudies}
-        />
-        <WhyChooseUs
-          whyUsEyebrow={home.whyUsEyebrow}
-          whyUsHeading={home.whyUsHeading}
-          whyUsIntro={home.whyUsIntro}
-          whyUsItems={home.whyUsItems}
-        />
-        {home.processEnabled ? (
-          <Process
-            eyebrow={home.processEyebrow}
-            heading={home.processHeading}
-            intro={home.processIntro}
-            steps={home.processSteps}
-          />
-        ) : null}
-        {home.industriesEnabled ? (
-          <Industries
-            items={industries}
-            eyebrow={home.industriesEyebrow}
-            heading={home.industriesHeading}
-            intro={home.industriesIntro}
-          />
-        ) : null}
-        {home.testimonialsEnabled ? (
-          <Testimonials
-            items={testimonials}
-            eyebrow={home.testimonialsEyebrow}
-            heading={home.testimonialsHeading}
-            intro={home.testimonialsIntro}
-          />
-        ) : null}
-        {home.faqEnabled ? <Faq items={faqs} heading={home.faqHeading} intro={home.faqIntro} /> : null}
+        {home.sectionOrder.map((key) => (
+          <Fragment key={key}>{bodySections[key]}</Fragment>
+        ))}
         <CTA
           ctaEyebrow={home.ctaEyebrow}
           ctaHeading={home.ctaHeading}

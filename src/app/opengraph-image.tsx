@@ -1,10 +1,12 @@
 import { ImageResponse } from "next/og";
+import { ogLogoDataUri } from "@/lib/og-logo";
 
 export const alt = "Torq Studio | Your Trusted Technology Partner";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
 export default async function OgImage() {
+  const logo = await ogLogoDataUri();
   return new ImageResponse(
     (
       <div
@@ -27,12 +29,7 @@ export default async function OgImage() {
             marginBottom: 24,
           }}
         >
-          <span style={{ fontSize: 48, fontWeight: 800, color: "#fff" }}>
-            torq
-          </span>
-          <span style={{ fontSize: 48, fontWeight: 800, color: "#f59e0b" }}>
-            studio
-          </span>
+          <img src={logo} alt="" height={96} style={{ height: 96 }} />
         </div>
         <div
           style={{

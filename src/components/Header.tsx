@@ -146,7 +146,7 @@ export default function Header({
         >
           {activeLogo ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={activeLogo} alt="" className="h-7 w-auto" />
+            <img src={activeLogo} alt="Torq Studio" className="h-8 w-auto" />
           ) : (
             <>
               torq<span className="brand-gradient-text">.studio</span>

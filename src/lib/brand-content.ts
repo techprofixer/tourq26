@@ -1,3 +1,4 @@
+import { DEFAULT_LOGO_URL, DEFAULT_LOGO_DARK_URL } from "@/lib/brand-assets";
 import { prisma, readSingletonSetting, writeSingletonSetting, SINGLETON_KEY } from "@/lib/db";
 
 export const BRAND_FIELDS = [
@@ -35,8 +36,8 @@ export type BrandContent = {
 
 function getDefaultBrandContent(): BrandContent {
   return {
-    logoUrl: "",
-    logoDarkUrl: "",
+    logoUrl: DEFAULT_LOGO_URL,
+    logoDarkUrl: DEFAULT_LOGO_DARK_URL,
     faviconUrl: "",
     colorPrimary: "",
     colorAccent: "",

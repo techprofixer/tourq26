@@ -72,6 +72,36 @@ function addLine(value: string, line: string): string {
   return value.trim() ? `${value.replace(/\s+$/, "")}\n${line}` : line;
 }
 
+/** Click-to-add steering lines for short marketing copy (section intros, hero, CTA, banners). */
+export const COPY_TONE_SUGGESTIONS = [
+  "Confident and direct",
+  "Warm and friendly",
+  "Technical and precise",
+  "Outcome-focused (lead with the result)",
+  "Short and punchy",
+  "Speak to founders and CTOs",
+  "Speak to operations and finance leads",
+  "Mention fixed-scope, weekly delivery",
+];
+
+/** Tone/focus + avoid controls shared by every homepage copy generator. */
+export const COPY_EXTRA_FIELDS: ExtraField[] = [
+  {
+    key: "tone",
+    label: "Tone & focus",
+    type: "textarea",
+    placeholder: "Optional — pick suggestions below or type your own steer",
+    suggestions: COPY_TONE_SUGGESTIONS,
+  },
+  {
+    key: "avoid",
+    label: "Avoid",
+    type: "textarea",
+    placeholder: "e.g. no pricing, no buzzwords",
+    suggestions: AVOID_SUGGESTIONS,
+  },
+];
+
 /** Keyword / length / avoid controls for the `longFormBody` task. */
 export function longFormExtraFields({
   primaryKeyword = "",

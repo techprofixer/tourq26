@@ -10,6 +10,7 @@ import AnalyticsClickTracker from "@/components/AnalyticsClickTracker";
 import UtmCapture from "@/components/UtmCapture";
 import { isFeatureEnabled } from "@/lib/feature-flags";
 import { readBrandContent } from "@/lib/brand-content";
+import { absoluteAssetUrl } from "@/lib/brand-assets";
 import { buildThemeVars, themeFontSlugs, themeVarsToCss } from "@/lib/theme";
 import JsonLd from "@/components/JsonLd";
 import { INDEXABLE_ROBOTS, organizationId, websiteId, organizationJsonLd as organizationJsonLdFor } from "@/lib/seo";
@@ -120,7 +121,7 @@ export default async function RootLayout({
     siteUrl,
     siteName: site.siteName,
     description: site.defaultDescription,
-    logo: brand.logoUrl || `${siteUrl}/opengraph-image`,
+    logo: absoluteAssetUrl(siteUrl, brand.logoUrl || "/opengraph-image"),
     sameAs: site.sameAs,
     org: site.org,
   });

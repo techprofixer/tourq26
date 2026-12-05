@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { readFooterContent } from "@/lib/footer-content";
+import { readBrandContent } from "@/lib/brand-content";
 
 /**
  * Footer (DESIGN.md → footer + footer-wordmark-banner).
@@ -10,7 +11,7 @@ import { readFooterContent } from "@/lib/footer-content";
  */
 
 export default async function Footer() {
-  const { blurb, tagline, columns: navColumns } = await readFooterContent();
+  const [{ blurb, tagline, columns: navColumns }, brand] = await Promise.all([readFooterContent(), readBrandContent()]);
   const year = new Date().getFullYear();
 
   return (
@@ -29,9 +30,17 @@ export default async function Footer() {
           <div className="lg:col-span-4">
             <Link
               href="/"
-              className="font-display text-[24px] font-medium tracking-[-0.02em] text-foreground transition-opacity hover:opacity-80"
+              aria-label="Torq Studio home"
+              className="inline-flex items-center font-display text-[24px] font-medium tracking-[-0.02em] text-foreground transition-opacity hover:opacity-80"
             >
-              torq<span className="brand-gradient-text">.studio</span>
+              {brand.logoUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={brand.logoUrl} alt="Torq Studio" className="h-10 w-auto" />
+              ) : (
+                <>
+                  torq<span className="brand-gradient-text">.studio</span>
+                </>
+              )}
             </Link>
             <p className="mt-4 max-w-sm text-[15px] leading-[1.5] text-muted-foreground">
               {blurb}

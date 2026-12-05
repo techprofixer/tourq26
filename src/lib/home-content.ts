@@ -37,6 +37,10 @@ export type OfferItem = {
 export type ProcessStep = { title: string; body: string; tag: string };
 export type HomeFaqItem = { question: string; answer: string };
 
+/** Body sections whose order on the homepage is editable (banner, hero, slider, offers, CTA stay pinned). */
+export const HOME_SECTION_KEYS = ["services", "caseStudies", "whyUs", "process", "industries", "testimonials", "faq"] as const;
+export type HomeSectionKey = (typeof HOME_SECTION_KEYS)[number];
+
 /**
  * Homepage settings added after the first release. Persisted together as one JSON document
  * (`HomePageContent.extras`) so each new section doesn't need its own column.
@@ -44,6 +48,14 @@ export type HomeFaqItem = { question: string; answer: string };
 export type HomeExtras = {
   /** Words the hero's "Right now we're building …" line cycles through. Empty = service titles. */
   heroRotatingWords: string[];
+
+  /** Top-to-bottom order of the reorderable body sections. Always a full permutation of HOME_SECTION_KEYS. */
+  sectionOrder: HomeSectionKey[];
+
+  /** Section visibility for the three sections that used to be always-on. */
+  servicesEnabled: boolean;
+  whyUsEnabled: boolean;
+  caseStudiesEnabled: boolean;
 
   processEnabled: boolean;
   processEyebrow: string;
@@ -157,6 +169,12 @@ export function getDefaultHomeExtras(): HomeExtras {
   return {
     heroRotatingWords: [],
 
+    sectionOrder: [...HOME_SECTION_KEYS],
+
+    servicesEnabled: true,
+    whyUsEnabled: true,
+    caseStudiesEnabled: true,
+
     processEnabled: true,
     processEyebrow: "HOW WE WORK",
     processHeading: "Five steps from first call to go-live.",
@@ -231,12 +249,35 @@ function pObjArr<T>(v: unknown, d: T[], ok: (x: Record<string, unknown>) => bool
   return v.length === 0 && emptyIsDefault ? d : (v as T[]);
 }
 
+/** Keeps known keys in the given order, drops unknown/duplicate ones, and appends any that are missing. */
+function pSectionOrder(v: unknown): HomeSectionKey[] {
+  const known = new Set<string>(HOME_SECTION_KEYS);
+  const seen = new Set<string>();
+  const out: HomeSectionKey[] = [];
+  if (Array.isArray(v)) {
+    for (const k of v) {
+      if (typeof k === "string" && known.has(k) && !seen.has(k)) {
+        seen.add(k);
+        out.push(k as HomeSectionKey);
+      }
+    }
+  }
+  for (const k of HOME_SECTION_KEYS) if (!seen.has(k)) out.push(k);
+  return out;
+}
+
 export function parseHomeExtras(raw: unknown): HomeExtras {
   const d = getDefaultHomeExtras();
   if (!isObj(raw)) return d;
   const r = raw;
   return {
     heroRotatingWords: pStrArr(r.heroRotatingWords, d.heroRotatingWords),
+
+    sectionOrder: pSectionOrder(r.sectionOrder),
+
+    servicesEnabled: pBool(r.servicesEnabled, d.servicesEnabled),
+    whyUsEnabled: pBool(r.whyUsEnabled, d.whyUsEnabled),
+    caseStudiesEnabled: pBool(r.caseStudiesEnabled, d.caseStudiesEnabled),
 
     processEnabled: pBool(r.processEnabled, d.processEnabled),
     processEyebrow: pStr(r.processEyebrow, d.processEyebrow),

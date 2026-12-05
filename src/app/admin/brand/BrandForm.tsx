@@ -197,7 +197,7 @@ export function BrandForm({
       <section className="card-flat space-y-4">
         <h2 className="display-sm text-foreground">Logo & favicon</h2>
         <p className="text-sm text-muted-foreground">
-          Leave blank to keep the current text wordmark and default favicon.
+          Leave blank to use the default Torq Studio logo and icon.
         </p>
         <ImageUploadField
           label="Logo"
