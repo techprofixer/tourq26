@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import type { CmsBlock } from "@/lib/cms/blocks";
@@ -131,7 +132,7 @@ function SectionBody({ shaped, image }: { shaped: ReturnType<typeof shapeSection
   return (
     <>
       {shaped.intro.trim() ? (
-        <div className="blog-article mt-5 max-w-[68ch]" dangerouslySetInnerHTML={{ __html: shaped.intro }} />
+        <div className="blog-article mt-3 max-w-[66ch]" dangerouslySetInnerHTML={{ __html: shaped.intro }} />
       ) : null}
       {shaped.cards.length ? (
         <SpotlightGrid className="mt-8 grid gap-4 sm:grid-cols-2">
@@ -158,7 +159,7 @@ function SectionBody({ shaped, image }: { shaped: ReturnType<typeof shapeSection
 }
 
 /** Two or more consecutive content sections: sticky section index on the left, content on the right. */
-function ArticleSections({ sections }: { sections: ContentSectionBlock[] }) {
+function ArticleSections({ sections, aside }: { sections: ContentSectionBlock[]; aside?: ReactNode }) {
   const seen = new Set<string>();
   const items = sections.map((s, i) => {
     const shaped = shapeSection(s);
@@ -170,25 +171,25 @@ function ArticleSections({ sections }: { sections: ContentSectionBlock[] }) {
 
   return (
     <section className="band-light border-t border-hairline">
-      <div className="mx-auto w-full max-w-[1280px] px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-[80px]">
-        <article className="grid gap-12 lg:grid-cols-12 lg:gap-14">
+      <div className="mx-auto w-full max-w-[1280px] px-4 py-8 sm:px-6 sm:py-10 lg:px-8 lg:py-12">
+        <article className={`grid gap-10 lg:grid-cols-12 ${aside ? "lg:gap-10" : "lg:gap-14"}`}>
           <aside className="lg:col-span-3">
             <ServiceSectionNav sections={items.map(({ id, heading }) => ({ id, heading }))} />
           </aside>
-          <div className="lg:col-span-9">
+          <div className={aside ? "lg:col-span-6" : "lg:col-span-9"}>
             {items.map(({ block, shaped, id }, i) => (
               <section
                 key={block.id}
                 id={id}
                 aria-labelledby={shaped.heading ? `${id}-title` : undefined}
-                className={i === 0 ? "scroll-mt-28" : "mt-16 scroll-mt-28 border-t border-hairline pt-16"}
+                className={i === 0 ? "scroll-mt-28" : "mt-5 scroll-mt-28 border-t border-hairline pt-5"}
               >
                 <p className="mono-eyebrow flex items-center gap-3 text-muted-foreground">
                   <span className="h-px w-8 bg-foreground/30" aria-hidden />
                   {isPlaceholderEyebrow(block.eyebrow) ? String(i + 1).padStart(2, "0") : block.eyebrow}
                 </p>
                 {shaped.heading ? (
-                  <h2 id={`${id}-title`} className="display-xl mt-4 max-w-[26ch] text-foreground">
+                  <h2 id={`${id}-title`} className="display-xl mt-3 max-w-[30ch] text-balance text-foreground">
                     {shaped.heading}
                   </h2>
                 ) : null}
@@ -196,6 +197,7 @@ function ArticleSections({ sections }: { sections: ContentSectionBlock[] }) {
               </section>
             ))}
           </div>
+          {aside ? <aside className="lg:col-span-3">{aside}</aside> : null}
         </article>
       </div>
     </section>
@@ -299,8 +301,11 @@ function StartCard({ topic }: { topic: string }) {
 export function BlockRenderer({
   blocks,
   breadcrumbs = [],
+  articleAside,
 }: {
   blocks: CmsBlock[];
+  /** Optional right-rail content (e.g. related links) beside consecutive content sections. */
+  articleAside?: ReactNode;
   /** Rendered in the hero; pass the same trail used for BreadcrumbList JSON-LD. */
   breadcrumbs?: Breadcrumb[];
 }) {
@@ -311,7 +316,7 @@ export function BlockRenderer({
         const prev = units[index - 1];
         switch (block.type) {
           case "article":
-            return <ArticleSections key={block.id} sections={block.sections} />;
+            return <ArticleSections key={block.id} sections={block.sections} aside={articleAside} />;
 
           case "hero":
             return (
@@ -380,24 +385,17 @@ export function BlockRenderer({
                 className="band-light border-t border-hairline"
                 data-speakable="summary"
               >
-                <div className="mx-auto w-full max-w-[1280px] px-4 py-14 sm:px-6 lg:px-8 lg:py-16">
-                  <h2 id={`${block.id}-heading`} className="mono-eyebrow text-muted-foreground">
-                    {(block.heading || "Key takeaways").toUpperCase()}
-                  </h2>
-                  <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                    {block.items.map((item, i) => (
-                      <li key={`${block.id}-${i}`}>
-                        <Reveal delay={i * 70} className="h-full">
-                          <div className="card-flat h-full">
-                            <span aria-hidden="true" className="stat-number text-[28px] leading-none text-foreground/25">
-                              {String(i + 1).padStart(2, "0")}
-                            </span>
-                            <p className="mt-4 text-[16px] leading-[1.5] text-foreground">{item}</p>
-                          </div>
-                        </Reveal>
-                      </li>
-                    ))}
-                  </ul>
+                <div className="mx-auto w-full max-w-[1280px] px-4 py-4 sm:px-6 lg:px-8">
+                  <div className="max-w-[760px] rounded-[var(--radius-sm)] border border-hairline bg-[var(--app-muted)] p-5 sm:p-6">
+                    <h2 id={`${block.id}-heading`} className="mono-eyebrow text-muted-foreground">
+                      {(block.heading || "Key takeaways").toUpperCase()}
+                    </h2>
+                    <ul className="mt-4 list-disc space-y-2 pl-5 text-[16px] leading-[1.6] text-foreground marker:text-foreground/40">
+                      {block.items.map((item, i) => (
+                        <li key={`${block.id}-${i}`}>{item}</li>
+                      ))}
+                    </ul>
+                  </div>
                 </div>
               </section>
             );
@@ -413,7 +411,7 @@ export function BlockRenderer({
                         <p className="mono-eyebrow text-muted-foreground">{block.eyebrow}</p>
                       ) : null}
                       {shaped.heading ? (
-                        <h2 className="display-xl mt-3 max-w-[26ch] text-foreground">{shaped.heading}</h2>
+                        <h2 className="display-xl mt-3 max-w-[30ch] text-balance text-foreground">{shaped.heading}</h2>
                       ) : null}
                       <SectionBody shaped={shaped} />
                     </div>

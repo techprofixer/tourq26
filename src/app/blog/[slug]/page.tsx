@@ -17,10 +17,8 @@ import {
   blogPostsExcluding,
   formatBlogDate,
 } from "@/lib/blog-display";
-import { SupportingProseSection } from "@/components/marketing/SupportingProseSection";
-import { RelatedContentSection } from "@/components/marketing/RelatedContentSection";
+import { RelatedContentSidebar } from "@/components/marketing/RelatedContentSection";
 import { getRelatedContentGroups } from "@/lib/related-links";
-import CategoryContact from "@/components/CategoryContact";
 
 // Safety net: on-demand revalidation covers CMS/site-setting edits, but this bounds
 // staleness to an hour even if a revalidatePath call is ever missed.
@@ -118,22 +116,14 @@ export default async function BlogPostPage({
   ]);
 
   // Optional content blocks. A post already has its own hero/H1, so a hero block is never rendered.
-  const blocks = (post.blocks ?? []).filter((b) => b.type !== "hero");
-  const faqItems = blocks.flatMap((b) => (b.type === "faq" ? b.items : []));
+  const allBlocks = (post.blocks ?? []).filter((b) => b.type !== "hero");
+  // Key takeaways belong at the top of the article, above the body, not after it.
+  const summaryBlocks = allBlocks.filter((b) => b.type === "summary");
+  const blocks = allBlocks.filter((b) => b.type !== "summary");
+  const faqItems = allBlocks.flatMap((b) => (b.type === "faq" ? b.items : []));
 
   const afterArticle = (
     <>
-      <SupportingProseSection
-        id="blog-torq-context"
-        eyebrow="ABOUT TORQ STUDIO"
-        className="border-x-0 mt-16"
-        heading="Engineering partner for product teams."
-        paragraphs={[
-          "Torq Studio helps product and engineering organisations ship mobile apps, web platforms, APIs, and AI-assisted workflows with senior ownership end to end. We combine hands-on delivery with advisory work when you need estimates, architecture review, or vendor diligence before committing to a build.",
-          "If this article raised questions about your own roadmap — procurement, security, team shape, or launch strategy — you can explore our services overview, read anonymised case studies, or start with a free consultation. We reply to thoughtful enquiries within one business day.",
-        ]}
-      />
-
       <BlogRelatedPosts posts={related} />
     </>
   );
@@ -222,7 +212,7 @@ export default async function BlogPostPage({
 
           {post.coverImage ? (
             <section className="band-light border-t border-hairline">
-              <div className="mx-auto w-full max-w-[1280px] px-4 py-10 sm:px-6 sm:py-12 lg:px-8 lg:py-14">
+              <div className="mx-auto w-full max-w-[1280px] px-4 pb-4 pt-8 sm:px-6 lg:px-8">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={post.coverImage}
@@ -234,10 +224,12 @@ export default async function BlogPostPage({
             </section>
           ) : null}
 
+          {summaryBlocks.length > 0 ? <BlockRenderer blocks={summaryBlocks} /> : null}
+
           {/* Body — light band, blog-article prose */}
           <section className={`band-light ${post.coverImage ? "" : "border-t border-hairline"}`}>
-            <div className="mx-auto w-full max-w-[1280px] px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-[80px]">
-              <div className="grid gap-12 lg:grid-cols-12">
+            <div className={`mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-8 ${blocks.length > 0 ? "py-6 sm:py-8" : "py-16 sm:py-20 lg:py-[80px]"}`}>
+              <div className="grid gap-8 lg:grid-cols-12 lg:gap-12">
                 <aside className="lg:col-span-4">
                   <p className="mono-eyebrow text-muted-foreground">ARTICLE</p>
                   <h2 className="display-sm mt-3 text-foreground">{post.title}</h2>
@@ -261,16 +253,14 @@ export default async function BlogPostPage({
           {/* Content blocks sit between the body and the "about / related" footer of the article. */}
           {blocks.length > 0 ? (
             <>
-              <BlockRenderer blocks={blocks} />
+              <BlockRenderer blocks={blocks} articleAside={<RelatedContentSidebar groups={relatedGroups} />} />
               <section className="band-light border-t border-hairline">
-                <div className="mx-auto w-full max-w-[1280px] px-4 pb-16 sm:px-6 sm:pb-20 lg:px-8 lg:pb-[80px]">
+                <div className="mx-auto w-full max-w-[1280px] px-4 pb-10 sm:px-6 sm:pb-12 lg:px-8 lg:pb-14">
                   {afterArticle}
                 </div>
               </section>
             </>
           ) : null}
-
-          <RelatedContentSection groups={relatedGroups} />
 
           {/* Closing CTA — dark band */}
           <section className="hero-band border-t border-[var(--brand-hairline-on-dark)]">
@@ -292,7 +282,6 @@ export default async function BlogPostPage({
             </div>
           </section>
         </article>
-        <CategoryContact category="blog" pageTitle={post.title} path={`/blog/${post.slug}`} />
       </main>
       <Footer />
     </div>

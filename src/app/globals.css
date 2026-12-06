@@ -1052,9 +1052,21 @@ textarea:focus-visible {
 /* -------------------------------------------------------------------------- */
 .blog-article {
   font-size: 1.0625rem;
-  line-height: 1.78;
+  line-height: 1.7;
   color: var(--app-muted-fg);
   max-width: 42rem;
+}
+.blog-article p,
+.blog-article li {
+  /* Avoid one-word last lines (orphans) and ragged breaks. */
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+  hyphens: manual;
+}
+.blog-article h1,
+.blog-article h2,
+.blog-article h3 {
+  text-wrap: balance;
 }
 .blog-article > * + * {
   margin-top: 1.125rem;
