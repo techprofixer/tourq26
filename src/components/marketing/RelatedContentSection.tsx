@@ -73,3 +73,33 @@ export function RelatedContentSection({ groups }: { groups: RelatedLinkGroup[] }
     </section>
   );
 }
+
+/** Compact sticky variant for a page's right rail: a few links per group, no cards. */
+export function RelatedContentSidebar({ groups }: { groups: RelatedLinkGroup[] }) {
+  const picked = groups.filter((g) => g.key === "blog");
+  if (picked.length === 0) return null;
+  return (
+    <div className="hidden space-y-6 lg:sticky lg:top-28 lg:block">
+      {picked.map((group) => (
+        <div key={group.key} className="rounded-[var(--radius-sm)] border border-hairline p-4">
+          <p className="mono-eyebrow text-muted-foreground">{group.heading.toUpperCase()}</p>
+          <ul className="mt-3 divide-y divide-[var(--app-border)]">
+            {group.links.slice(0, 3).map((link) => (
+              <li key={link.href}>
+                <Link
+                  href={link.href}
+                  className="group flex items-start justify-between gap-3 py-2.5 text-[14px] font-medium leading-snug text-foreground transition-colors hover:text-foreground/70"
+                >
+                  <span>{prettyTitle(link.title)}</span>
+                  <span className="shrink-0 text-foreground/40 transition-transform group-hover:translate-x-0.5" aria-hidden>
+                    →
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  );
+}
