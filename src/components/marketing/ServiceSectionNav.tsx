@@ -30,7 +30,7 @@ export function ServiceSectionNav({
   }, [sections]);
 
   return (
-    <nav aria-label="Section navigation" className="hidden lg:sticky lg:top-28 lg:block">
+    <nav aria-label="Section navigation" className="hidden lg:sticky lg:top-28 lg:block lg:max-h-[calc(100vh-8rem)] lg:overflow-y-auto lg:pr-2">
       <p className="mono-eyebrow text-muted-foreground">ON THIS PAGE</p>
       <ol className="relative mt-5 space-y-1 border-l border-black/10">
         {sections.map((s, i) => {

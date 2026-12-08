@@ -1071,6 +1071,35 @@ textarea:focus-visible {
 .blog-article > * + * {
   margin-top: 1.125rem;
 }
+/* Reading layout (BlogReader): comfortable measure, darker text, one heading scale for body + blocks. */
+.blog-article.reader-prose {
+  max-width: none;
+  font-size: 1.125rem;
+  line-height: 1.78;
+  color: color-mix(in srgb, var(--app-fg) 82%, white);
+}
+.blog-article.reader-prose h2 {
+  font-size: 1.75rem;
+  margin-top: 3rem;
+}
+.blog-article.reader-prose > :first-child {
+  margin-top: 0;
+}
+.reader-h2 {
+  font-family: var(--font-display-stack);
+  font-size: 1.75rem;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--app-fg);
+  text-wrap: balance;
+  margin-bottom: 1rem;
+}
+.reader-section {
+  border-top: 1px solid var(--app-hairline);
+  padding-top: 2.5rem;
+}
+
 .blog-article h1 {
   font-family: var(--font-display-stack);
   font-size: 1.75rem;
@@ -1196,3 +1225,4 @@ textarea:focus-visible {
 .timeline-step {
   min-width: 0;
 }
+

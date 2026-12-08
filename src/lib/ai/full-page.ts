@@ -4,6 +4,7 @@ import { countWords } from "@/lib/blog-server";
 import { TITLE_MAX, DESC_MAX, clampAtWord, stripHtmlToText } from "@/lib/seo-generate";
 import { analyzePageSeo, blocksToSeoInput, MIN_BODY_WORDS, type SeoCheck } from "@/lib/seo-analysis";
 import { slugify } from "@/lib/slug";
+import { blueprintWantsProcess } from "@/lib/ai/page-blueprints";
 
 /**
  * Whole-page generation: one model call returns every section of a marketing page, which is then
@@ -43,6 +44,14 @@ export const fullPageSchema = z.object({
       items: z.array(z.object({ title: nonEmpty, description: nonEmpty })).default([]),
     })
     .default({ heading: "", items: [] }),
+  /** Delivery steps, for commercial pages (service, solution, industry…): renders as the timeline
+   *  block and emits HowTo schema. Optional so guides, comparisons and posts can omit it. */
+  process: z
+    .object({
+      heading: z.string().default(""),
+      steps: z.array(z.object({ title: nonEmpty, description: nonEmpty })).min(3),
+    })
+    .optional(),
   faqs: z.array(z.object({ question: nonEmpty, answer: nonEmpty })).min(3),
   cta: z.object({
     heading: nonEmpty,
@@ -55,7 +64,7 @@ export type FullPageDraft = z.infer<typeof fullPageSchema>;
 
 /**
  * Guarantees an outbound link without spending a second model pass: when no section already links
- * out, appends a "Further reading" line citing the approved sources (editor-listed or curated —
+ * out, appends a "Further reading" list citing the approved sources (editor-listed or curated —
  * never model-invented) to the last section.
  */
 export function ensureSourceLink(
@@ -65,10 +74,9 @@ export function ensureSourceLink(
   const approved = sources.slice(0, 2);
   if (approved.length === 0 || draft.sections.length === 0) return draft;
   if (draft.sections.some((s) => /<a\b[^>]*href\s*=\s*["']https?:\/\//i.test(s.bodyHtml))) return draft;
-  const links = approved.map((x) => `<a href='${x.url}'>${x.label}</a>`).join(", ");
   const sections = [...draft.sections];
   const last = sections[sections.length - 1];
-  sections[sections.length - 1] = { ...last, bodyHtml: `${last.bodyHtml}<p>Further reading: ${links}</p>` };
+  sections[sections.length - 1] = { ...last, bodyHtml: `${last.bodyHtml}<h3>Further reading</h3><ul>${approved.map((x) => `<li><a href='${x.url}'>${x.label}</a></li>`).join("")}</ul>` };
   return { ...draft, sections };
 }
 
@@ -112,6 +120,55 @@ export function sanitizeLinks(
   });
 }
 
+const HEADING_STOP = new Set(["a", "an", "the", "and", "or", "of", "to", "for", "in", "on", "is", "it", "its", "who", "what", "how", "your", "you", "we", "our", "with", "when", "why", "not", "by"]);
+
+function headingTokens(heading: string): Set<string> {
+  return new Set(
+    heading
+      .toLowerCase()
+      .replace(/[^a-z0-9\s]/g, " ")
+      .split(/\s+/)
+      .filter((w) => w.length > 2 && !HEADING_STOP.has(w))
+      .map((w) => w.replace(/s$/, "")),
+  );
+}
+
+/** True when `heading` covers the same ground as one already used (word overlap ≥ 60%). Small
+ *  models repeat a topic under a reworded heading; the page then reads as if it says things twice. */
+export function repeatsHeading(heading: string, used: string[]): boolean {
+  const a = headingTokens(heading);
+  if (a.size === 0) return false;
+  return used.some((u) => {
+    const b = headingTokens(u);
+    if (b.size === 0) return false;
+    const shared = [...a].filter((w) => b.has(w)).length;
+    return shared / Math.min(a.size, b.size) >= 0.6;
+  });
+}
+
+/** Eyebrows are small labels; the same one on several sections reads as a template. Keep the first
+ *  use of each label and blank the repeats (blank renders as no eyebrow). */
+export function dedupeEyebrows<T extends { eyebrow?: string }>(sections: T[]): T[] {
+  const seen = new Set<string>();
+  return sections.map((s) => {
+    const key = s.eyebrow?.trim().toLowerCase();
+    if (!key) return s;
+    if (seen.has(key)) return { ...s, eyebrow: "" };
+    seen.add(key);
+    return s;
+  });
+}
+
+/** Drops sections whose heading repeats an earlier one, keeping at least `keep` sections. */
+export function dropRepeatedSections<T extends { heading: string }>(sections: T[], keep = 2): T[] {
+  const kept: T[] = [];
+  for (const s of sections) {
+    if (kept.length >= keep && repeatsHeading(s.heading, kept.map((k) => k.heading))) continue;
+    kept.push(s);
+  }
+  return kept;
+}
+
 /** Normalises a model draft: clamps meta lengths, vets links, trims empties, caps list sizes. */
 export function cleanDraft(
   draft: FullPageDraft,
@@ -129,10 +186,10 @@ export function cleanDraft(
       focusKeyword: draft.seo.focusKeyword?.trim() || undefined,
     },
     takeaways: draft.takeaways.slice(0, 5),
-    sections: draft.sections
-      .slice(0, 12)
+    sections: dedupeEyebrows(dropRepeatedSections(draft.sections).slice(0, 12))
       .map((s) => ({ ...s, bodyHtml: sanitizeLinks(s.bodyHtml, paths, externals) })),
     features: { ...draft.features, items: draft.features.items.slice(0, 6) },
+    process: draft.process ? { ...draft.process, steps: draft.process.steps.slice(0, 7) } : undefined,
     faqs: draft.faqs.slice(0, 12).map((f) => ({ ...f, answer: sanitizeLinks(f.answer, paths, externals) })),
   };
 }
@@ -145,9 +202,11 @@ function blockId(prefix: string): string {
 
 /**
  * Assembles CMS blocks in the order that reads best to people and answer engines:
- * hero → key takeaways → sections (feature grid after the second) → FAQ → CTA.
+ * hero → key takeaways → sections (feature grid after the second) → delivery process → FAQ → CTA.
+ * Commercial pages (service, solution, industry, technology, location) get the same structure as the
+ * hand-built service pages: problem-first sections, "what you get" cards, a delivery timeline.
  */
-export function fullPageToBlocks(draft: FullPageDraft): CmsBlock[] {
+export function fullPageToBlocks(draft: FullPageDraft, opts: { pageTypeKey?: string } = {}): CmsBlock[] {
   const blocks: CmsBlock[] = [
     {
       type: "hero",
@@ -181,6 +240,16 @@ export function fullPageToBlocks(draft: FullPageDraft): CmsBlock[] {
       });
     }
   });
+
+  if (draft.process && draft.process.steps.length >= 2 && blueprintWantsProcess(opts.pageTypeKey)) {
+    blocks.push({
+      type: "process",
+      id: blockId("process"),
+      eyebrow: "HOW WE DELIVER",
+      heading: draft.process.heading || "How the engagement works",
+      steps: draft.process.steps,
+    });
+  }
 
   blocks.push(
     { type: "faq", id: blockId("faq"), heading: "Frequently asked questions", items: draft.faqs },
@@ -223,6 +292,13 @@ const FILLER_PHRASES = [
  * (never a hard failure — a human reviews before publishing): marketing filler and invented
  * figures. Keyword, length, link and structure scoring is `auditDraft`'s job, not this one's.
  */
+const RISKY_CLAIMS = [
+  /\b24\s?\/\s?7\b/,
+  /\bguarantee[sd]?\b/,
+  /\b(?:reduc\w+|eliminat\w+|replac\w+)\b[^.]{0,40}\b(?:workforce|headcount|staff|employees)\b/,
+  /\b100%\b/,
+];
+
 export function lintDraft(draft: FullPageDraft): DraftWarning[] {
   const warnings: DraftWarning[] = [];
   const bodyText = [
@@ -246,6 +322,19 @@ export function lintDraft(draft: FullPageDraft): DraftWarning[] {
       code: "unsourced-stats",
       message: `Contains figures (${[...new Set(numbers)].slice(0, 4).join(", ")}). The AI can't verify them — confirm or remove before publishing.`,
     });
+  }
+
+  if (RISKY_CLAIMS.some((r) => r.test(lower))) {
+    warnings.push({ code: "risky-claims", message: "Contains claims a buyer may hold you to (24/7 support, guarantees, replacing staff). Confirm they are true or remove them." });
+  }
+
+  const thin = draft.faqs.filter((f) => stripHtmlToText(f.answer).split(/\s+/).length < 30).length;
+  if (thin > 0) {
+    warnings.push({ code: "thin-faqs", message: `${thin} FAQ answer${thin === 1 ? " is" : "s are"} under 30 words. Aim for 40–70 with a concrete detail.` });
+  }
+
+  if (/\bwith torq studio\s*$/i.test(draft.hero.heading.trim())) {
+    warnings.push({ code: "generic-hero", message: "The H1 ends with the company name. Lead with the outcome for the buyer instead." });
   }
 
   return warnings;

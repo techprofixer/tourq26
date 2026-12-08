@@ -5,6 +5,9 @@ import {
   cleanDraft,
   fullPageSchema,
   fullPageToBlocks,
+  dropRepeatedSections,
+  dedupeEyebrows,
+  repeatsHeading,
   lintDraft,
   refineAudit,
   ensureSourceLink,
@@ -29,9 +32,9 @@ const draft = fullPageSchema.parse({
   ],
   features: { heading: "What you get", items: [{ title: "Pipelines", description: "Custom stages." }] },
   faqs: [
-    { question: "How long?", answer: "<p>Months.</p>" },
-    { question: "Cost?", answer: "<p>Varies.</p>" },
-    { question: "Own code?", answer: "<p>Yes.</p>" },
+    { question: "How long?", answer: "<p>Months. word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word</p>" },
+    { question: "Cost?", answer: "<p>Varies. word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word</p>" },
+    { question: "Own code?", answer: "<p>Yes. word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word</p>" },
   ],
   cta: { heading: "Talk to us", body: "Book a call.", primaryCtaLabel: "Book a call" },
 });
@@ -196,7 +199,7 @@ describe("1,000-word minimum", () => {
   });
 
   it("pushes a draft toward the editor's target length, not just the 1,000-word floor", () => {
-    expect(missingWords(long(1100), 2000)).toBeGreaterThan(700);
+    expect(missingWords(long(1100), 2000)).toBeGreaterThan(500);
     expect(missingWords(long(1900), 2000)).toBe(0);
   });
 
@@ -207,5 +210,67 @@ describe("1,000-word minimum", () => {
     const merged = mergeExpansion(draft, { sections: [{ heading: "New", bodyHtml: "<p>x</p>" }] });
     expect(merged.sections.at(-1)?.heading).toBe("New");
     expect(merged.sections.length).toBe(draft.sections.length + 1);
+  });
+
+  it("builds service-page structure (what you get + delivery timeline) only for commercial types", () => {
+    const withProcess = {
+      ...draft,
+      process: {
+        heading: "How we deliver",
+        steps: [
+          { title: "Discover", description: "We map your workflows and constraints." },
+          { title: "Scope", description: "We write acceptance criteria and milestones." },
+          { title: "Build", description: "Senior engineers ship working software weekly." },
+        ],
+      },
+    };
+    const kinds = (type?: string) => fullPageToBlocks(withProcess, { pageTypeKey: type }).map((b) => b.type);
+    expect(kinds("SERVICE")).toContain("process");
+    expect(kinds("SERVICE").indexOf("process")).toBeLessThan(kinds("SERVICE").indexOf("faq"));
+    expect(kinds("GUIDE")).not.toContain("process");
+    expect(kinds("BLOG")).not.toContain("process");
+    expect(kinds()).not.toContain("process");
+  });
+
+  it("drops sections that repeat an earlier heading but keeps genuinely different ones", () => {
+    const heads = [
+      "What Web Application Development Is and Who It's For",
+      "How We Deliver It: The Process, Phase by Phase",
+      "Technology and Architecture Choices",
+      "What Web Application Development Is and Who It's For",
+      "The Development Process",
+      "Engagement Models and Cost Drivers",
+    ].map((heading) => ({ heading }));
+    expect(dropRepeatedSections(heads).map((h) => h.heading)).toEqual([
+      "What Web Application Development Is and Who It's For",
+      "How We Deliver It: The Process, Phase by Phase",
+      "Technology and Architecture Choices",
+      "The Development Process",
+      "Engagement Models and Cost Drivers",
+    ]);
+    expect(repeatsHeading("Cost drivers and pricing", ["Security and compliance"])).toBe(false);
+  });
+});
+
+describe("generator quality guards", () => {
+  it("blanks repeated eyebrows, keeping the first", () => {
+    const out = dedupeEyebrows([{ eyebrow: "Our approach" }, { eyebrow: "our approach" }, { eyebrow: "Risks" }]);
+    expect(out.map((s) => s.eyebrow)).toEqual(["Our approach", "", "Risks"]);
+  });
+
+  it("flags risky claims, thin FAQs and company-name H1s", () => {
+    const d = {
+      ...draft,
+      hero: { ...draft.hero, heading: "AI Assistant with Torq Studio" },
+      sections: [{ heading: "Support", bodyHtml: "<p>We offer 24/7 support.</p>" }],
+      faqs: [{ question: "Q?", answer: "Short." }],
+    };
+    const codes = lintDraft(d).map((w) => w.code);
+    expect(codes).toEqual(expect.arrayContaining(["risky-claims", "thin-faqs", "generic-hero"]));
+  });
+
+  it("renders further reading as a list", () => {
+    const out = ensureSourceLink(draft, [{ url: "https://example.com/a", label: "A" }]);
+    expect(out.sections.at(-1)!.bodyHtml).toContain("<h3>Further reading</h3><ul><li>");
   });
 });

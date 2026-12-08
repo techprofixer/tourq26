@@ -5,6 +5,8 @@ import Footer from "@/components/Footer";
 import JsonLd from "@/components/JsonLd";
 import { BlockRenderer, type BlockVariant } from "@/components/cms/BlockRenderer";
 import { RelatedContentSection } from "@/components/marketing/RelatedContentSection";
+import { ProofStrip } from "@/components/marketing/ProofStrip";
+import { StickyMobileCta } from "@/components/marketing/StickyMobileCta";
 import { getPublishedPageByPath, getPageBlocks } from "@/lib/cms/pages";
 import { buildPageBreadcrumbs, buildPageJsonLd, buildPageMetadata } from "@/lib/cms/metadata";
 import { getSiteUrl } from "@/lib/site-url";
@@ -51,7 +53,26 @@ export async function CmsPageView({
   const schemas = buildPageJsonLd(page, siteUrl, site.siteName);
   const blocks = getPageBlocks(page);
   const category = categoryFromPath(page.path);
-  const variant: BlockVariant = category === "services" ? "service" : category === "solutions" ? "solution" : "article";
+  // Industries, technologies and locations are commercial pages too: they get the conversion layout
+  // (at-a-glance, stacked short sections, proof before the ask) rather than the blog-style article.
+  const variant: BlockVariant =
+    category === "solutions"
+      ? "solution"
+      : category && ["services", "industries", "technologies", "locations"].includes(category)
+        ? "service"
+        : "article";
+
+  // Conversion pages (service, solution): evidence comes before the ask. Order is
+  // content → related case studies → FAQ → closing call to action → "keep exploring" links.
+  const conversion = variant !== "article";
+  let tail = 0;
+  while (tail < blocks.length && ["faq", "cta"].includes(blocks[blocks.length - 1 - tail].type)) tail += 1;
+  const head = conversion ? blocks.slice(0, blocks.length - tail) : blocks;
+  const trailing = conversion ? blocks.slice(blocks.length - tail) : [];
+  const proof = conversion ? relatedGroups?.find((g) => g.key === "case-studies") : undefined;
+  const exploreGroups = relatedGroups && proof ? relatedGroups.filter((g) => g !== proof) : relatedGroups;
+  // The page's own CTA block already closes the page; a second contact card right below it is noise.
+  const hasCtaBlock = blocks.some((b) => b.type === "cta");
 
   return (
     <div className="min-h-screen bg-background">
@@ -60,9 +81,11 @@ export async function CmsPageView({
       ))}
       <MarketingHeader />
       <main>
-        <BlockRenderer blocks={blocks} breadcrumbs={buildPageBreadcrumbs(page)} variant={variant} />
-        {relatedGroups ? <RelatedContentSection groups={relatedGroups} /> : null}
-        {category ? (
+        <BlockRenderer blocks={head} breadcrumbs={buildPageBreadcrumbs(page)} variant={variant} />
+        {proof ? <ProofStrip group={proof} /> : null}
+        {trailing.length > 0 ? <BlockRenderer blocks={trailing} variant={variant} /> : null}
+        {exploreGroups ? <RelatedContentSection groups={exploreGroups} /> : null}
+        {category && !(conversion && hasCtaBlock) ? (
           <CategoryContact
             category={category}
             pageTitle={page.path === `/${page.path.split("/")[1]}` ? undefined : page.title}
@@ -71,6 +94,9 @@ export async function CmsPageView({
           />
         ) : null}
       </main>
+      {conversion && category ? (
+        <StickyMobileCta href={`/contact?category=${category}&from=${encodeURIComponent(page.path)}`} />
+      ) : null}
       <Footer />
     </div>
   );

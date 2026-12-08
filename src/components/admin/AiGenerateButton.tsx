@@ -33,8 +33,15 @@ const VARIANT_CLASS: Record<Variant, string> = {
 export type ExtraField = {
   key: string;
   label: string;
-  type: "text" | "number" | "textarea";
+  type: "text" | "number" | "textarea" | "select";
   defaultValue?: string;
+  /** For `select`: the choices. */
+  options?: { value: string; label: string }[];
+  /** For `select`: instead of adding a line to the brief, the value overrides this key of the
+   *  generation context (e.g. "pageTypeKey" swaps the page blueprint) and the brief is rebuilt. */
+  contextKey?: string;
+  /** For `select`: also overrides this context key with the chosen option's label (e.g. "pageType"). */
+  labelContextKey?: string;
   placeholder?: string;
   helpText?: string;
   /** Click-to-add snippets under a textarea. Each adds one line; clicking again removes it. */
@@ -166,7 +173,10 @@ export function longFormExtraFields({
 export function fullPageExtraFields({
   words = "1400",
   keywords,
+  pageTypes,
 }: {
+  /** Lets the editor choose the page type (and so the blueprint) for this run; `current` pre-selects. */
+  pageTypes?: { options: { value: string; label: string }[]; current: string };
   words?: string;
   /** Adds primary/secondary keyword inputs (with AI suggestions) to the modal, pre-filled. */
   keywords?: { primary?: string; secondary?: string };
@@ -192,7 +202,23 @@ export function fullPageExtraFields({
         },
       ]
     : [];
+  const typeField: ExtraField[] = pageTypes
+    ? [
+        {
+          key: "pageType",
+          label: "Page type",
+          type: "select",
+          contextKey: "pageTypeKey",
+          labelContextKey: "pageType",
+          options: pageTypes.options,
+          defaultValue: pageTypes.current,
+          helpText:
+            "Sets the structure and search intent the AI writes to (an industry page is not written like a service page).",
+        },
+      ]
+    : [];
   return [
+    ...typeField,
     ...keywordFields,
     {
       key: "targetWords",
@@ -256,7 +282,7 @@ function formatExtraFields(fields: ExtraField[], values: Record<string, string>)
   return fields
     .map((f) => {
       const value = (values[f.key] ?? "").trim();
-      if (!value) return "";
+      if (!value || f.contextKey) return "";
       return `${f.label}: ${value}`;
     })
     .filter(Boolean)
@@ -275,7 +301,8 @@ export function AiGenerateButton<T = string | Record<string, unknown>>({
 }: {
   task: TaskName;
   context: Record<string, unknown>;
-  onResult: (result: T) => void;
+  /** `overrides` carries any context values the editor changed in the modal (e.g. pageTypeKey). */
+  onResult: (result: T, overrides: Record<string, string>) => void;
   label?: string;
   variant?: Variant;
   disabled?: boolean;
@@ -287,6 +314,7 @@ export function AiGenerateButton<T = string | Record<string, unknown>>({
   const { run, previewBrief, cancel, loading, previewLoading, error, setError, progress } = useAiGenerate();
   const [open, setOpen] = useState(false);
   const [brief, setBrief] = useState("");
+  const [briefEdited, setBriefEdited] = useState(false);
   const [extraValues, setExtraValues] = useState<Record<string, string>>({});
   const [keywordIdeas, setKeywordIdeas] = useState<string[]>([]);
   const [suggesting, setSuggesting] = useState(false);
@@ -297,7 +325,29 @@ export function AiGenerateButton<T = string | Record<string, unknown>>({
     setExtraValues(
       Object.fromEntries((extraFields ?? []).map((f) => [f.key, f.defaultValue ?? ""])),
     );
+    setBriefEdited(false);
     setBrief(await previewBrief(task, context));
+  };
+
+  /** Context values chosen in the modal (select fields with a contextKey), layered over `context`. */
+  const contextOverrides = (values: Record<string, string>): Record<string, string> =>
+    Object.fromEntries(
+      (extraFields ?? [])
+        .filter((f) => f.contextKey && values[f.key])
+        .flatMap((f) => {
+          const pairs: [string, string][] = [[f.contextKey as string, values[f.key]]];
+          const label = f.options?.find((o) => o.value === values[f.key])?.label;
+          if (f.labelContextKey && label) pairs.push([f.labelContextKey, label]);
+          return pairs;
+        }),
+    );
+
+  const changeSelect = async (f: ExtraField, value: string) => {
+    const next = { ...extraValues, [f.key]: value };
+    setExtraValues(next);
+    // The brief embeds the blueprint for the page type, so rebuild it — unless the editor has
+    // already hand-edited it, in which case their text wins and is left alone.
+    if (!briefEdited) setBrief(await previewBrief(task, { ...context, ...contextOverrides(next) }));
   };
 
   const suggestKeywords = async () => {
@@ -320,9 +370,10 @@ export function AiGenerateButton<T = string | Record<string, unknown>>({
   const generate = async () => {
     const extra = extraFields?.length ? formatExtraFields(extraFields, extraValues) : "";
     const fullBrief = extra ? `${brief}\n\n${extra}` : brief;
-    const result = await run<T>(task, context, fullBrief);
+    const overrides = contextOverrides(extraValues);
+    const result = await run<T>(task, { ...context, ...overrides }, fullBrief);
     if (result !== null) {
-      onResult(result);
+      onResult(result, overrides);
       setOpen(false);
     }
   };
@@ -368,7 +419,20 @@ export function AiGenerateButton<T = string | Record<string, unknown>>({
                     className={`block text-sm ${f.type === "textarea" ? "sm:col-span-2" : ""}`}
                   >
                     <span className="mono-label text-muted-foreground">{f.label}</span>
-                    {f.type === "textarea" ? (
+                    {f.type === "select" ? (
+                      <select
+                        value={extraValues[f.key] ?? ""}
+                        onChange={(e) => void changeSelect(f, e.target.value)}
+                        disabled={loading}
+                        className="mt-1.5 w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
+                      >
+                        {(f.options ?? []).map((o) => (
+                          <option key={o.value} value={o.value}>
+                            {o.label}
+                          </option>
+                        ))}
+                      </select>
+                    ) : f.type === "textarea" ? (
                       <textarea
                         value={extraValues[f.key] ?? ""}
                         onChange={(e) => setExtraValues((prev) => ({ ...prev, [f.key]: e.target.value }))}
@@ -470,7 +534,10 @@ export function AiGenerateButton<T = string | Record<string, unknown>>({
               <label className="mono-label text-muted-foreground">What should the AI write about?</label>
               <textarea
                 value={previewLoading ? "Loading…" : brief}
-                onChange={(e) => setBrief(e.target.value)}
+                onChange={(e) => {
+                  setBrief(e.target.value);
+                  setBriefEdited(true);
+                }}
                 disabled={previewLoading || loading}
                 rows={6}
                 placeholder="Add extra details, tone, or specifics the AI should use…"

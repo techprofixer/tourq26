@@ -85,7 +85,8 @@ export function PostEditorForm(props: PostEditorProps) {
   const [excerpt, setExcerpt] = useState(post?.excerpt ?? savedDraft?.excerpt ?? "");
   const [date, setDate] = useState(post?.date ?? new Date().toISOString().slice(0, 10));
   const [readTime, setReadTime] = useState(post?.readTime ?? "5 min read");
-  const [readTimeTouched, setReadTimeTouched] = useState(!isNew);
+  // Read time is derived from the word count; only a manual edit in this session pins it.
+  const [readTimeTouched, setReadTimeTouched] = useState(false);
   const [authorName, setAuthorName] = useState(post?.authorName ?? "");
   const [body, setBody] = useState(post?.body ?? savedDraft?.body ?? "");
   const [status, setStatus] = useState<PostStatus>(post?.status ?? "draft");

@@ -24,7 +24,25 @@ type Breadcrumb = { name: string; path: string };
 export type BlockVariant = "article" | "service" | "solution";
 
 /** A run of consecutive content sections, rendered as one article with a sticky section index. */
-type RenderUnit = CmsBlock | { type: "article"; id: string; sections: ContentSectionBlock[] };
+type RenderUnit =
+  | CmsBlock
+  | { type: "article"; id: string; sections: ContentSectionBlock[] }
+  | { type: "stack"; id: string; sections: ContentSectionBlock[] };
+
+/** Words of visible copy in a section — decides whether it earns a full-height band. */
+function sectionWords(block: ContentSectionBlock): number {
+  const text = stripTags(block.bodyHtml ?? "");
+  return text ? text.split(/\s+/).length : 0;
+}
+
+/** Short, plain sections (no sub-topic cards, no image) read better stacked in one band than as a
+ *  full-height band each — ten near-empty bands in a row is a long scroll for little content. */
+const COMPACT_MAX_WORDS = 110;
+function isCompactSection(block: ContentSectionBlock, variant: BlockVariant): boolean {
+  if (block.image || sectionWords(block) > COMPACT_MAX_WORDS) return false;
+  if (variant === "solution" && sectionRole(block.eyebrow) !== "default") return false;
+  return shapeSection(block).cards.length === 0;
+}
 
 function looksLikeHtml(value: string): boolean {
   return /<\/?[a-z][\s\S]*>/i.test(value);
@@ -68,8 +86,27 @@ function shapeSection(block: ContentSectionBlock) {
 }
 
 function groupBlocks(blocks: CmsBlock[], variant: BlockVariant): RenderUnit[] {
+  if (variant !== "article") {
+    // Conversion layouts: consecutive short sections share one band (see isCompactSection).
+    const out: RenderUnit[] = [];
+    let run: ContentSectionBlock[] = [];
+    const flushRun = () => {
+      if (run.length >= 2) out.push({ type: "stack", id: `stack_${run[0].id}`, sections: run });
+      else out.push(...run);
+      run = [];
+    };
+    for (const block of blocks) {
+      if (block.type === "contentSection" && isCompactSection(block, variant)) {
+        run.push(block);
+        continue;
+      }
+      flushRun();
+      out.push(block);
+    }
+    flushRun();
+    return out;
+  }
   // Only articles collapse consecutive sections into one prose column with a sticky index.
-  if (variant !== "article") return blocks;
   const units: RenderUnit[] = [];
   let run: ContentSectionBlock[] = [];
   const flush = () => {
@@ -323,6 +360,49 @@ function MarketingSection({
   );
 }
 
+/** Consecutive short sections in one band: number + heading on the left, copy on the right, ruled rows. */
+function StackedSections({
+  sections,
+  indexOf,
+  tinted,
+}: {
+  sections: ContentSectionBlock[];
+  indexOf: (id: string) => number;
+  tinted: boolean;
+}) {
+  return (
+    <section className={`border-t border-hairline ${tinted ? "bg-[var(--app-muted)]" : "band-light"}`}>
+      <div className="mx-auto w-full max-w-[1280px] px-4 py-8 sm:px-6 sm:py-10 lg:px-8 lg:py-12">
+        <div className="divide-y divide-[var(--app-border)]">
+          {sections.map((block) => {
+            const shaped = shapeSection(block);
+            const label = isPlaceholderEyebrow(block.eyebrow) ? "" : block.eyebrow;
+            const num = String(indexOf(block.id) + 1).padStart(2, "0");
+            return (
+              <div key={block.id} className="grid gap-4 py-8 first:pt-0 last:pb-0 lg:grid-cols-12 lg:gap-14 lg:py-10">
+                <header className="lg:col-span-5">
+                  <p className="mono-eyebrow flex items-center gap-3 text-muted-foreground">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-full border border-black/15 text-[11px] text-foreground">
+                      {num}
+                    </span>
+                    {label}
+                  </p>
+                  {shaped.heading ? (
+                    <h2 className="display-md mt-4 max-w-[24ch] text-balance text-foreground">{shaped.heading}</h2>
+                  ) : null}
+                </header>
+                <div className="lg:col-span-7">
+                  <SectionBody shaped={shaped} image={block.image} />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 /** Delivery steps as a timeline: a rail that draws itself, numbered nodes, short copy. */
 function ProcessBlock({ block }: { block: Extract<CmsBlock, { type: "process" }> }) {
   const n = block.steps.length;
@@ -509,6 +589,16 @@ export function BlockRenderer({
           case "article":
             return <ArticleSections key={block.id} sections={block.sections} aside={articleAside} />;
 
+          case "stack":
+            return (
+              <StackedSections
+                key={block.id}
+                sections={block.sections}
+                indexOf={(id) => sectionIndex.get(id) ?? 0}
+                tinted={(sectionIndex.get(block.sections[0].id) ?? 0) % 2 === 1}
+              />
+            );
+
           case "hero": {
             const stats = block.stats?.length ? block.stats : HERO_STATS;
             return (
@@ -583,6 +673,42 @@ export function BlockRenderer({
           }
 
           case "summary":
+            if (variant !== "article") {
+              // Conversion layouts: "at a glance" on the same 5/7 grid as the sections below it.
+              return (
+                <section
+                  key={block.id}
+                  aria-labelledby={`${block.id}-heading`}
+                  className="band-light border-t border-hairline"
+                  data-speakable="summary"
+                >
+                  <div className="mx-auto grid w-full max-w-[1280px] gap-6 px-4 py-10 sm:px-6 sm:py-12 lg:grid-cols-12 lg:gap-14 lg:px-8 lg:py-14">
+                    <header className="lg:col-span-5">
+                      <h2 id={`${block.id}-heading`} className="mono-eyebrow flex items-center gap-3 text-muted-foreground">
+                        <span className="h-px w-8 bg-foreground/30" aria-hidden />
+                        {(block.heading || "At a glance").toUpperCase()}
+                      </h2>
+                      <p className="display-md mt-4 max-w-[22ch] text-balance text-foreground">The short version</p>
+                    </header>
+                    <ul className="space-y-3.5 lg:col-span-7">
+                      {block.items.map((item, i) => (
+                        <li key={`${block.id}-${i}`} className="flex gap-3.5 text-[17px] leading-[1.55] text-foreground">
+                          <span
+                            aria-hidden
+                            className="mt-[0.2em] inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--brand-mint)] text-black"
+                          >
+                            <svg viewBox="0 0 16 16" fill="none" className="h-3 w-3">
+                              <path d="M3.5 8.5l3 3 6-7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                            </svg>
+                          </span>
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </section>
+              );
+            }
             return (
               <section
                 key={block.id}
@@ -657,7 +783,11 @@ export function BlockRenderer({
                         : "WHAT YOU GET"}
                     </p>
                   </div>
-                  <SpotlightGrid className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  <SpotlightGrid
+                    className={`mt-10 grid gap-4 sm:grid-cols-2 ${
+                      block.items.length === 4 ? "lg:grid-cols-4" : block.items.length % 3 === 1 && block.items.length > 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"
+                    }`}
+                  >
                     {block.items.map((item, i) => (
                       <li key={item.title}>
                         <Reveal delay={(i % 3) * 80} className="h-full">

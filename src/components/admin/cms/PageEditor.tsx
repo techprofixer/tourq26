@@ -15,6 +15,7 @@ import {
 import { ImageUploadField } from "@/components/admin/ImageUploadField";
 import { BlockPreviewList } from "@/components/admin/BlogPostPreview";
 import { SerpPreview } from "@/components/admin/SerpPreview";
+import { countWords } from "@/lib/blog-server";
 import { AiDraftReviewDialog } from "@/components/admin/AiDraftReviewDialog";
 import { AiGenerateButton, fullPageExtraFields } from "@/components/admin/AiGenerateButton";
 import {
@@ -164,6 +165,8 @@ export function PageEditor({
   const [aiWarnings, setAiWarnings] = useState<DraftWarning[]>([]);
   const [aiAudit, setAiAudit] = useState<SeoAuditSummary | null>(null);
   const [pendingDraft, setPendingDraft] = useState<FullPageResult | null>(null);
+  /** Page type chosen in the AI modal for the pending draft (may differ from the saved type). */
+  const [pendingTypeKey, setPendingTypeKey] = useState<string>("");
   const [sidebarTab, setSidebarTab] = useState<"page" | "seo">("page");
   const [showPreview, setShowPreview] = useState(false);
   const titleRef = useRef<HTMLInputElement>(null);
@@ -361,7 +364,7 @@ export function PageEditor({
    *  overwrites meta text the editor already wrote. */
   function applyFullPage(draft: FullPageResult) {
     setPendingDraft(null);
-    const generated = fullPageToBlocks(draft);
+    const generated = fullPageToBlocks(draft, { pageTypeKey: pendingTypeKey || type });
     setBlocks(generated);
     void autoLinkFromSite(generated, focusKeyword || targetKeyword || draft.seo.focusKeyword || "");
     if (!metaTitle.trim()) setMetaTitle(draft.seo.metaTitle);
@@ -427,7 +430,7 @@ export function PageEditor({
     ...seoAnalysisInput,
   };
   const seoSummary = summarizeSeoChecks(analyzePageSeo(seoProps));
-  const wordCount = seoAnalysisInput.bodyText ? seoAnalysisInput.bodyText.split(/\s+/).length : 0;
+  const wordCount = countWords(seoAnalysisInput.bodyText);
 
   const [linkSuggestions, setLinkSuggestions] = useState<LinkSuggestion[] | null>(null);
   const [linkSuggestionsLoading, setLinkSuggestionsLoading] = useState(false);
@@ -656,8 +659,13 @@ export function PageEditor({
                   secondaryKeywords,
                   existingText: extractTextFromCmsBlocks(blocks),
                 }}
-                extraFields={fullPageExtraFields()}
-                onResult={setPendingDraft}
+                extraFields={fullPageExtraFields({
+                  pageTypes: { options: PAGE_TYPES.map((t) => ({ value: t.value, label: t.label })), current: type },
+                })}
+                onResult={(draft, overrides) => {
+                  setPendingTypeKey(overrides.pageTypeKey ?? "");
+                  setPendingDraft(draft);
+                }}
                 disabled={!title.trim()}
               />
             </div>
