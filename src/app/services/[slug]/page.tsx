@@ -70,7 +70,7 @@ export default async function ServiceDetailPage({
     getRelatedContentGroups({ path: `/services/${page.slug}` }),
   ]);
 
-  const faqLd = faqPageJsonLd(page.faqs);
+  const faqLd = faqPageJsonLd(page.faqs, { siteUrl, path: `/services/${page.slug}` });
   const breadcrumbLd = breadcrumbListJsonLd(siteUrl, [
     { name: "Home", path: "/" },
     { name: "Services", path: "/services" },

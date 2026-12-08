@@ -1,0 +1,8 @@
+# Content-writing model for the admin "Write with AI" tools.
+# Ollama's OpenAI-compatible endpoint ignores per-request context settings and defaults to a
+# 4,096-token window, which the brief + internal links + sources + a 2,000-word page overflow.
+# Baking a larger window into the model fixes that (KV cache for 7B at 16k is only ~1 GB).
+FROM qwen2.5:7b-instruct
+PARAMETER num_ctx 16384
+PARAMETER temperature 0.6
+PARAMETER repeat_penalty 1.05

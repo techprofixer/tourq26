@@ -8,12 +8,14 @@ import {
   AiGenerationError,
   type AiProgressOptions,
 } from "@/lib/ai/ollama";
-import { TASKS, buildFullPrompt, tokenPlan, type TaskName } from "@/lib/ai/tasks";
+import { TASKS, buildFullPrompt, deriveFullPageBrief, tokenPlan, type TaskName } from "@/lib/ai/tasks";
 import type { AiStreamEvent, AiUsage } from "@/lib/ai/progress";
 import { readBrandContent } from "@/lib/brand-content";
 import { prisma, withDbTimeout } from "@/lib/db";
 import { pickAuthoritySources } from "@/lib/ai/authority-sources";
 import { ALWAYS_LINKABLE } from "@/lib/ai/full-page";
+
+const MIN_ISSUES_FOR_FIX_PASS = 3;
 
 /** Published CMS page paths (plus the always-valid hubs), excluding the page being written. */
 async function listLinkablePaths(excludePath: string): Promise<string[]> {
@@ -66,7 +68,8 @@ export const POST = withAdmin(async (request: NextRequest) => {
     return NextResponse.json({ brief: defaultBrief });
   }
 
-  const brief = typeof body?.brief === "string" && body.brief.trim() ? body.brief : defaultBrief;
+  const editedBrief = typeof body?.brief === "string" && body.brief.trim() ? body.brief : defaultBrief;
+  const brief = task === "fullPage" ? deriveFullPageBrief(editedBrief) : editedBrief;
   const prompt = buildFullPrompt(def, brief);
   const plan = tokenPlan(def, brief);
 
@@ -114,7 +117,7 @@ export const POST = withAdmin(async (request: NextRequest) => {
 
     // Too short? Ask for just the missing sections (a few hundred tokens) rather than rewriting the page.
     const expand = def.refine.expand;
-    const missing = expand ? expand.missingWords(first) : 0;
+    const missing = expand ? expand.missingWords(first, hookContext) : 0;
     if (expand && missing > 0) {
       progress?.onEvent?.({
         type: "phase",
@@ -142,7 +145,9 @@ export const POST = withAdmin(async (request: NextRequest) => {
     let best = first;
     let bestAudit = before;
     let optimized = false;
-    if (before.issues.length > 0) {
+    // The fix pass is a full second generation (as slow as the first on a local model), so it only
+    // runs for real shortfalls; one or two nits are left for the editor's live SEO sidebar.
+    if (before.issues.length >= MIN_ISSUES_FOR_FIX_PASS) {
       progress?.onEvent?.({
         type: "phase",
         phase: "optimizing",

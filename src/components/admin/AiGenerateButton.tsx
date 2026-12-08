@@ -3,7 +3,19 @@
 import { useState } from "react";
 import { Dialog, DialogPanel, DialogTitle } from "@headlessui/react";
 import { useAiGenerate } from "@/lib/ai/useAiGenerate";
-import { TASK_LABELS, TASK_FIELDS, TARGET_WORDS_LABEL, SOURCES_LABEL, type TaskName } from "@/lib/ai/tasks";
+import {
+  TASK_LABELS,
+  TASK_FIELDS,
+  TARGET_WORDS_LABEL,
+  SOURCES_LABEL,
+  PRIMARY_KEYWORD_LABEL,
+  SECTIONS_LABEL,
+  WORDS_PER_SECTION_LABEL,
+  FAQ_COUNT_LABEL,
+  AUDIENCE_LABEL,
+  SECONDARY_KEYWORDS_LABEL,
+  type TaskName,
+} from "@/lib/ai/tasks";
 import { Spinner } from "@/components/Spinner";
 import { AiProgressPanel } from "@/components/admin/AiProgressPanel";
 
@@ -27,6 +39,8 @@ export type ExtraField = {
   helpText?: string;
   /** Click-to-add snippets under a textarea. Each adds one line; clicking again removes it. */
   suggestions?: string[];
+  /** Shows AI-suggested keyword chips under the field: "primary" picks one, "secondary" toggles many. */
+  keywordPicker?: "primary" | "secondary";
 };
 
 /** Common exclusions, shared by every task with an "Avoid" box. */
@@ -149,14 +163,66 @@ export function longFormExtraFields({
 
 /** Targeting controls for the `fullPage` task. The keyword and audience are part of the brief
  *  itself (from the editor's context); these add length, ground-truth facts and exclusions. */
-export function fullPageExtraFields({ words = "1400" }: { words?: string } = {}): ExtraField[] {
+export function fullPageExtraFields({
+  words = "1400",
+  keywords,
+}: {
+  words?: string;
+  /** Adds primary/secondary keyword inputs (with AI suggestions) to the modal, pre-filled. */
+  keywords?: { primary?: string; secondary?: string };
+} = {}): ExtraField[] {
+  const keywordFields: ExtraField[] = keywords
+    ? [
+        {
+          key: "primaryKeyword",
+          label: PRIMARY_KEYWORD_LABEL,
+          type: "text",
+          defaultValue: keywords.primary ?? "",
+          placeholder: "e.g. custom CRM development, or click Suggest",
+          helpText: "The one phrase this page should rank for. Leave empty and the AI infers it from the title.",
+          keywordPicker: "primary",
+        },
+        {
+          key: "secondaryKeywords",
+          label: SECONDARY_KEYWORDS_LABEL,
+          type: "text",
+          defaultValue: keywords.secondary ?? "",
+          placeholder: "comma-separated related and long-tail phrases",
+          keywordPicker: "secondary",
+        },
+      ]
+    : [];
   return [
+    ...keywordFields,
     {
       key: "targetWords",
       label: TARGET_WORDS_LABEL,
       type: "number",
       defaultValue: words,
-      helpText: "Total across sections and FAQs. 1,200–1,800 suits a service or hub page.",
+      helpText:
+        "Total across sections and FAQs. 1,200–1,800 suits a service page or blog post. On a local model expect roughly 1 minute per 200 words, so shorter is much faster.",
+    },
+    { key: "sectionCount", label: SECTIONS_LABEL, type: "number", defaultValue: "6", helpText: "Main content sections (each with its own heading)." },
+    {
+      key: "wordsPerSection",
+      label: WORDS_PER_SECTION_LABEL,
+      type: "number",
+      placeholder: "Auto",
+      helpText: "Leave empty to work it out from the target length.",
+    },
+    { key: "faqCount", label: FAQ_COUNT_LABEL, type: "number", defaultValue: "6", helpText: "Schema-ready questions at the end." },
+    {
+      key: "audience",
+      label: AUDIENCE_LABEL,
+      type: "text",
+      placeholder: "e.g. CTOs comparing build vs buy; wants a practical checklist",
+    },
+    {
+      key: "tone",
+      label: "Tone & focus",
+      type: "textarea",
+      placeholder: "Optional — pick suggestions below or type your own steer",
+      suggestions: COPY_TONE_SUGGESTIONS,
     },
     {
       key: "facts",
@@ -222,6 +288,8 @@ export function AiGenerateButton<T = string | Record<string, unknown>>({
   const [open, setOpen] = useState(false);
   const [brief, setBrief] = useState("");
   const [extraValues, setExtraValues] = useState<Record<string, string>>({});
+  const [keywordIdeas, setKeywordIdeas] = useState<string[]>([]);
+  const [suggesting, setSuggesting] = useState(false);
 
   const openModal = async () => {
     setError("");
@@ -230,6 +298,18 @@ export function AiGenerateButton<T = string | Record<string, unknown>>({
       Object.fromEntries((extraFields ?? []).map((f) => [f.key, f.defaultValue ?? ""])),
     );
     setBrief(await previewBrief(task, context));
+  };
+
+  const suggestKeywords = async () => {
+    setSuggesting(true);
+    setError("");
+    const result = await run<{ keywords: string[] }>("keywordSuggestions", {
+      title: context.title,
+      bodyText: [context.existingText, context.pageType].filter(Boolean).join(" "),
+      what: "Google search phrases a buyer would type for this topic: the first is the best single primary target (clear intent, realistic to rank for), the rest are related long-tail and question variants",
+    });
+    setSuggesting(false);
+    if (result?.keywords?.length) setKeywordIdeas(result.keywords);
   };
 
   const close = () => {
@@ -327,6 +407,52 @@ export function AiGenerateButton<T = string | Record<string, unknown>>({
                             >
                               {active ? "✓ " : "+ "}
                               {line.replace(/:\s*$/, "")}
+                            </button>
+                          );
+                        })}
+                      </span>
+                    ) : null}
+                    {f.keywordPicker ? (
+                      <span className="mt-2 flex flex-wrap items-center gap-1.5" aria-label={`${f.label} ideas`}>
+                        {f.keywordPicker === "primary" ? (
+                          <button
+                            type="button"
+                            onClick={suggestKeywords}
+                            disabled={suggesting}
+                            className="rounded-full border border-border bg-background px-2.5 py-1 text-[12px] text-foreground hover:bg-muted/40 disabled:opacity-60"
+                          >
+                            {suggesting ? "Suggesting…" : keywordIdeas.length ? "↻ Suggest again" : "✨ Suggest keywords"}
+                          </button>
+                        ) : null}
+                        {keywordIdeas.map((kw) => {
+                          const current = extraValues[f.key] ?? "";
+                          const list = current.split(",").map((x) => x.trim()).filter(Boolean);
+                          const active =
+                            f.keywordPicker === "primary"
+                              ? current.trim().toLowerCase() === kw.toLowerCase()
+                              : list.some((x) => x.toLowerCase() === kw.toLowerCase());
+                          return (
+                            <button
+                              key={kw}
+                              type="button"
+                              aria-pressed={active}
+                              onClick={() =>
+                                setExtraValues((prev) => {
+                                  if (f.keywordPicker === "primary") return { ...prev, [f.key]: active ? "" : kw };
+                                  const next = active
+                                    ? list.filter((x) => x.toLowerCase() !== kw.toLowerCase())
+                                    : [...list, kw];
+                                  return { ...prev, [f.key]: next.join(", ") };
+                                })
+                              }
+                              className={`rounded-full border px-2.5 py-1 text-[12px] transition-colors ${
+                                active
+                                  ? "border-primary/40 bg-primary/10 text-foreground"
+                                  : "border-border bg-background text-muted-foreground hover:text-foreground"
+                              }`}
+                            >
+                              {active ? "✓ " : "+ "}
+                              {kw}
                             </button>
                           );
                         })}

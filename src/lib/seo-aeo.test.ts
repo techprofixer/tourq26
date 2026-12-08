@@ -228,6 +228,36 @@ describe("CMS page metadata + JSON-LD", () => {
     expect(ld[1].author).toEqual({ "@type": "Person", name: "Jane Doe" });
   });
 
+  it("emits structurally valid, entity-linked JSON-LD for every page type", () => {
+    const types = ["SERVICE", "SOLUTION", "INDUSTRY", "TECHNOLOGY", "LOCATION", "GUIDE", "COMPARISON", "GLOSSARY", "LANDING", "CUSTOM", "COMPANY", "PRICING"] as const;
+    for (const type of types) {
+      const path = pathFor(type, "demo");
+      const ld = buildPageJsonLd(page({ type, path }), SITE, "Torq Studio");
+      for (const node of ld) {
+        expect(node["@context"], `${type} @context`).toBe("https://schema.org");
+        expect(node["@type"], `${type} @type`).toBeTruthy();
+      }
+      const webPage = ld.find((n) => n["@type"] === "WebPage")!;
+      expect(webPage["@id"]).toBe(`${SITE}${path}`);
+      expect(webPage.primaryImageOfPage, `${type} image`).toBeTruthy();
+      const crumbs = ld.find((n) => n["@type"] === "BreadcrumbList") as { itemListElement: { position: number; item: string }[] };
+      expect(crumbs.itemListElement.map((i) => i.position)).toEqual(crumbs.itemListElement.map((_, i) => i + 1));
+      expect(crumbs.itemListElement.at(-1)?.item).toBe(`${SITE}${path}`);
+      const faq = ld.find((n) => n["@type"] === "FAQPage");
+      expect(faq?.["@id"], `${type} faq id`).toBe(`${SITE}${path}#faq`);
+    }
+  });
+
+  it("types commercial pages as Service with serviceType, audience and area", () => {
+    const find = (type: "INDUSTRY" | "LOCATION") =>
+      buildPageJsonLd(page({ type, path: pathFor(type, "x"), title: "Healthcare" }), SITE, "Torq Studio").find(
+        (n) => n["@type"] === "Service",
+      )!;
+    expect(find("INDUSTRY").serviceType).toBeTruthy();
+    expect(find("INDUSTRY").audience).toEqual({ "@type": "BusinessAudience", audienceType: "Healthcare" });
+    expect(find("LOCATION").areaServed).toEqual({ "@type": "Place", name: "Healthcare" });
+  });
+
   it("uses Service schema for service pages and ignores the empty custom sentinel", () => {
     const ld = buildPageJsonLd(page({ type: "SERVICE", path: "/services/web" }), SITE, "Torq Studio");
     expect(ld.map((s) => s["@type"])).toEqual(["WebPage", "Service", "BreadcrumbList", "FAQPage"]);

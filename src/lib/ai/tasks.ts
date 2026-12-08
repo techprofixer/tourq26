@@ -1,5 +1,6 @@
 import type { AuthoritySource } from "@/lib/ai/authority-sources";
 import { z } from "zod";
+import { blueprintBrief } from "@/lib/ai/page-blueprints";
 import { TITLE_MAX, DESC_MAX, clampAtWord } from "@/lib/seo-generate";
 import {
   buildFixBrief,
@@ -47,9 +48,9 @@ SEO SCORECARD — the finished page is machine-audited by an automated analyzer 
 2. metaTitle is 40-60 characters. metaDescription is 120-155 characters. Count them.
 3. Keyword density is 0.8%-2% of the total words: about once per 80-120 words, spread across sections, headings and FAQs. Zero mentions fails; above 2.5% fails as stuffing — so NEVER repeat the exact phrase more than once per ~60 words. After the first mention in a section, switch to variants ('this service', pronouns, a reworded or shorter phrase) rather than repeating the phrase verbatim.
 4. Every secondary keyword appears verbatim at least once in the body or meta description.
-5. Total copy (hero + takeaways + sections + features + FAQs + CTA) is 1,000-2,200 words. Under 600 fails.
+5. Total copy (hero + takeaways + sections + features + FAQs + CTA) is at least 1,000 words, and meets the target length in the brief when one is given (the brief's target overrides any upper range). Under 600 fails.
 6. At least 3 internal links, from the allowed list. At least one section heading ends with a question mark (aim for two or three).
-7. 3-5 takeaways and 6-8 FAQs. Section headings are real headings, never empty.
+7. 3-5 takeaways, and the number of FAQs the brief asks for (6-8 if unspecified). Section headings are real headings, never empty.
 Also set seo.focusKeyword to the primary keyword you used.
 - Banned: "in today's fast-paced world", "cutting-edge", "state-of-the-art", "game-changer", "revolutionary", "unlock the power", "seamless", "world-class", "best-in-class", "ever-evolving", and any marketing superlative you cannot prove.
 
@@ -75,6 +76,7 @@ export const TASK_LABELS: Record<string, string> = {
   polishQuote: "Polish testimonial",
   keywordSuggestions: "Keyword suggestions",
   brandVoiceDraft: "Brand voice draft",
+  imageAlt: "Cover image alt text",
   fullPage: "Whole page (SEO + AI-search optimised)",
 };
 
@@ -92,6 +94,7 @@ export const TASK_FIELDS: Record<string, string[]> = {
   polishQuote: ["Quote", "Result tag"],
   keywordSuggestions: ["Keywords"],
   brandVoiceDraft: ["Voice description", "Guidelines"],
+  imageAlt: ["Alt text", "Image title"],
   fullPage: [
     "Hero",
     "Key takeaways",
@@ -135,14 +138,27 @@ function autoSourcesLine(context: Record<string, unknown>): string {
   return `Suggested authoritative sources (cite one or two where they genuinely support a point, using the exact URL):\n${auto.map((s) => `- ${s.label}: ${s.url}`).join("\n")}`;
 }
 
+/** Labels of the keyword controls in the generate modal (see `fullPageExtraFields`). */
+export const PRIMARY_KEYWORD_LABEL = "Primary keyword";
+export const SECONDARY_KEYWORDS_LABEL = "Secondary keywords";
+
+/** Value of a "Label: value" line in the final (editor-edited) brief, else the editor-context fallback. */
+function briefValue(context: Record<string, unknown>, label: string, fallbackKey: string): string {
+  const line = ctx(context, "__brief")
+    .split("\n")
+    .find((l) => l.startsWith(`${label}:`));
+  const fromBrief = line?.slice(label.length + 1).trim() ?? "";
+  return fromBrief && !fromBrief.startsWith("(") ? fromBrief : ctx(context, fallbackKey);
+}
+
 /** What the SEO analyzer needs to know about the page being written, taken from editor context. */
 function auditContext(context: Record<string, unknown>): SeoAuditContext {
   const path = ctx(context, "path");
   return {
     title: ctx(context, "title"),
     slug: ctx(context, "slug") || path.split("/").filter(Boolean).pop(),
-    focusKeyword: ctx(context, "focusKeyword"),
-    secondaryKeywords: ctx(context, "secondaryKeywords")
+    focusKeyword: briefValue(context, PRIMARY_KEYWORD_LABEL, "focusKeyword"),
+    secondaryKeywords: briefValue(context, SECONDARY_KEYWORDS_LABEL, "secondaryKeywords")
       .split(",")
       .map((s) => s.trim())
       .filter(Boolean),
@@ -191,7 +207,7 @@ export type TaskDef =
         /** Cheap fix for a draft that is too short: ask for ONLY the missing sections and merge them,
          *  instead of paying for a full rewrite. */
         expand?: {
-          missingWords(result: Record<string, unknown>): number;
+          missingWords(result: Record<string, unknown>, context: Record<string, unknown>): number;
           schema: ParsableSchema;
           responseContract: string;
           buildBrief(result: Record<string, unknown>, missing: number, brief: string): string;
@@ -213,6 +229,7 @@ export type TaskName =
   | "polishQuote"
   | "keywordSuggestions"
   | "brandVoiceDraft"
+  | "imageAlt"
   | "fullPage";
 
 /** Hard output cap and a best-guess real length for a task — the progress bar and ETA are scaled
@@ -242,6 +259,40 @@ function postProcessFullPage(result: Record<string, unknown>, context: Record<st
   }));
   const cleaned = cleanDraft(result as FullPageDraft, links, urls);
   return ensureSourceLink(cleaned, labelled) as unknown as Record<string, unknown>;
+}
+
+/** Editorial steer for blog articles, which reuse the whole-page task but must not read like a sales page. */
+const BLOG_ARTICLE_BRIEF =
+  "This is an editorial blog article, not a service page. Write like a practitioner teaching peers: answer the search query in the first paragraph, then go deeper. Include a concrete worked example or scenario, a decision framework or comparison, common mistakes, and what to do next. Keep the call to action soft and helpful; no hard selling. The sections form the article body, so give each a descriptive, search-friendly heading.";
+
+export const SECTIONS_LABEL = "Number of sections";
+export const WORDS_PER_SECTION_LABEL = "Words per section";
+export const FAQ_COUNT_LABEL = "Number of FAQs";
+export const AUDIENCE_LABEL = "Audience and search intent";
+/** Rough words per FAQ answer + question, and fixed copy (takeaways, hero, CTA), used to size sections. */
+const WORDS_PER_FAQ = 60;
+const FIXED_COPY_WORDS = 200;
+
+function briefNumber(brief: string, label: string): number {
+  const m = brief.match(new RegExp(`^${label.replace(/[()]/g, "\\$&")}:\\s*(\\d+)`, "mi"));
+  return m ? Number(m[1]) : 0;
+}
+
+/** Target length the editor asked for (0 when none). */
+export function targetWordsFromBrief(brief: string): number {
+  return briefNumber(brief, TARGET_WORDS_LABEL);
+}
+
+/** When the editor gave a total length and a section count but no words-per-section, works it out
+ *  so the model gets a concrete per-section number instead of undershooting a vague total. */
+export function deriveFullPageBrief(brief: string): string {
+  if (new RegExp(`^${WORDS_PER_SECTION_LABEL}:`, "mi").test(brief)) return brief;
+  const target = targetWordsFromBrief(brief);
+  if (!target) return brief;
+  const sections = briefNumber(brief, SECTIONS_LABEL) || 6;
+  const faqs = briefNumber(brief, FAQ_COUNT_LABEL) || 6;
+  const perSection = Math.max(120, Math.round((target - faqs * WORDS_PER_FAQ - FIXED_COPY_WORDS) / sections / 10) * 10);
+  return `${brief}\n${SECTIONS_LABEL}: ${sections}\n${WORDS_PER_SECTION_LABEL}: about ${perSection} (every section must reach this; do not write shorter ones)`;
 }
 
 export const TASKS: Record<TaskName, TaskDef> = {
@@ -366,6 +417,19 @@ export const TASKS: Record<TaskName, TaskDef> = {
       `Suggest 5-8 ${ctx(context, "what") || "relevant SEO keywords/tags"} for:\nTitle: ${ctx(context, "title")}\nContent: ${ctxOrNone(context, "bodyText")}`,
     responseContract: `Return JSON: { "keywords": string[] } — short (1-3 word) phrases, no duplicates, no hashtags.`,
   },
+  imageAlt: {
+    mode: "object",
+    system: HOUSE_VOICE,
+    schema: z.object({ alt: z.string(), title: z.string() }),
+    buildBrief: (context) =>
+      `Write alt text and a title attribute for the cover image of a blog post.\nPost title: ${ctxOrNone(context, "title")}\nFocus keyword: ${ctx(context, "focusKeyword") || "(none given)"}\nSummary: ${ctxOrNone(context, "bodyText", 600)}\nImage file: ${ctx(context, "imageUrl") || "(not uploaded yet — describe a fitting editorial cover image)"}`,
+    responseContract: `Return JSON: { "alt": string (80-125 characters, a plain description of what the image shows for someone who cannot see it, naturally includes the focus keyword once if it fits, no "image of" or "picture of"), "title": string (<= 60 characters, short caption-style label) }.`,
+    maxOutputTokens: 200,
+    postProcess: (r) => ({
+      alt: clampAtWord(String(r.alt ?? ""), 125).replace(/…$/, "").trim(),
+      title: clampAtWord(String(r.title ?? ""), 60).replace(/…$/, "").trim(),
+    }),
+  },
   brandVoiceDraft: {
     mode: "object",
     system: `${HOUSE_VOICE}\nYou are drafting a starting-point brand voice guide, not a final one — the admin will edit it. Keep both fields short and usable, not a marketing essay.`,
@@ -386,9 +450,12 @@ export const TASKS: Record<TaskName, TaskDef> = {
         `Write a complete, publish-ready ${ctx(context, "pageType") || "marketing"} page.`,
         `Page title: ${ctxOrNone(context, "title")}`,
         `URL path: ${ctx(context, "path") || "(not set)"}`,
-        `Primary keyword: ${ctx(context, "focusKeyword") || "(infer the best one from the title)"}`,
-        `Secondary keywords: ${ctx(context, "secondaryKeywords") || "(none given)"}`,
-        `Audience and search intent: ${ctx(context, "audience") || "a buyer comparing providers, ready to evaluate"}`,
+        // Omitted when empty: the modal's keyword fields add these lines (and an empty default would conflict).
+        ctx(context, "focusKeyword") ? `${PRIMARY_KEYWORD_LABEL}: ${ctx(context, "focusKeyword")}` : "",
+        ctx(context, "secondaryKeywords") ? `${SECONDARY_KEYWORDS_LABEL}: ${ctx(context, "secondaryKeywords")}` : "",
+        blueprintBrief(ctx(context, "pageTypeKey")),
+        /blog|article|post/i.test(ctx(context, "pageType")) ? BLOG_ARTICLE_BRIEF : "",
+        ctx(context, "audience") ? `${AUDIENCE_LABEL}: ${ctx(context, "audience")}` : "",
         `Internal pages you may link to (use ONLY these paths):\n${ctxOrNone(context, "internalLinks", 2500)}`,
         autoSourcesLine(context),
         ctx(context, "existingText").trim()
@@ -399,12 +466,12 @@ export const TASKS: Record<TaskName, TaskDef> = {
         .join("\n"),
     responseContract: `Return ONE JSON object with exactly these keys:
 {
-  "seo": { "metaTitle": string (40-${TITLE_MAX} chars, contains the primary keyword verbatim near the start, no site name), "metaDescription": string (120-${DESC_MAX} chars, contains the primary keyword verbatim, concrete benefit plus a soft call to action), "excerpt": string (1-2 sentences for cards and link previews), "focusKeyword": string (the primary keyword, verbatim) },
+  "seo": { "metaTitle": string (40-${TITLE_MAX} chars, contains the primary keyword verbatim near the start, no site name), "metaDescription": string (120-${DESC_MAX} chars, contains the primary keyword verbatim, concrete benefit plus a soft call to action), "excerpt": string (1-2 sentences for cards and link previews), "focusKeyword": string (the primary keyword, verbatim; if the brief gives none, infer the best one from the title) },
   "hero": { "eyebrow": string (2-4 words), "heading": string (the H1: includes the primary keyword, states the outcome, <= 14 words), "subheading": string (2-3 sentences, ~40-60 words, defines what the page offers and for whom) },
   "takeaways": string[] (3-5 standalone, quotable, factual statements — each names the subject explicitly),
-  "sections": [ { "eyebrow": string (2-3 word label), "heading": string, "bodyHtml": string } ] (5-6 sections, ~120-220 words each, answer-first; at least two headings are questions; include one section on trade-offs or when NOT to choose this, and one on process or how it works),
+  "sections": [ { "eyebrow": string (2-3 word label), "heading": string, "bodyHtml": string } ] (the number of sections and words per section stated in the brief — 5-6 sections of ~150-250 words if unspecified; answer-first; at least two headings are questions; include one section on trade-offs or when NOT to choose this, and one on process or how it works),
   "features": { "heading": string, "items": [ { "title": string (2-5 words), "description": string (one concrete sentence, 15-25 words) } ] (4-6 items) },
-  "faqs": [ { "question": string (as a buyer would type it), "answer": string (HTML, 2-4 sentences, direct answer in the first sentence) } ] (6-8 items covering cost drivers, timeline, process, risks, ownership, and how to start),
+  "faqs": [ { "question": string (as a buyer would type it), "answer": string (HTML, 2-4 sentences, direct answer in the first sentence) } ] (the number of FAQs stated in the brief, 6-8 if unspecified, covering cost drivers, timeline, process, risks, ownership, and how to start),
   "cta": { "heading": string, "body": string (2-3 sentences with a concrete next step), "primaryCtaLabel": string (2-4 words, verb first) }
 }
 Meet the target length given in the brief across sections and FAQs combined; a short page is a failure. Use single quotes inside HTML attributes.`,
@@ -415,7 +482,8 @@ Meet the target length given in the brief across sections and FAQs combined; a s
       audit: (result, context) => refineAudit(result as FullPageDraft, auditContext(context)),
       buildFixBrief: (result, issues, brief) => buildFixBrief(result as FullPageDraft, issues, brief),
       expand: {
-        missingWords: (result) => missingWords(result as FullPageDraft),
+        missingWords: (result, context) =>
+          missingWords(result as FullPageDraft, targetWordsFromBrief(ctx(context, "__brief"))),
         schema: expansionSchema,
         responseContract: EXPANSION_CONTRACT,
         buildBrief: (result, missing, brief) => buildExpandBrief(result as FullPageDraft, missing, brief),

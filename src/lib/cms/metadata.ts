@@ -55,6 +55,15 @@ const ARTICLE_TYPES = new Set(["GUIDE", "COMPARISON", "RESEARCH", "WHITEPAPER", 
 /** Page types describing something Torq Studio sells (Service schema). */
 const SERVICE_TYPES = new Set(["SERVICE", "SOLUTION", "LOCATION", "INDUSTRY", "TECHNOLOGY"]);
 
+/** schema.org `serviceType` per CMS page type. */
+const SERVICE_TYPE_LABEL: Record<string, string> = {
+  SERVICE: "Software development service",
+  SOLUTION: "Custom software solution",
+  INDUSTRY: "Industry software development",
+  TECHNOLOGY: "Technology engineering services",
+  LOCATION: "Software development company",
+};
+
 /** First hero subheading / paragraph on the page — a better fallback than an empty meta description. */
 function firstBlockText(page: PageWithSeo): string | undefined {
   for (const b of getPageBlocks(page)) {
@@ -150,7 +159,8 @@ export function buildPageJsonLd(page: PageWithSeo, siteUrl: string, siteName: st
   const name = page.seo?.metaTitle || page.title;
   const description = fitDescription(page.seo?.metaDescription || page.excerpt || firstBlockText(page)) ?? "";
   const dates = pageDates(page);
-  const image = page.seo?.ogImageUrl || undefined;
+  // Article / WebPage rich results want an image; fall back to the site's share image.
+  const image = page.seo?.ogImageUrl || DEFAULT_OG_IMAGE.url;
 
   schemas.push(
     webPageJsonLd({
@@ -173,7 +183,9 @@ export function buildPageJsonLd(page: PageWithSeo, siteUrl: string, siteName: st
         name,
         description,
         siteName,
-        areaServed: page.type === "LOCATION" ? page.seo?.breadcrumbLabel || undefined : undefined,
+        areaServed: page.type === "LOCATION" ? page.seo?.breadcrumbLabel || page.title : undefined,
+        serviceType: SERVICE_TYPE_LABEL[page.type],
+        audience: page.type === "INDUSTRY" ? page.seo?.breadcrumbLabel || page.title : undefined,
       }),
     );
   } else if (ARTICLE_TYPES.has(page.type)) {
@@ -210,6 +222,7 @@ export function buildPageJsonLd(page: PageWithSeo, siteUrl: string, siteName: st
           question: item.question,
           answer: stripHtmlToText(item.answer),
         })),
+        { siteUrl, path: page.path },
       ),
     );
   }
