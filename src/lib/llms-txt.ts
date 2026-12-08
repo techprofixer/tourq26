@@ -168,6 +168,16 @@ export function blocksToMarkdown(blocks: CmsBlock[]): string {
             .join("\n")}`,
         );
         break;
+      case "stats":
+        out.push(`${b.heading ? `### ${b.heading}\n\n` : ""}${b.items.map((i) => `- **${i.value}** ${i.label}`).join("\n")}`);
+        break;
+      case "process":
+        out.push(
+          `${b.heading ? `### ${b.heading}\n\n` : ""}${b.steps
+            .map((st, i) => `${i + 1}. **${st.title}** — ${st.description}`)
+            .join("\n")}`,
+        );
+        break;
       case "faq":
         out.push(
           `### ${b.heading || "FAQ"}\n\n${b.items
@@ -206,7 +216,8 @@ export async function buildLlmsFullTxtBody(): Promise<string> {
     );
   }
   for (const c of caseStudies) {
-    docs.push(doc(c.title, `${base}/case-studies/${c.slug}`, c.date, htmlToMarkdown(c.body)));
+    const note = c.illustrative ? "> Illustrative example — not a verified client engagement.\n\n" : "";
+    docs.push(doc(c.title, `${base}/case-studies/${c.slug}`, c.date, `${note}${htmlToMarkdown(c.body)}`));
   }
   for (const p of blog) {
     docs.push(doc(p.title, `${base}/blog/${p.slug}`, p.dateUpdated ?? p.date, htmlToMarkdown(p.body)));

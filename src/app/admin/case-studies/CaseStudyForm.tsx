@@ -71,6 +71,7 @@ const emptyCaseStudy: CaseStudy = {
   readTime: "6 min read",
   services: [],
   body: "",
+  illustrative: false,
 };
 
 export function CaseStudyForm({
@@ -232,6 +233,21 @@ export function CaseStudyForm({
             </div>
           ) : null}
         </div>
+        <label className="flex items-start gap-3 rounded-md border border-border/60 bg-background/60 p-3 text-sm">
+          <input
+            type="checkbox"
+            className="mt-1"
+            checked={data.illustrative}
+            onChange={(e) => update("illustrative", e.target.checked)}
+          />
+          <span>
+            <span className="font-medium text-foreground">Illustrative example (not a verified client engagement)</span>
+            <span className="block text-xs text-muted-foreground">
+              Shows an &ldquo;Illustrative&rdquo; label on the page and keeps this story&apos;s metric and outcome out of
+              structured data and AI answer snippets. Tick this for composites or adjusted figures.
+            </span>
+          </span>
+        </label>
         <Field label="Challenge" value={data.challenge} onChange={(v) => update("challenge", v)} textarea rows={2} />
         <Field label="Outcome" value={data.outcome} onChange={(v) => update("outcome", v)} textarea rows={2} />
         <div className="grid gap-4 sm:grid-cols-2">

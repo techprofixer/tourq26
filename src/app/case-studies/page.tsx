@@ -3,9 +3,9 @@ import Link from "next/link";
 import MarketingHeader from "@/components/MarketingHeader";
 import Footer from "@/components/Footer";
 import JsonLd from "@/components/JsonLd";
-import { readCaseStudies } from "@/lib/case-studies-content";
+import { loadCaseStudies } from "@/lib/case-studies-content";
 import { getSiteUrl } from "@/lib/site-url";
-import { breadcrumbListJsonLd, webPageJsonLd, DEFAULT_OG_IMAGE, INDEXABLE_ROBOTS } from "@/lib/seo";
+import { breadcrumbListJsonLd, itemListJsonLd, webPageJsonLd, DEFAULT_OG_IMAGE, INDEXABLE_ROBOTS } from "@/lib/seo";
 import { SupportingProseSection } from "@/components/marketing/SupportingProseSection";
 import { CaseStudiesFilterGrid } from "./CaseStudiesFilterGrid";
 import CategoryContact from "@/components/CategoryContact";
@@ -29,7 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function CaseStudiesIndexPage() {
-  const [siteUrl, caseStudies] = await Promise.all([getSiteUrl(), readCaseStudies()]);
+  const [siteUrl, { items: caseStudies, failed }] = await Promise.all([getSiteUrl(), loadCaseStudies()]);
   const breadcrumbLd = breadcrumbListJsonLd(siteUrl, [
     { name: "Home", path: "/" },
     { name: "Case studies", path: "/case-studies" },
@@ -38,31 +38,37 @@ export default async function CaseStudiesIndexPage() {
     siteUrl,
     path: "/case-studies",
     name: "Case studies | Torq Studio",
+    type: "CollectionPage",
     description:
       "How we deliver outcomes for fintech, logistics, e-commerce, and B2B SaaS clients.",
   });
+  const listLd = itemListJsonLd(
+    siteUrl,
+    "Torq Studio case studies",
+    caseStudies.map((c) => ({ name: c.title, path: `/case-studies/${c.slug}` })),
+  );
+  const verifiedCount = caseStudies.filter((c) => !c.illustrative).length;
 
   return (
     <div className="min-h-screen bg-background">
       <JsonLd data={breadcrumbLd} />
       <JsonLd data={webLd} />
+      {caseStudies.length > 0 ? <JsonLd data={listLd} /> : null}
       <MarketingHeader />
       <main>
-        {/* Hero band — dark */}
-        <section className="hero-band">
-          <div className="relative z-10 mx-auto grid w-full max-w-[1280px] grid-cols-1 gap-10 px-4 pt-32 pb-20 sm:px-6 sm:pt-36 sm:pb-24 lg:grid-cols-12 lg:gap-12 lg:px-8 lg:pt-40 lg:pb-[80px]">
+        <section className="hero-band hero-grid">
+          <div className="relative z-10 mx-auto grid w-full max-w-[1280px] grid-cols-1 gap-10 px-4 pt-32 pb-14 sm:px-6 sm:pt-36 sm:pb-16 lg:grid-cols-12 lg:gap-12 lg:px-8 lg:pt-40 lg:pb-[72px]">
             <div className="lg:col-span-8">
               <p className="mono-eyebrow text-white/55">PROOF IN PRACTICE</p>
               <h1 className="display-xxl mt-5 text-white">Case studies.</h1>
               <p className="mt-6 max-w-2xl text-[17px] leading-[1.5] text-white/70">
-                Industry-level write-ups: context, approach, and outcomes. Names
-                anonymised where required; patterns and metrics reflect how we work
-                with product and engineering leaders.
+                Context, approach and outcome for each engagement. Client names are anonymised where required, and
+                every study is labelled as a real engagement or an illustrative example.
               </p>
             </div>
             <div className="flex flex-col items-start justify-end gap-3 lg:col-span-4 lg:items-end">
-              <Link href="/contact" className="btn-base btn-white">
-                Talk to an engineer
+              <Link href="/contact" className="btn-base btn-mint btn-shine">
+                Talk to an engineer <span aria-hidden>→</span>
               </Link>
               <Link href="/services" className="btn-base btn-ghost-on-dark">
                 Service catalogue
@@ -71,33 +77,35 @@ export default async function CaseStudiesIndexPage() {
           </div>
         </section>
 
-        <SupportingProseSection
-          id="case-studies-method"
-          eyebrow="HOW WE DOCUMENT"
-          heading="Real delivery patterns — faithful to how we operate."
-          paragraphs={[
-            "These case studies describe real delivery patterns — architecture choices, team shape, and outcomes — while respecting confidentiality. You will see anonymised industries and composite timelines where needed, but the technical and organisational lessons are faithful to how we operate.",
-            "We work with fintech, logistics, e-commerce, B2B SaaS, and other regulated or high-scale environments. Common threads include shipping production mobile apps, rebuilding web platforms, introducing AI-assisted support without losing human oversight, and modernising APIs without breaking long-tail integrations.",
-            "If a story resonates with your roadmap, start from the services overview or book a consultation. We are happy to map a similar engagement model to your constraints, risk tolerance, and internal skills.",
-          ]}
-        />
-
-        {/* Case study grid */}
         <section className="band-light border-t border-hairline">
-          <div className="mx-auto w-full max-w-[1280px] px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-[80px]">
+          <div className="mx-auto w-full max-w-[1280px] px-4 py-14 sm:px-6 sm:py-16 lg:px-8 lg:py-[72px]">
             <p className="mono-eyebrow text-muted-foreground">CASE LIBRARY</p>
-            <CaseStudiesFilterGrid caseStudies={caseStudies} />
+            {failed ? (
+              <div role="alert" className="mt-6 max-w-xl rounded-[var(--radius-sm)] border border-hairline bg-[var(--app-muted)] p-6">
+                <p className="display-sm text-foreground">Case studies are temporarily unavailable.</p>
+                <p className="mt-2 text-[15px] text-muted-foreground">
+                  We couldn&apos;t load them just now. Please refresh in a moment, or talk to us directly and
+                  we&apos;ll share relevant examples.
+                </p>
+                <Link href="/contact" className="btn-base btn-primary mt-4 inline-flex">
+                  Contact us
+                </Link>
+              </div>
+            ) : (
+              <CaseStudiesFilterGrid caseStudies={caseStudies} />
+            )}
           </div>
         </section>
 
         <SupportingProseSection
-          id="case-studies-outcomes"
-          eyebrow="DELIVERY THEMES"
-          heading="What we keep optimising for across engagements."
+          id="case-studies-method"
+          eyebrow="HOW WE DOCUMENT"
+          heading="Real delivery patterns, labelled honestly."
           paragraphs={[
-            "Across fintech, logistics, retail, and B2B SaaS we see recurring needs: hardening mobile apps for multi-market releases, replacing legacy web stacks without freezing product roadmaps, and introducing automation where support teams drown in repetitive tickets. Each case study highlights the constraint we optimised for — not generic buzzwords.",
-            "API and integration modernisation often means strangling monoliths gradually, versioning public endpoints, and communicating sunset timelines to partners. AI-assisted workflows focus on measurable deflection or triage quality, with logging and escalation paths so humans stay accountable.",
-            "If your organisation is evaluating a similar trajectory, use these stories as conversation starters with your internal stakeholders, then bring your specifics to a consultation. We can map a phased plan that matches your risk appetite and existing team skills.",
+            `Each study describes the architecture choices, team shape and outcome of an engagement${
+              verifiedCount > 0 ? ` — ${verifiedCount} of ${caseStudies.length} here are real, anonymised client work` : ""
+            }. Studies marked Illustrative are composites built from patterns we see repeatedly; their figures are examples, not client results.`,
+            "Common threads include shipping production mobile apps, rebuilding web platforms, introducing AI-assisted support without losing human oversight, and modernising APIs without breaking long-tail integrations. If a story resonates with your roadmap, start from the services overview or book a consultation and we will map a similar model to your constraints.",
           ]}
         />
         <CategoryContact category="case-studies" path="/case-studies" />

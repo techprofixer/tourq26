@@ -516,6 +516,8 @@ model CaseStudyPost {
   readTime    String
   services    String[] @default([])
   body        String
+  /// Optional on purpose: existing Mongo documents don't have it (treated as a real, anonymised engagement).
+  isIllustrative Boolean?
   sortOrder   Int      @default(0)
 }
 

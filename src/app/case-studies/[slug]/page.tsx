@@ -10,7 +10,6 @@ import { readSiteContent } from "@/lib/content";
 import { getSiteUrl } from "@/lib/site-url";
 import { breadcrumbListJsonLd, caseStudyArticleJsonLd, INDEXABLE_ROBOTS, seoTitle, fitDescription } from "@/lib/seo";
 import { sanitizeBlogHtml } from "@/lib/blog-sanitize";
-import { SupportingProseSection } from "@/components/marketing/SupportingProseSection";
 import { RelatedContentSection } from "@/components/marketing/RelatedContentSection";
 import { getRelatedContentGroups } from "@/lib/related-links";
 import { formatLongDate } from "@/lib/date-format";
@@ -87,6 +86,11 @@ export default async function CaseStudyDetailPage({
     description: study.description,
     datePublished: study.date,
     siteName: site.siteName,
+    illustrative: study.illustrative,
+    // Only verified engagements put their figures into structured data / speakable answers.
+    result: study.illustrative
+      ? undefined
+      : `${study.metricLabel}: ${study.metric}. ${study.outcome}`.replace(/\s+/g, " ").trim(),
   });
   const breadcrumbLd = breadcrumbListJsonLd(siteUrl, [
     { name: "Home", path: "/" },
@@ -100,74 +104,72 @@ export default async function CaseStudyDetailPage({
       <JsonLd data={breadcrumbLd} />
       <MarketingHeader />
       <main>
-        {/* Hero band — dark */}
-        <section className="hero-band">
-          <div className="relative z-10 mx-auto w-full max-w-[1280px] px-4 pt-32 pb-16 sm:px-6 sm:pt-36 sm:pb-20 lg:px-8 lg:pt-40 lg:pb-[80px]">
+        <section className="hero-band hero-grid">
+          <div className="relative z-10 mx-auto w-full max-w-[1280px] px-4 pt-32 pb-14 sm:px-6 sm:pt-36 sm:pb-16 lg:px-8 lg:pt-40 lg:pb-[72px]">
             <Link
               href="/case-studies"
               className="mono-button inline-flex items-center gap-1 text-white/65 transition-colors hover:text-white"
             >
               ← ALL CASE STUDIES
             </Link>
-            <div className="mt-8 grid gap-10 lg:grid-cols-12 lg:gap-12">
+            <div className="mt-8 grid gap-10 lg:grid-cols-12 lg:items-end lg:gap-12">
               <div className="lg:col-span-7">
-                <p className="mono-eyebrow text-white/55">
-                  {study.industry.toUpperCase()} · {study.client.toUpperCase()}
+                <p className="mono-eyebrow flex flex-wrap items-center gap-3 text-white/55">
+                  <span>
+                    {study.industry.toUpperCase()} · {study.client.toUpperCase()}
+                  </span>
+                  {study.illustrative ? (
+                    <span className="rounded-full border border-white/25 px-2 py-0.5 text-white/75">ILLUSTRATIVE</span>
+                  ) : null}
                 </p>
                 <h1 className="display-xxl mt-5 text-white">{study.title}</h1>
-                <p className="mt-6 max-w-2xl text-[17px] leading-[1.5] text-white/70">
-                  {study.description}
-                </p>
-                <div className="mt-6 flex flex-wrap items-center gap-4">
-                  <time className="mono-label text-white/65" dateTime={study.date}>
-                    {formatLongDate(study.date).toUpperCase()}
-                  </time>
-                  <span className="mono-label text-white/45" aria-hidden>·</span>
-                  <span className="mono-label text-white/65">
-                    {study.readTime.toUpperCase()}
-                  </span>
+                <p className="mt-6 max-w-2xl text-[17px] leading-[1.5] text-white/70">{study.description}</p>
+                <div className="mt-8 flex flex-wrap items-center gap-3">
+                  <Link href="#contact" className="btn-base btn-mint btn-shine">
+                    Discuss a similar project <span aria-hidden>→</span>
+                  </Link>
+                  <Link href="/services" className="btn-base btn-ghost-on-dark">
+                    Explore services
+                  </Link>
                 </div>
               </div>
-              <aside className="card-flat-on-dark flex flex-col gap-4 self-start lg:col-span-5">
-                <div>
-                  <p className="mono-eyebrow text-white/55">CHALLENGE</p>
-                  <p className="mt-2 text-[15px] leading-[1.55] text-white/80">
-                    {study.challenge}
-                  </p>
-                </div>
-                <div className="border-t border-white/10 pt-4">
-                  <p className="mono-eyebrow text-white/55">OUTCOME</p>
-                  <p className="mt-2 text-[15px] leading-[1.55] text-white">
-                    {study.outcome}
-                  </p>
-                </div>
-                <div className="flex flex-wrap gap-2 border-t border-white/10 pt-4">
-                  {study.services.map((s) => (
+              <aside className="rounded-[var(--radius-md)] border border-white/12 bg-white/[0.07] p-6 backdrop-blur-xl sm:p-8 lg:col-span-5">
+                <p className="mono-eyebrow text-white/55">
+                  {study.illustrative ? "ILLUSTRATIVE RESULT" : "HEADLINE RESULT"}
+                </p>
+                <p className="stat-number mt-3 text-[56px] leading-none text-white sm:text-[72px]">{study.metric}</p>
+                <p className="mono-label mt-3 text-white/65">{study.metricLabel.toUpperCase()}</p>
+                <div className="mt-6 flex flex-wrap gap-2 border-t border-white/10 pt-5">
+                  {study.services.map((svc) => (
                     <span
-                      key={s}
+                      key={svc}
                       className="mono-label rounded-[var(--radius-xs)] border border-white/15 px-2 py-1 text-white/75"
                     >
-                      {s.toUpperCase()}
+                      {svc.toUpperCase()}
                     </span>
                   ))}
                 </div>
-                <div className="flex items-center justify-between border-t border-white/10 pt-4">
-                  <span className="stat-number text-[28px] leading-none text-white">
-                    {study.metric}
-                  </span>
-                  <span className="mono-label text-white/55">
-                    {study.metricLabel.toUpperCase()}
-                  </span>
-                </div>
+                <p className="mono-label mt-5 text-white/50">
+                  <time dateTime={study.date}>{formatLongDate(study.date).toUpperCase()}</time> ·{" "}
+                  {study.readTime.toUpperCase()}
+                </p>
               </aside>
             </div>
           </div>
         </section>
 
-        {/* Cover image */}
+        {study.illustrative ? (
+          <section className="border-t border-hairline bg-[var(--app-muted)]">
+            <p className="mx-auto w-full max-w-[1280px] px-4 py-4 text-[14px] text-muted-foreground sm:px-6 lg:px-8">
+              <strong className="text-foreground">Illustrative example.</strong> This story is a composite of patterns
+              we see repeatedly. Its figures show the kind of outcome to expect, not a specific client&apos;s result.
+            </p>
+          </section>
+        ) : null}
+
         <section className="band-light border-t border-hairline">
-          <div className="mx-auto w-full max-w-[1280px] px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
-            <figure className="relative aspect-[2/1] w-full overflow-hidden rounded-[var(--radius-sm)] border border-hairline">
+          <div className="mx-auto w-full max-w-[1280px] px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
+            <figure className="relative aspect-[21/9] w-full overflow-hidden rounded-[var(--radius-sm)] border border-hairline">
               <Image
                 src={study.coverImage}
                 alt={study.coverAlt}
@@ -180,57 +182,61 @@ export default async function CaseStudyDetailPage({
           </div>
         </section>
 
-        {/* Body */}
-        <section className="band-light border-t border-hairline">
-          <div className="mx-auto w-full max-w-[1280px] px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-[80px]">
-            <div className="grid gap-12 lg:grid-cols-12">
-              <aside className="lg:col-span-4">
-                <p className="mono-eyebrow text-muted-foreground">CASE STUDY</p>
-                <h2 className="display-sm mt-3 text-foreground">{study.title}</h2>
-                <p className="mt-4 text-[14px] text-muted-foreground">
-                  Filed under {study.industry.toLowerCase()} · {study.readTime}.
-                </p>
-              </aside>
+        <section className="border-t border-hairline bg-[var(--app-muted)]" aria-labelledby="cs-challenge">
+          <div className="mx-auto grid w-full max-w-[1280px] gap-8 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-12 lg:gap-14 lg:px-8 lg:py-[80px]">
+            <p className="mono-eyebrow flex items-center gap-3 text-muted-foreground lg:col-span-4">
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-foreground text-[11px] text-white">01</span>
+              THE CHALLENGE
+            </p>
+            <div className="lg:col-span-8">
+              <h2 id="cs-challenge" className="sr-only">The challenge</h2>
+              <p className="display-lg max-w-[34ch] text-balance text-foreground">{study.challenge}</p>
+            </div>
+          </div>
+        </section>
+
+        <section className="band-light border-t border-hairline" aria-labelledby="cs-approach">
+          <div className="mx-auto grid w-full max-w-[1280px] gap-8 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-12 lg:gap-14 lg:px-8 lg:py-[80px]">
+            <div className="lg:col-span-4">
+              <p className="mono-eyebrow flex items-center gap-3 text-muted-foreground lg:sticky lg:top-28">
+                <span className="flex h-8 w-8 items-center justify-center rounded-full border border-black/15 text-[11px] text-foreground">02</span>
+                OUR APPROACH
+              </p>
+            </div>
+            <div className="lg:col-span-8">
+              <h2 id="cs-approach" className="sr-only">Our approach</h2>
               <article
-                className="blog-article max-w-none lg:col-span-8 lg:max-w-[680px]"
+                className="blog-article max-w-none lg:max-w-[680px]"
                 dangerouslySetInnerHTML={{ __html: sanitizeBlogHtml(study.body) }}
               />
             </div>
           </div>
         </section>
 
-        <SupportingProseSection
-          id="case-study-related-help"
-          eyebrow="PLANNING SOMETHING SIMILAR"
-          heading="Reuse the pattern — not the timeline."
-          paragraphs={[
-            `This overview reflects delivery patterns we use with teams in ${study.industry.toLowerCase()} and adjacent sectors — balancing speed, risk, and maintainability. Names and figures are adjusted where needed, but the engineering and collaboration lessons are representative of how we work.`,
-            "If you are comparing partners for mobile, web, AI, or API work, start with the relevant service page for scope models and FAQs, then use the contact form to share constraints. We will suggest a proportionate next step rather than a one-size-fits-all proposal.",
-          ]}
-        />
-
-        <RelatedContentSection groups={relatedGroups} />
-
-        {/* Closing CTA — dark band */}
-        <section className="hero-band border-t border-[var(--brand-hairline-on-dark)]">
-          <div className="relative z-10 mx-auto grid w-full max-w-[1280px] grid-cols-1 gap-10 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-12 lg:gap-12 lg:px-8 lg:py-[80px]">
-            <div className="lg:col-span-7">
-              <p className="mono-eyebrow text-white/55">DISCUSS A SIMILAR PROJECT</p>
-              <h2 className="display-xl mt-4 text-white">
-                Take this pattern further with our team.
-              </h2>
-            </div>
-            <div className="flex flex-wrap items-center gap-3 lg:col-span-5 lg:justify-end">
-              <Link href="/contact" className="btn-base btn-white">
-                Talk to an engineer
-              </Link>
-              <Link href="/services" className="btn-base btn-ghost-on-dark">
-                Explore services →
-              </Link>
+        <section
+          className="band-dark border-t border-[var(--brand-hairline-on-dark)]"
+          aria-labelledby="cs-outcome"
+          {...(study.illustrative ? {} : { "data-speakable": "summary" })}
+        >
+          <div className="mx-auto grid w-full max-w-[1280px] gap-8 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-12 lg:gap-14 lg:px-8 lg:py-[80px]">
+            <p className="mono-eyebrow flex items-center gap-3 text-white/55 lg:col-span-4">
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--brand-mint)] text-[11px] text-black">03</span>
+              {study.illustrative ? "THE OUTCOME" : "KEY RESULTS"}
+            </p>
+            <div className="lg:col-span-8">
+              <h2 id="cs-outcome" className="sr-only">Outcome</h2>
+              <p className="stat-number text-[64px] leading-none text-white sm:text-[88px]">{study.metric}</p>
+              <p className="mono-label mt-3 text-[var(--brand-mint)]">{study.metricLabel.toUpperCase()}</p>
+              <p className="display-md mt-8 max-w-[40ch] text-white/90">{study.outcome}</p>
             </div>
           </div>
         </section>
-        <CategoryContact category="case-studies" pageTitle={study.title} path={`/case-studies/${study.slug}`} />
+
+        <RelatedContentSection groups={relatedGroups} />
+
+        <div id="contact" className="scroll-mt-24">
+          <CategoryContact category="case-studies" pageTitle={study.title} path={`/case-studies/${study.slug}`} />
+        </div>
       </main>
       <Footer />
     </div>

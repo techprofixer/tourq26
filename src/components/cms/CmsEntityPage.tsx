@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import MarketingHeader from "@/components/MarketingHeader";
 import Footer from "@/components/Footer";
 import JsonLd from "@/components/JsonLd";
-import { BlockRenderer } from "@/components/cms/BlockRenderer";
+import { BlockRenderer, type BlockVariant } from "@/components/cms/BlockRenderer";
 import { RelatedContentSection } from "@/components/marketing/RelatedContentSection";
 import { getPublishedPageByPath, getPageBlocks } from "@/lib/cms/pages";
 import { buildPageBreadcrumbs, buildPageJsonLd, buildPageMetadata } from "@/lib/cms/metadata";
@@ -51,6 +51,7 @@ export async function CmsPageView({
   const schemas = buildPageJsonLd(page, siteUrl, site.siteName);
   const blocks = getPageBlocks(page);
   const category = categoryFromPath(page.path);
+  const variant: BlockVariant = category === "services" ? "service" : category === "solutions" ? "solution" : "article";
 
   return (
     <div className="min-h-screen bg-background">
@@ -59,7 +60,7 @@ export async function CmsPageView({
       ))}
       <MarketingHeader />
       <main>
-        <BlockRenderer blocks={blocks} breadcrumbs={buildPageBreadcrumbs(page)} />
+        <BlockRenderer blocks={blocks} breadcrumbs={buildPageBreadcrumbs(page)} variant={variant} />
         {relatedGroups ? <RelatedContentSection groups={relatedGroups} /> : null}
         {category ? (
           <CategoryContact

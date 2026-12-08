@@ -65,6 +65,13 @@ describe("normaliseCaseStudyInput", () => {
     expect(next.services).toEqual(["mobile"]);
     expect(next.slug).toBe("new-slug");
   });
+
+  it("only accepts a boolean for the illustrative flag", () => {
+    expect(normaliseCaseStudyInput({ title: "A" }).illustrative).toBe(false);
+    expect(normaliseCaseStudyInput({ illustrative: true }).illustrative).toBe(true);
+    const prev = { ...normaliseCaseStudyInput({ illustrative: true }), slug: "a" };
+    expect(normaliseCaseStudyInput({ illustrative: "yes" }, prev).illustrative).toBe(true);
+  });
 });
 
 describe("createSlugCollectionRoutes", () => {

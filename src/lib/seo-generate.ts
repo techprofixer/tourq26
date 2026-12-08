@@ -66,6 +66,10 @@ export function extractTextFromCmsBlocks(blocks: CmsBlock[]): string {
           parts.push(`${item.title}. ${item.description}`);
         }
         break;
+      case "process":
+        if (block.heading) parts.push(block.heading);
+        for (const st of block.steps) parts.push(`${st.title}. ${st.description}`);
+        break;
       case "summary":
         if (block.heading) parts.push(block.heading);
         parts.push(...block.items);

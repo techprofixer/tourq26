@@ -89,6 +89,28 @@ function BlockPreview({ block }: { block: CmsBlock }) {
           </div>
         </>
       );
+    case "stats":
+      return (
+        <ul className="grid gap-3 sm:grid-cols-3">
+          {block.items.map((item, i) => (
+            <li key={i} className="rounded-md border border-border p-3">
+              <p className="text-2xl font-semibold text-foreground">{item.value}</p>
+              <p className="mt-1 text-sm text-muted-foreground">{item.label}</p>
+            </li>
+          ))}
+        </ul>
+      );
+    case "process":
+      return (
+        <ol className="list-decimal space-y-2 pl-5">
+          {block.steps.map((st, i) => (
+            <li key={i}>
+              <span className="font-medium text-foreground">{st.title}</span>
+              <span className="text-sm text-muted-foreground"> — {st.description}</span>
+            </li>
+          ))}
+        </ol>
+      );
     case "entityGrid":
       return (
         <p className="text-sm text-muted-foreground">
