@@ -121,11 +121,16 @@ export function webPageJsonLd(params: {
   dateModified?: string;
   /** Absolute URL or site-relative path of the page's lead/share image. */
   image?: string;
+  /** Marks the on-page `[data-speakable="summary"]` block as the passage for voice/AI answers. */
+  speakable?: boolean;
 }) {
   const url = absoluteUrl(params.siteUrl, params.path);
   return {
     "@context": "https://schema.org",
     "@type": params.type ?? "WebPage",
+    ...(params.speakable
+      ? { speakable: { "@type": "SpeakableSpecification", cssSelector: ['[data-speakable="summary"]'] } }
+      : {}),
     "@id": url,
     url,
     name: params.name,
@@ -225,6 +230,9 @@ export function caseStudyArticleJsonLd(params: {
   description: string;
   datePublished: string;
   siteName: string;
+  /** Verified result sentence. Omit for illustrative stories so unverifiable figures are never quoted. */
+  result?: string;
+  illustrative?: boolean;
 }) {
   const url = `${params.siteUrl}/case-studies/${params.slug}`;
   return {
@@ -232,6 +240,13 @@ export function caseStudyArticleJsonLd(params: {
     "@type": "Article",
     headline: params.headline,
     description: params.description,
+    ...(params.result
+      ? {
+          abstract: params.result,
+          speakable: { "@type": "SpeakableSpecification", cssSelector: ['[data-speakable="summary"]'] },
+        }
+      : {}),
+    ...(params.illustrative ? { creativeWorkStatus: "Illustrative example" } : {}),
     datePublished: params.datePublished,
     dateModified: params.datePublished,
     author: { "@type": "Organization", name: params.siteName, url: params.siteUrl },
@@ -239,6 +254,22 @@ export function caseStudyArticleJsonLd(params: {
     mainEntityOfPage: { "@type": "WebPage", "@id": url },
     url,
     about: params.description,
+  };
+}
+
+/** Ordered list of pages on a hub/index (e.g. all case studies). */
+export function itemListJsonLd(siteUrl: string, name: string, items: { name: string; path: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name,
+    numberOfItems: items.length,
+    itemListElement: items.map((it, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: it.name,
+      url: absoluteUrl(siteUrl, it.path),
+    })),
   };
 }
 
@@ -250,6 +281,29 @@ export function faqPageJsonLd(faqs: { question: string; answer: string }[]) {
       "@type": "Question",
       name: f.question,
       acceptedAnswer: { "@type": "Answer", text: f.answer },
+    })),
+  };
+}
+
+/** Ordered delivery steps ("how we deliver X"), from a `process` block. */
+export function howToJsonLd(params: {
+  siteUrl: string;
+  path: string;
+  name: string;
+  steps: { title: string; description: string }[];
+}) {
+  const url = absoluteUrl(params.siteUrl, params.path);
+  return {
+    "@context": "https://schema.org",
+    "@type": "HowTo",
+    "@id": `${url}#process`,
+    name: params.name,
+    step: params.steps.map((s, i) => ({
+      "@type": "HowToStep",
+      position: i + 1,
+      name: s.title,
+      text: s.description,
+      url: `${url}#process`,
     })),
   };
 }

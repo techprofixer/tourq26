@@ -1,3 +1,5 @@
+import { createDefaultBlock, type CmsBlock } from "@/lib/cms/blocks";
+
 export type ServiceSection = { heading: string; body: string };
 
 export type ServicePageContent = {
@@ -290,4 +292,38 @@ export const servicePages: ServicePageContent[] = [
 
 export function getServicePage(slug: string): ServicePageContent | undefined {
   return servicePages.find((p) => p.slug === slug);
+}
+
+/** Maps the static service copy onto CMS blocks so the fallback renders with the same service layout as CMS pages. */
+export function serviceContentToBlocks(page: ServicePageContent): CmsBlock[] {
+  const id = (suffix: string) => `svc_${page.slug}_${suffix}`;
+  return [
+    {
+      type: "hero",
+      id: id("hero"),
+      eyebrow: `SERVICE · ${page.slug.replace(/-/g, " ").toUpperCase()}`,
+      heading: page.h1,
+      subheading: page.intro,
+      primaryCtaLabel: "Book a free consultation",
+      primaryCtaHref: "/contact",
+      secondaryCtaLabel: "See case studies",
+      secondaryCtaHref: "/case-studies",
+    },
+    ...page.sections.map((section, i): CmsBlock => ({
+      type: "contentSection",
+      id: id(`section_${i}`),
+      heading: section.heading,
+      bodyHtml: section.body,
+    })),
+    { ...createDefaultBlock("process"), id: id("process") },
+    { type: "faq", id: id("faq"), heading: "Questions buyers ask before kickoff.", items: page.faqs },
+    {
+      ...createDefaultBlock("cta"),
+      id: id("cta"),
+      eyebrow: "START THE CONVERSATION",
+      heading: `Ready to scope a ${page.title.toLowerCase()} engagement?`,
+      secondaryCtaLabel: "See case studies",
+      secondaryCtaHref: "/case-studies",
+    } as CmsBlock,
+  ];
 }

@@ -17,6 +17,12 @@ import { buildWhatsAppMessage } from "@/lib/contact-topics";
 type ContentSectionBlock = Extract<CmsBlock, { type: "contentSection" }>;
 type Breadcrumb = { name: string; path: string };
 
+/**
+ * Page layout family. `article` is the long-read blog layout (sticky section index, prose).
+ * `service` and `solution` are conversion layouts: full-width bands, proof, process, one CTA.
+ */
+export type BlockVariant = "article" | "service" | "solution";
+
 /** A run of consecutive content sections, rendered as one article with a sticky section index. */
 type RenderUnit = CmsBlock | { type: "article"; id: string; sections: ContentSectionBlock[] };
 
@@ -61,7 +67,9 @@ function shapeSection(block: ContentSectionBlock) {
   return { heading: isPlaceholderHeading(heading) ? undefined : heading, intro, cards };
 }
 
-function groupBlocks(blocks: CmsBlock[]): RenderUnit[] {
+function groupBlocks(blocks: CmsBlock[], variant: BlockVariant): RenderUnit[] {
+  // Only articles collapse consecutive sections into one prose column with a sticky index.
+  if (variant !== "article") return blocks;
   const units: RenderUnit[] = [];
   let run: ContentSectionBlock[] = [];
   const flush = () => {
@@ -204,6 +212,183 @@ function ArticleSections({ sections, aside }: { sections: ContentSectionBlock[];
   );
 }
 
+type SectionRole = "challenge" | "approach" | "outcomes" | "default";
+
+/** Solution pages pick a section's role from its eyebrow ("The challenge", "Our approach", "Outcomes"). */
+function sectionRole(eyebrow?: string): SectionRole {
+  const e = (eyebrow ?? "").toLowerCase();
+  if (/challenge|problem/.test(e)) return "challenge";
+  if (/approach|solution|how we/.test(e)) return "approach";
+  if (/outcome|result|impact/.test(e)) return "outcomes";
+  return "default";
+}
+
+const ROLE_LABEL: Record<SectionRole, string> = {
+  challenge: "THE CHALLENGE",
+  approach: "OUR APPROACH",
+  outcomes: "THE OUTCOME",
+  default: "",
+};
+
+/** Number of sub-topic cards a section renders as outcome tiles. */
+function OutcomeCards({ cards }: { cards: string[] }) {
+  return (
+    <SpotlightGrid className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {cards.map((html, i) => (
+        <li key={i}>
+          <Reveal delay={(i % 3) * 80} className="h-full">
+            <div className="outcome-card h-full">
+              <span className="mono-label text-[var(--brand-mint)]">{String(i + 1).padStart(2, "0")}</span>
+              <div
+                className="blog-article mt-4 max-w-none !text-[15px] !leading-[1.6] [&_*]:!text-white/75 [&_h3]:!mt-0 [&_h3]:!mb-2 [&_h3]:!text-[20px] [&_h3]:!text-white [&>*+*]:!mt-2"
+                dangerouslySetInnerHTML={{ __html: html }}
+              />
+            </div>
+          </Reveal>
+        </li>
+      ))}
+    </SpotlightGrid>
+  );
+}
+
+/**
+ * Service / solution content section. Unlike an article section it is a self-contained band:
+ * label + heading on the left, short copy on the right, alternating backgrounds down the page.
+ */
+function MarketingSection({
+  block,
+  index,
+  variant,
+}: {
+  block: ContentSectionBlock;
+  index: number;
+  variant: BlockVariant;
+}) {
+  const shaped = shapeSection(block);
+  const role = variant === "solution" ? sectionRole(block.eyebrow) : "default";
+  const label = role !== "default" ? ROLE_LABEL[role] : isPlaceholderEyebrow(block.eyebrow) ? "" : block.eyebrow;
+  const num = String(index + 1).padStart(2, "0");
+
+  if (role === "outcomes") {
+    return (
+      <section className="band-dark border-t border-[var(--brand-hairline-on-dark)]">
+        <div className="mx-auto w-full max-w-[1280px] px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-[80px]">
+          <p className="mono-eyebrow text-white/55">{label}</p>
+          {shaped.heading ? (
+            <h2 className="display-xl mt-4 max-w-[24ch] text-balance text-white">{shaped.heading}</h2>
+          ) : null}
+          {shaped.intro.trim() ? (
+            <div
+              className="blog-article mt-5 max-w-[62ch] [&_*]:!text-white/70"
+              dangerouslySetInnerHTML={{ __html: shaped.intro }}
+            />
+          ) : null}
+          {shaped.cards.length ? <OutcomeCards cards={shaped.cards} /> : null}
+          {block.image ? <SectionImage image={block.image} /> : null}
+        </div>
+      </section>
+    );
+  }
+
+  const tinted = role === "challenge" || (role === "default" && index % 2 === 1);
+  return (
+    <section className={`border-t border-hairline ${tinted ? "bg-[var(--app-muted)]" : "band-light"}`}>
+      <div className="mx-auto w-full max-w-[1280px] px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-[80px]">
+        <div className="grid gap-8 lg:grid-cols-12 lg:gap-14">
+          <header className="lg:col-span-5">
+            <div className="lg:sticky lg:top-28">
+              <p className="mono-eyebrow flex items-center gap-3 text-muted-foreground">
+                <span
+                  className={`flex h-8 w-8 items-center justify-center rounded-full border text-[11px] ${
+                    role === "challenge"
+                      ? "border-foreground bg-foreground text-white"
+                      : "border-black/15 text-foreground"
+                  }`}
+                >
+                  {num}
+                </span>
+                {label}
+              </p>
+              {shaped.heading ? (
+                <h2 className="display-xl mt-5 max-w-[20ch] text-balance text-foreground">{shaped.heading}</h2>
+              ) : null}
+            </div>
+          </header>
+          <div className="lg:col-span-7">
+            <SectionBody shaped={shaped} image={block.image} />
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** Delivery steps as a timeline: a rail that draws itself, numbered nodes, short copy. */
+function ProcessBlock({ block }: { block: Extract<CmsBlock, { type: "process" }> }) {
+  const n = block.steps.length;
+  return (
+    <section className="band-light border-t border-hairline">
+      <div className="mx-auto w-full max-w-[1280px] px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-[80px]">
+        {block.eyebrow ? <p className="mono-eyebrow text-muted-foreground">{block.eyebrow}</p> : null}
+        {block.heading ? (
+          <h2 className="display-xl mt-4 max-w-[22ch] text-balance text-foreground">{block.heading}</h2>
+        ) : null}
+        <Reveal>
+          <ol
+            className="relative mt-12 grid gap-10 lg:gap-6"
+            style={{ gridTemplateColumns: `repeat(auto-fit, minmax(${n > 4 ? 150 : 200}px, 1fr))` }}
+          >
+            <span
+              aria-hidden
+              className="process-line absolute left-0 right-0 top-5 hidden h-px bg-foreground/20 lg:block"
+            />
+            {block.steps.map((step, i) => (
+              <li key={`${block.id}-${i}`} className="timeline-step relative">
+                <span className="relative z-10 flex h-10 w-10 items-center justify-center rounded-full bg-foreground text-[12px] font-semibold text-white">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <h3 className="display-sm mt-5 text-foreground">{step.title}</h3>
+                <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">{step.description}</p>
+              </li>
+            ))}
+          </ol>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+/** Headline metrics on a dark strip. */
+function StatsBlock({ block }: { block: Extract<CmsBlock, { type: "stats" }> }) {
+  return (
+    <section className="band-dark border-t border-[var(--brand-hairline-on-dark)]">
+      <div className="mx-auto w-full max-w-[1280px] px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
+        {block.eyebrow || block.heading ? (
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            {block.heading ? <h2 className="display-md max-w-[28ch] text-white">{block.heading}</h2> : null}
+            {block.eyebrow ? <p className="mono-eyebrow text-white/55">{block.eyebrow}</p> : null}
+          </div>
+        ) : null}
+        <dl
+          className="mt-10 grid gap-8 sm:divide-x sm:divide-white/10"
+          style={{ gridTemplateColumns: `repeat(auto-fit, minmax(180px, 1fr))` }}
+        >
+          {block.items.map((st) => (
+            <div key={st.label} className="sm:px-8 sm:first:pl-0">
+              <dd className="stat-number text-[44px] leading-none text-white sm:text-[56px]">
+                <CountUp value={st.value} />
+              </dd>
+              <dt className="mono-label mt-3 text-white/60">{st.label}</dt>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
+  );
+}
+
+const TRUST_CHIPS = ["Senior engineers only", "NDA on request", "Reply within 24h"];
+
 async function EntityGridBlock({
   kind,
   eyebrow,
@@ -302,14 +487,20 @@ export function BlockRenderer({
   blocks,
   breadcrumbs = [],
   articleAside,
+  variant = "article",
 }: {
   blocks: CmsBlock[];
+  /** Layout family; defaults to the blog/article layout. */
+  variant?: BlockVariant;
   /** Optional right-rail content (e.g. related links) beside consecutive content sections. */
   articleAside?: ReactNode;
   /** Rendered in the hero; pass the same trail used for BreadcrumbList JSON-LD. */
   breadcrumbs?: Breadcrumb[];
 }) {
-  const units = groupBlocks(blocks);
+  const units = groupBlocks(blocks, variant);
+  const sectionIndex = new Map(
+    blocks.filter((b) => b.type === "contentSection").map((b, i) => [b.id, i] as const),
+  );
   return (
     <>
       {units.map((block, index) => {
@@ -318,7 +509,8 @@ export function BlockRenderer({
           case "article":
             return <ArticleSections key={block.id} sections={block.sections} aside={articleAside} />;
 
-          case "hero":
+          case "hero": {
+            const stats = block.stats?.length ? block.stats : HERO_STATS;
             return (
               <section key={block.id} className="hero-band hero-grid">
                 <div className="hero-orb hero-orb-a" aria-hidden />
@@ -356,6 +548,15 @@ export function BlockRenderer({
                           </Link>
                         ) : null}
                       </div>
+                      {variant !== "article" ? (
+                        <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2">
+                          {TRUST_CHIPS.map((t) => (
+                            <li key={t} className="mono-label flex items-center gap-2 text-white/60">
+                              <span className="h-1.5 w-1.5 rounded-full bg-[var(--brand-mint)]" aria-hidden /> {t}
+                            </li>
+                          ))}
+                        </ul>
+                      ) : null}
                     </div>
                   </div>
                   <div className="animate-scale-in opacity-0 animate-delay-2 lg:col-span-5">
@@ -363,8 +564,11 @@ export function BlockRenderer({
                   </div>
                 </div>
                 <div className="relative z-10 border-t border-white/10 bg-black/30 backdrop-blur-sm">
-                  <dl className="mx-auto grid w-full max-w-[1280px] grid-cols-3 divide-x divide-white/10 px-4 sm:px-6 lg:px-8">
-                    {HERO_STATS.map((st) => (
+                  <dl
+                    className="mx-auto grid w-full max-w-[1280px] divide-x divide-white/10 px-4 sm:px-6 lg:px-8"
+                    style={{ gridTemplateColumns: `repeat(${Math.min(stats.length, 4)}, minmax(0, 1fr))` }}
+                  >
+                    {stats.map((st) => (
                       <div key={st.label} className="px-3 py-5 first:pl-0 sm:px-6 sm:py-6">
                         <dd className="stat-number text-[24px] leading-none text-white sm:text-[32px]">
                           <CountUp value={st.value} />
@@ -376,6 +580,7 @@ export function BlockRenderer({
                 </div>
               </section>
             );
+          }
 
           case "summary":
             return (
@@ -401,6 +606,11 @@ export function BlockRenderer({
             );
 
           case "contentSection": {
+            if (variant !== "article") {
+              return (
+                <MarketingSection key={block.id} block={block} index={sectionIndex.get(block.id) ?? 0} variant={variant} />
+              );
+            }
             const shaped = shapeSection(block);
             return (
               <section key={block.id} className="band-light border-t border-hairline">
@@ -442,7 +652,9 @@ export function BlockRenderer({
                       <h2 className="display-xl max-w-[22ch] text-foreground">{block.heading}</h2>
                     ) : null}
                     <p className="mono-eyebrow text-muted-foreground">
-                      {String(block.items.length).padStart(2, "0")} CAPABILITIES
+                      {variant === "article"
+                        ? `${String(block.items.length).padStart(2, "0")} CAPABILITIES`
+                        : "WHAT YOU GET"}
                     </p>
                   </div>
                   <SpotlightGrid className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -469,6 +681,12 @@ export function BlockRenderer({
               </section>
             );
 
+          case "stats":
+            return <StatsBlock key={block.id} block={block} />;
+
+          case "process":
+            return <ProcessBlock key={block.id} block={block} />;
+
           case "entityGrid":
             return <EntityGridBlock key={block.id} kind={block.kind} eyebrow={block.eyebrow} heading={block.heading} />;
 
@@ -479,7 +697,11 @@ export function BlockRenderer({
                 id={`faq-${block.id}`}
                 groupName={`faq-${block.id}`}
                 heading={block.heading ?? "Frequently asked questions"}
-                intro="Straight answers on scope, process and pricing for this service."
+                intro={
+                  variant === "solution"
+                    ? "Straight answers on fit, timeline and results for this kind of project."
+                    : "Straight answers on scope, process and pricing for this service."
+                }
                 items={block.items}
                 openFirst
               />
@@ -506,41 +728,42 @@ export function BlockRenderer({
                 </section>
               );
             }
+            const dark = block.dark || variant !== "article";
             return (
               <section
                 key={block.id}
                 className={
-                  block.dark
+                  dark
                     ? "hero-band hero-grid border-t border-[var(--brand-hairline-on-dark)]"
                     : "band-light border-t border-hairline"
                 }
               >
-                {block.dark ? <div className="hero-orb hero-orb-a" aria-hidden /> : null}
+                {dark ? <div className="hero-orb hero-orb-a" aria-hidden /> : null}
                 <div className="relative z-10 mx-auto grid w-full max-w-[1280px] grid-cols-1 gap-10 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-12 lg:gap-12 lg:px-8 lg:py-[80px]">
                   <div className="lg:col-span-7">
                     {block.eyebrow ? (
-                      <p className={`mono-eyebrow ${block.dark ? "text-white/55" : "text-muted-foreground"}`}>{block.eyebrow}</p>
+                      <p className={`mono-eyebrow ${dark ? "text-white/55" : "text-muted-foreground"}`}>{block.eyebrow}</p>
                     ) : null}
-                    <h2 className={`display-xl mt-4 max-w-[22ch] ${block.dark ? "text-white" : "text-foreground"}`}>{block.heading}</h2>
+                    <h2 className={`display-xl mt-4 max-w-[22ch] ${dark ? "text-white" : "text-foreground"}`}>{block.heading}</h2>
                     {block.body ? (
                       looksLikeHtml(block.body) ? (
                         <div
-                          className={`blog-article mt-4 max-w-xl text-[15px] leading-relaxed ${block.dark ? "[&_*]:text-white/70" : "text-muted-foreground"}`}
+                          className={`blog-article mt-4 max-w-xl text-[15px] leading-relaxed ${dark ? "[&_*]:text-white/70" : "text-muted-foreground"}`}
                           dangerouslySetInnerHTML={{ __html: sanitizeBlogHtml(block.body) }}
                         />
                       ) : (
-                        <p className={`mt-4 max-w-xl text-[15px] leading-relaxed ${block.dark ? "text-white/70" : "text-muted-foreground"}`}>{block.body}</p>
+                        <p className={`mt-4 max-w-xl text-[15px] leading-relaxed ${dark ? "text-white/70" : "text-muted-foreground"}`}>{block.body}</p>
                       )
                     ) : null}
                   </div>
                   <div className="flex flex-wrap items-center gap-3 lg:col-span-5 lg:justify-end lg:pt-8">
                     {block.primaryCtaLabel && block.primaryCtaHref ? (
-                      <Link href={block.primaryCtaHref} className={`btn-base btn-shine ${block.dark ? "btn-mint" : "btn-primary"}`}>
+                      <Link href={block.primaryCtaHref} className={`btn-base btn-shine ${dark ? "btn-mint" : "btn-primary"}`}>
                         {block.primaryCtaLabel} <span aria-hidden>→</span>
                       </Link>
                     ) : null}
                     {block.secondaryCtaLabel && block.secondaryCtaHref ? (
-                      <Link href={block.secondaryCtaHref} className={`btn-base ${block.dark ? "btn-white" : "btn-secondary"}`}>
+                      <Link href={block.secondaryCtaHref} className={`btn-base ${dark ? "btn-white" : "btn-secondary"}`}>
                         {block.secondaryCtaLabel}
                       </Link>
                     ) : null}

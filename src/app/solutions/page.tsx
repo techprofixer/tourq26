@@ -6,6 +6,7 @@ const hub = makeHubPage({
   description:
     "Product and platform builds — CRM, ERP, marketplaces, AI assistants, and internal tools — engineered for production.",
   eyebrow: "SOLUTIONS",
+  showProcess: true,
 });
 
 export const generateMetadata = hub.generateMetadata;

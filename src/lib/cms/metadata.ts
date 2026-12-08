@@ -9,6 +9,7 @@ import {
   breadcrumbListJsonLd,
   definedTermJsonLd,
   faqPageJsonLd,
+  howToJsonLd,
   serviceJsonLd,
   webPageJsonLd,
 } from "@/lib/seo";
@@ -160,6 +161,7 @@ export function buildPageJsonLd(page: PageWithSeo, siteUrl: string, siteName: st
       datePublished: dates.published,
       dateModified: dates.modified,
       image,
+      speakable: blocks.some((b) => b.type === "summary"),
     }),
   );
 
@@ -194,6 +196,11 @@ export function buildPageJsonLd(page: PageWithSeo, siteUrl: string, siteName: st
   }
 
   schemas.push(breadcrumbListJsonLd(siteUrl, buildPageBreadcrumbs(page)));
+
+  const process = blocks.find((b) => b.type === "process");
+  if (process) {
+    schemas.push(howToJsonLd({ siteUrl, path: page.path, name: process.heading || `How we deliver ${page.title}`, steps: process.steps }));
+  }
 
   const faqItems = blocks.flatMap((b) => (b.type === "faq" ? b.items : []));
   if (faqItems.length > 0) {

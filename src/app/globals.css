@@ -1178,3 +1178,21 @@ textarea:focus-visible {
   font-size: inherit;
   color: inherit;
 }
+
+/* Service / solution layouts */
+.outcome-card {
+  display: flex;
+  flex-direction: column;
+  padding: 28px;
+  border: 1px solid var(--brand-hairline-on-dark);
+  border-radius: var(--radius-sm);
+  background-color: rgba(255, 255, 255, 0.04);
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+.outcome-card:hover {
+  border-color: var(--brand-mint);
+  transform: translateY(-2px);
+}
+.timeline-step {
+  min-width: 0;
+}

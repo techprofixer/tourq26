@@ -42,6 +42,7 @@ export function normaliseCaseStudyInput(
     readTime: str("readTime", "5 min read"),
     services: strList("services"),
     body: str("body"),
+    illustrative: typeof raw.illustrative === "boolean" ? raw.illustrative : (prev?.illustrative ?? false),
   };
 }
 

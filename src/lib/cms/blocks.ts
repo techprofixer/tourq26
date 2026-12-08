@@ -10,6 +10,8 @@ export const heroBlockSchema = z.object({
   primaryCtaHref: z.string().optional(),
   secondaryCtaLabel: z.string().optional(),
   secondaryCtaHref: z.string().optional(),
+  /** Proof strip under the hero (services/solutions). Falls back to site-wide defaults when empty. */
+  stats: z.array(z.object({ value: z.string().min(1), label: z.string().min(1) })).max(4).optional(),
 });
 
 export const contentSectionBlockSchema = z.object({
@@ -78,6 +80,27 @@ export const featureGridBlockSchema = z.object({
     .min(1),
 });
 
+/** Outcome metrics strip (e.g. "40%" / "Lower delivery cost"). */
+export const statsBlockSchema = z.object({
+  type: z.literal("stats"),
+  id: z.string().min(1),
+  eyebrow: z.string().optional(),
+  heading: z.string().optional(),
+  items: z.array(z.object({ value: z.string().min(1), label: z.string().min(1) })).min(1).max(4),
+});
+
+/** Numbered delivery steps, rendered as a timeline on service and solution pages. */
+export const processBlockSchema = z.object({
+  type: z.literal("process"),
+  id: z.string().min(1),
+  eyebrow: z.string().optional(),
+  heading: z.string().optional(),
+  steps: z
+    .array(z.object({ title: z.string().min(1), description: z.string().min(1) }))
+    .min(2)
+    .max(8),
+});
+
 export const entityGridBlockSchema = z.object({
   type: z.literal("entityGrid"),
   id: z.string().min(1),
@@ -95,6 +118,8 @@ export const blockSchema = z.discriminatedUnion("type", [
   ctaBlockSchema,
   featureGridBlockSchema,
   entityGridBlockSchema,
+  statsBlockSchema,
+  processBlockSchema,
 ]);
 
 export type CmsBlock = z.infer<typeof blockSchema>;
@@ -110,6 +135,8 @@ export const BLOCK_TYPE_OPTIONS: { type: BlockTypeKey; label: string; descriptio
   { type: "contentSection", label: "Content section", description: "Heading, rich text and an optional image." },
   { type: "featureGrid", label: "Feature grid", description: "Cards for capabilities, steps or benefits." },
   { type: "entityGrid", label: "Catalogue grid", description: "Live cards for services, solutions, industries…" },
+  { type: "stats", label: "Outcome stats", description: "2–4 headline metrics that prove results." },
+  { type: "process", label: "Process timeline", description: "Numbered delivery steps (discover → launch)." },
   { type: "faq", label: "FAQ", description: "Questions and answers, emitted as FAQPage schema." },
   { type: "cta", label: "Call to action", description: "Closing band with buttons." },
 ];
@@ -192,6 +219,31 @@ export function createDefaultBlock(type: BlockTypeKey, existingBlocks: CmsBlock[
         primaryCtaLabel: "Book a free consultation",
         primaryCtaHref: "/contact",
         dark: true,
+      };
+    case "stats":
+      return {
+        type,
+        id,
+        eyebrow: "RESULTS",
+        heading: "Outcomes clients see",
+        items: [
+          { value: "40%", label: "Lower delivery cost" },
+          { value: "24h", label: "Average first reply" },
+          { value: "50+", label: "Launches shipped" },
+        ],
+      };
+    case "process":
+      return {
+        type,
+        id,
+        eyebrow: "HOW WE WORK",
+        heading: "From first call to launch",
+        steps: [
+          { title: "Discover", description: "Goals, constraints and a written scope." },
+          { title: "Design", description: "Architecture and UX agreed before build." },
+          { title: "Build", description: "Weekly demos against acceptance criteria." },
+          { title: "Launch & support", description: "Release, monitor and iterate." },
+        ],
       };
     case "entityGrid":
       return {

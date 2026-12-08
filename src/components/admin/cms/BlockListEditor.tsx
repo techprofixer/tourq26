@@ -28,6 +28,10 @@ function blockSummary(block: CmsBlock): string {
       return `${block.items.length} feature${block.items.length === 1 ? "" : "s"}`;
     case "entityGrid":
       return `${block.kind.toLowerCase()} catalogue`;
+    case "stats":
+      return `${block.items.length} metric${block.items.length === 1 ? "" : "s"}`;
+    case "process":
+      return `${block.steps.length} steps`;
     default:
       return "";
   }
@@ -44,6 +48,8 @@ const BLOCK_ICONS: Record<BlockTypeKey, string> = {
   contentSection: "M4 5.5h16M4 9.5h16M4 13.5h10M4 17.5h13",
   featureGrid: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
   entityGrid: "M4 5h16v4H4zM4 11h7v8H4zM13 11h7v8h-7z",
+  stats: "M5 20V10M12 20V4M19 20v-7",
+  process: "M5 6.5h.01M5 12h.01M5 17.5h.01M9 6.5h11M9 12h11M9 17.5h11",
   faq: "M9.2 9a3 3 0 1 1 4.3 2.7c-.9.4-1.5 1.2-1.5 2.1v.7M12 18h.01M12 21.5a9.5 9.5 0 1 0 0-19 9.5 9.5 0 0 0 0 19Z",
   cta: "M4 8h16v8H4zM14 12h3M15.5 10.5 17 12l-1.5 1.5",
 };
@@ -847,6 +853,64 @@ function BlockFields({
         >
           Add feature
         </button>
+      </div>
+    );
+  }
+
+  if (block.type === "stats" || block.type === "process") {
+    const isStats = block.type === "stats";
+    const rows: { a: string; b: string }[] = isStats
+      ? block.items.map((it) => ({ a: it.value, b: it.label }))
+      : block.steps.map((st) => ({ a: st.title, b: st.description }));
+    const commit = (next: { a: string; b: string }[]) =>
+      onChange(
+        isStats
+          ? { items: next.map((r) => ({ value: r.a, label: r.b })) }
+          : { steps: next.map((r) => ({ title: r.a, description: r.b })) },
+      );
+    const max = isStats ? 4 : 8;
+    return (
+      <div className="space-y-4">
+        <Field label="Eyebrow" value={block.eyebrow ?? ""} onChange={(v) => onChange({ eyebrow: v })} />
+        <Field label="Heading" value={block.heading ?? ""} onChange={(v) => onChange({ heading: v })} />
+        <ul className="space-y-3">
+          {rows.map((row, i) => (
+            <li key={`${block.id}-row-${i}`} className="rounded-md border border-border/50 bg-background/60 p-3">
+              <div className="mb-2 flex justify-end">
+                <button
+                  type="button"
+                  className="btn-base btn-secondary !px-2 !py-1 text-xs"
+                  onClick={() => commit(rows.filter((_, idx) => idx !== i))}
+                >
+                  Remove
+                </button>
+              </div>
+              <Field
+                label={isStats ? "Value (e.g. 40%)" : "Step title"}
+                value={row.a}
+                onChange={(v) => commit(rows.map((r, idx) => (idx === i ? { ...r, a: v } : r)))}
+              />
+              <Field
+                label={isStats ? "Label" : "Description"}
+                value={row.b}
+                multiline={!isStats}
+                className="mt-2"
+                onChange={(v) => commit(rows.map((r, idx) => (idx === i ? { ...r, b: v } : r)))}
+              />
+            </li>
+          ))}
+        </ul>
+        {rows.length < max ? (
+          <button
+            type="button"
+            className="btn-base btn-secondary"
+            onClick={() =>
+              commit([...rows, isStats ? { a: "00%", b: "New metric" } : { a: "New step", b: "Short description." }])
+            }
+          >
+            {isStats ? "Add metric" : "Add step"}
+          </button>
+        ) : null}
       </div>
     );
   }

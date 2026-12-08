@@ -22,6 +22,8 @@ export type CaseStudy = {
   readTime: string;
   services: string[];
   body: string;
+  /** True when the story is a composite/illustrative example rather than a real (anonymised) engagement. */
+  illustrative: boolean;
 };
 
 function toCaseStudy(row: {
@@ -43,6 +45,7 @@ function toCaseStudy(row: {
   readTime: string;
   services: string[];
   body: string;
+  isIllustrative: boolean | null;
 }): CaseStudy {
   return {
     slug: row.slug,
@@ -63,16 +66,22 @@ function toCaseStudy(row: {
     readTime: row.readTime,
     services: row.services,
     body: row.body,
+    illustrative: row.isIllustrative === true,
   };
 }
 
-export async function readCaseStudies(): Promise<CaseStudy[]> {
+/** Like `readCaseStudies`, but says whether the read failed, so pages can show an error instead of an empty list. */
+export async function loadCaseStudies(): Promise<{ items: CaseStudy[]; failed: boolean }> {
   try {
     const rows = await withDbTimeout(prisma.caseStudyPost.findMany({ orderBy: { sortOrder: "asc" } }));
-    return rows.map(toCaseStudy);
+    return { items: rows.map(toCaseStudy), failed: false };
   } catch {
-    return [];
+    return { items: [], failed: true };
   }
+}
+
+export async function readCaseStudies(): Promise<CaseStudy[]> {
+  return (await loadCaseStudies()).items;
 }
 
 export async function getCaseStudyBySlug(slug: string): Promise<CaseStudy | undefined> {
@@ -110,6 +119,7 @@ export async function writeCaseStudies(items: CaseStudy[]): Promise<void> {
           readTime: c.readTime,
           services: c.services ?? [],
           body: c.body,
+          isIllustrative: c.illustrative,
           sortOrder: i,
         },
         update: {
@@ -130,6 +140,7 @@ export async function writeCaseStudies(items: CaseStudy[]): Promise<void> {
           readTime: c.readTime,
           services: c.services ?? [],
           body: c.body,
+          isIllustrative: c.illustrative,
           sortOrder: i,
         },
       }),

@@ -1,22 +1,42 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import type { CaseStudy } from "@/lib/case-studies-content";
+import { formatLongDate } from "@/lib/date-format";
+
+const FILTER_PARAM = "industry";
+
+const subscribeToUrl = (cb: () => void) => {
+  window.addEventListener("popstate", cb);
+  return () => window.removeEventListener("popstate", cb);
+};
+const readUrlFilter = () => new URLSearchParams(window.location.search).get(FILTER_PARAM);
 
 export function CaseStudiesFilterGrid({ caseStudies }: { caseStudies: CaseStudy[] }) {
   const industries = useMemo(
     () => Array.from(new Set(caseStudies.flatMap((c) => c.industries))).sort(),
     [caseStudies],
   );
-  const [active, setActive] = useState<string | null>(null);
+  // The server renders every study (crawlers see them all); after hydration the URL's ?industry= applies.
+  const urlFilter = useSyncExternalStore(subscribeToUrl, readUrlFilter, () => null);
+  const [choice, setChoice] = useState<string | null | undefined>(undefined);
+  const active = choice !== undefined ? choice : urlFilter && industries.includes(urlFilter) ? urlFilter : null;
+
+  const choose = (name: string | null) => {
+    setChoice(name);
+    const url = new URL(window.location.href);
+    if (name) url.searchParams.set(FILTER_PARAM, name);
+    else url.searchParams.delete(FILTER_PARAM);
+    window.history.replaceState(null, "", url);
+  };
 
   const visible = active ? caseStudies.filter((c) => c.industries.includes(active)) : caseStudies;
 
   return (
     <>
-      <p className="display-md mt-4 max-w-2xl text-foreground">
+      <p className="display-md mt-4 max-w-2xl text-foreground" aria-live="polite">
         {visible.length} engagement{visible.length === 1 ? "" : "s"} you can read end-to-end.
       </p>
 
@@ -24,7 +44,7 @@ export function CaseStudiesFilterGrid({ caseStudies }: { caseStudies: CaseStudy[
         <div className="mt-6 flex flex-wrap gap-2">
           <button
             type="button"
-            onClick={() => setActive(null)}
+            onClick={() => choose(null)}
             className={`mono-label rounded-full border px-3 py-1.5 transition-colors ${
               active === null
                 ? "border-foreground bg-foreground text-background"
@@ -37,7 +57,7 @@ export function CaseStudiesFilterGrid({ caseStudies }: { caseStudies: CaseStudy[
             <button
               key={name}
               type="button"
-              onClick={() => setActive(name)}
+              onClick={() => choose(name)}
               className={`mono-label rounded-full border px-3 py-1.5 transition-colors ${
                 active === name
                   ? "border-foreground bg-foreground text-background"
@@ -48,6 +68,10 @@ export function CaseStudiesFilterGrid({ caseStudies }: { caseStudies: CaseStudy[
             </button>
           ))}
         </div>
+      ) : null}
+
+      {visible.length === 0 ? (
+        <p className="mt-10 text-muted-foreground">No case studies match this filter yet.</p>
       ) : null}
 
       <ul className="mt-10 grid gap-4 sm:grid-cols-2">
@@ -69,11 +93,20 @@ export function CaseStudiesFilterGrid({ caseStudies }: { caseStudies: CaseStudy[
                     <p className="mono-eyebrow text-muted-foreground">
                       {study.industry.toUpperCase()}
                     </p>
-                    <span className="mono-label text-muted-foreground">
-                      {study.metricLabel.toUpperCase()}
-                    </span>
+                    {study.illustrative ? (
+                      <span className="mono-label rounded-full border border-hairline px-2 py-0.5 text-muted-foreground">
+                        ILLUSTRATIVE
+                      </span>
+                    ) : (
+                      <span className="mono-label text-muted-foreground">
+                        {study.metricLabel.toUpperCase()}
+                      </span>
+                    )}
                   </div>
-                  <h2 className="display-md mt-5 text-foreground">{study.title}</h2>
+                  <p className="mono-label mt-3 text-muted-foreground">
+                    {[study.client, formatLongDate(study.date), study.readTime].filter(Boolean).join(" · ").toUpperCase()}
+                  </p>
+                  <h2 className="display-md mt-4 text-foreground">{study.title}</h2>
                   <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">
                     {study.description}
                   </p>
