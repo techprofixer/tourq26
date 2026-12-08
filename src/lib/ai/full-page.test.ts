@@ -195,6 +195,11 @@ describe("1,000-word minimum", () => {
     expect(missingWords(long(500))).toBeGreaterThan(400);
   });
 
+  it("pushes a draft toward the editor's target length, not just the 1,000-word floor", () => {
+    expect(missingWords(long(1100), 2000)).toBeGreaterThan(700);
+    expect(missingWords(long(1900), 2000)).toBe(0);
+  });
+
   it("builds an expand brief that avoids existing headings, and merges the new sections in", () => {
     const brief = buildExpandBrief(draft, 450, "Primary keyword: crm development");
     expect(brief).toContain(`- ${draft.sections[0].heading}`);

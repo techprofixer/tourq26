@@ -15,6 +15,7 @@ import {
 import { ImageUploadField } from "@/components/admin/ImageUploadField";
 import { BlockPreviewList } from "@/components/admin/BlogPostPreview";
 import { SerpPreview } from "@/components/admin/SerpPreview";
+import { AiDraftReviewDialog } from "@/components/admin/AiDraftReviewDialog";
 import { AiGenerateButton, fullPageExtraFields } from "@/components/admin/AiGenerateButton";
 import {
   fullPageToBlocks,
@@ -70,6 +71,7 @@ const PAGE_TYPES: { value: PageType; label: string; hint: string }[] = [
   { value: "INDUSTRY", label: "Industry", hint: "/industries/… · Service schema" },
   { value: "TECHNOLOGY", label: "Technology", hint: "/technologies/… · Service schema" },
   { value: "LOCATION", label: "Location", hint: "/locations/… · Service schema, area served" },
+  { value: "PRICING", label: "Pricing", hint: "/pricing/… · WebPage schema" },
   { value: "GUIDE", label: "Guide", hint: "/resources/guides/… · Article schema" },
   { value: "COMPARISON", label: "Comparison", hint: "/compare/… · Article schema" },
   { value: "GLOSSARY", label: "Glossary term", hint: "/resources/glossary/… · DefinedTerm schema" },
@@ -161,6 +163,7 @@ export function PageEditor({
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
   const [aiWarnings, setAiWarnings] = useState<DraftWarning[]>([]);
   const [aiAudit, setAiAudit] = useState<SeoAuditSummary | null>(null);
+  const [pendingDraft, setPendingDraft] = useState<FullPageResult | null>(null);
   const [sidebarTab, setSidebarTab] = useState<"page" | "seo">("page");
   const [showPreview, setShowPreview] = useState(false);
   const titleRef = useRef<HTMLInputElement>(null);
@@ -357,12 +360,7 @@ export function PageEditor({
   /** Applies a whole-page AI draft: replaces the blocks and fills any empty meta fields — never
    *  overwrites meta text the editor already wrote. */
   function applyFullPage(draft: FullPageResult) {
-    if (
-      blocks.length > 0 &&
-      !window.confirm(`Replace the ${blocks.length} existing blocks with the generated page?`)
-    ) {
-      return;
-    }
+    setPendingDraft(null);
     const generated = fullPageToBlocks(draft);
     setBlocks(generated);
     void autoLinkFromSite(generated, focusKeyword || targetKeyword || draft.seo.focusKeyword || "");
@@ -637,6 +635,13 @@ export function PageEditor({
                   focus keyword first; always review facts before publishing.
                 </p>
               </div>
+              <AiDraftReviewDialog
+                draft={pendingDraft}
+                noun="page"
+                replacing={blocks.length > 0 ? `your ${blocks.length} existing blocks` : ""}
+                onInsert={() => pendingDraft && applyFullPage(pendingDraft)}
+                onDiscard={() => setPendingDraft(null)}
+              />
               <AiGenerateButton<FullPageResult>
                 task="fullPage"
                 variant="secondary"
@@ -646,12 +651,13 @@ export function PageEditor({
                   path: previewPath,
                   slug,
                   pageType: typeMeta?.label ?? "",
+                  pageTypeKey: type,
                   focusKeyword: focusKeyword || targetKeyword,
                   secondaryKeywords,
                   existingText: extractTextFromCmsBlocks(blocks),
                 }}
                 extraFields={fullPageExtraFields()}
-                onResult={applyFullPage}
+                onResult={setPendingDraft}
                 disabled={!title.trim()}
               />
             </div>

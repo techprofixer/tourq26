@@ -130,10 +130,10 @@ export function cleanDraft(
     },
     takeaways: draft.takeaways.slice(0, 5),
     sections: draft.sections
-      .slice(0, 8)
+      .slice(0, 12)
       .map((s) => ({ ...s, bodyHtml: sanitizeLinks(s.bodyHtml, paths, externals) })),
     features: { ...draft.features, items: draft.features.items.slice(0, 6) },
-    faqs: draft.faqs.slice(0, 8).map((f) => ({ ...f, answer: sanitizeLinks(f.answer, paths, externals) })),
+    faqs: draft.faqs.slice(0, 12).map((f) => ({ ...f, answer: sanitizeLinks(f.answer, paths, externals) })),
   };
 }
 
@@ -356,10 +356,12 @@ export function draftWordCount(draft: FullPageDraft): number {
   return countWords(blocksToSeoInput(fullPageToBlocks(draft)).bodyText);
 }
 
-/** How many words a draft is short of the minimum (0 when long enough). */
-export function missingWords(draft: FullPageDraft): number {
+/** How many words a draft is short of the goal (0 when long enough). The goal is the editor's
+ *  target length (within 8%), never less than the SEO minimum. */
+export function missingWords(draft: FullPageDraft, targetWords = 0): number {
+  const goal = Math.max(MIN_PAGE_WORDS, Math.round(targetWords * 0.92));
   const words = draftWordCount(draft);
-  return words >= MIN_PAGE_WORDS ? 0 : MIN_PAGE_WORDS - words + 80; // small margin so trimming can't undo it
+  return words >= goal ? 0 : goal - words + 80; // small margin so trimming can't undo it
 }
 
 export const expansionSchema = z.object({ sections: fullPageSchema.shape.sections });
@@ -368,7 +370,7 @@ export const EXPANSION_CONTRACT = `Return ONE JSON object: { "sections": [ { "ey
 
 /** Short prompt asking for ONLY the extra sections needed to reach the minimum — far cheaper than rewriting the page. */
 export function buildExpandBrief(draft: FullPageDraft, missing: number, originalBrief: string): string {
-  const count = Math.min(4, Math.max(2, Math.ceil(missing / 230)));
+  const count = Math.min(6, Math.max(2, Math.ceil(missing / 230)));
   return [
     "A page draft is too short. Write ONLY the additional sections it needs; do not repeat or rewrite what exists.",
     `Original brief:\n${originalBrief.slice(0, 2500)}`,

@@ -17,7 +17,8 @@ export async function generateMetadata(): Promise<Metadata> {
     title: "Engineering Blog: Software, AI & Product Guides",
     description:
       "Insights on mobile app development, web development, AI solutions, and remote IT teams. Tips and guides from Torq Studio to help you scale smarter.",
-    alternates: { canonical: `${baseUrl}/blog` },
+    // `types` is RSS autodiscovery: readers and crawlers find /feed.xml from the blog index.
+    alternates: { canonical: `${baseUrl}/blog`, types: { "application/rss+xml": `${baseUrl}/feed.xml` } },
     openGraph: {
       images: [DEFAULT_OG_IMAGE],
       title: "Blog | Torq Studio – Mobile, Web, AI & Remote IT",

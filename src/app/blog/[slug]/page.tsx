@@ -136,6 +136,7 @@ export default async function BlogPostPage({
         <JsonLd
           data={faqPageJsonLd(
             faqItems.map((item) => ({ question: item.question, answer: stripHtmlToText(item.answer) })),
+            { siteUrl, path: `/blog/${post.slug}` },
           )}
         />
       ) : null}

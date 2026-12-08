@@ -10,10 +10,15 @@ import { BlogPostPreview } from "@/components/admin/BlogPostPreview";
 import { SerpPreview } from "@/components/admin/SerpPreview";
 import { SocialPreview } from "@/components/admin/SocialPreview";
 import { TagInput } from "@/components/admin/TagInput";
-import { AiGenerateButton, longFormExtraFields } from "@/components/admin/AiGenerateButton";
+import { AiGenerateButton, fullPageExtraFields, longFormExtraFields } from "@/components/admin/AiGenerateButton";
+import { AiDraftReviewDialog } from "@/components/admin/AiDraftReviewDialog";
+import { fullPageToBlocks, type FullPageResult } from "@/lib/ai/full-page";
 import { ImageUploadField } from "@/components/admin/ImageUploadField";
 import { generateSeoFromContent, stripHtmlToText } from "@/lib/seo-generate";
 import { countWords, readTimeFromWordCount } from "@/lib/blog-server";
+import type { LinkSuggestion } from "@/lib/cms/link-suggestions";
+import { autoLinkBlocks } from "@/lib/cms/auto-link";
+import { useAiGenerate } from "@/lib/ai/useAiGenerate";
 import { slugify } from "@/lib/slug";
 import { formatDateTime } from "@/lib/date-format";
 import { Card, Row, SidebarField, StatusPill } from "@/components/admin/EditorPanels";
@@ -129,6 +134,103 @@ export function PostEditorForm(props: PostEditorProps) {
     setTab("seo");
   }
 
+  const [pendingDraft, setPendingDraft] = useState<FullPageResult | null>(null);
+  const [autoLinkOnInsert, setAutoLinkOnInsert] = useState(true);
+
+  const { run: runAi } = useAiGenerate();
+
+  /** Links related published pages into the generated blocks. Falls back to the unlinked blocks on
+   *  any failure — it's a convenience, never a blocker. */
+  async function withInternalLinks(source: CmsBlock[], keyword: string): Promise<CmsBlock[]> {
+    try {
+      const params = new URLSearchParams({
+        focusKeyword: keyword,
+        secondary: "",
+        bodyText: extractTextFromCmsBlocks(source).slice(0, 1000),
+        limit: "8",
+        excludePath: `/blog/${effectiveSlug}`,
+      });
+      const data = await fetch(`/api/admin/cms/link-suggestions?${params.toString()}`).then((r) => r.json());
+      const found: LinkSuggestion[] = Array.isArray(data.suggestions) ? data.suggestions : [];
+      return found.length ? autoLinkBlocks(source, found, { siteUrl }).blocks : source;
+    } catch {
+      return source;
+    }
+  }
+
+  /** Small, fast AI call for the cover image alt text and title; null when it fails or times out. */
+  async function suggestCoverMeta(ctxTitle: string, keyword: string, summary: string) {
+    const result = await Promise.race([
+      runAi<{ alt: string; title: string }>("imageAlt", {
+        title: ctxTitle,
+        focusKeyword: keyword,
+        bodyText: summary,
+        imageUrl: coverImage,
+      }),
+      new Promise<null>((resolve) => setTimeout(() => resolve(null), 30_000)),
+    ]);
+    return result?.alt ? result : null;
+  }
+
+  /** Inserts the reviewed whole-post draft: the hero subheading becomes the opening paragraph, the
+   *  rest (takeaways, sections, FAQ, CTA) become content blocks. Meta fields are only filled when empty. */
+  async function insertFullPost() {
+    const draft = pendingDraft;
+    if (!draft) return;
+    setPendingDraft(null);
+    setError("");
+    setSuccessMsg("Draft inserted — adding links and image alt text, then saving…");
+
+    const intro = draft.hero.subheading.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const nextBody = `<p>${intro}</p>`;
+    const nextSeoTitle = seoTitle.trim() || draft.seo.metaTitle;
+    const nextDescription = description.trim() || draft.seo.metaDescription;
+    const nextExcerpt = excerpt.trim() || draft.seo.excerpt;
+    const nextKeyword = focusKeyword.trim() || draft.seo.focusKeyword || "";
+    const base = fullPageToBlocks(draft).filter((b) => b.type !== "hero");
+
+    // Show the draft straight away; links and alt text land a few seconds later.
+    setBody(nextBody);
+    setBlocks(base);
+    setSeoTitle(nextSeoTitle);
+    setDescription(nextDescription);
+    setExcerpt(nextExcerpt);
+    setFocusKeyword(nextKeyword);
+
+    const [linked, cover] = await Promise.all([
+      autoLinkOnInsert ? withInternalLinks(base, nextKeyword) : Promise.resolve(base),
+      coverAlt.trim() ? Promise.resolve(null) : suggestCoverMeta(title, nextKeyword, nextExcerpt),
+    ]);
+    const nextAlt = coverAlt.trim() || cover?.alt || "";
+    const nextCoverTitle = coverTitle.trim() || cover?.title || "";
+    setBlocks(linked);
+    setCoverAlt(nextAlt);
+    setCoverTitle(nextCoverTitle);
+
+    // Save right away so a 10-minute generation can't be lost. A published post is never silently
+    // reverted to draft, so those wait for an explicit Save.
+    if (isNew || status === "draft") {
+      await submit("draft", {
+        title,
+        body: nextBody,
+        blocks: linked,
+        seoTitle: nextSeoTitle,
+        description: nextDescription,
+        excerpt: nextExcerpt,
+        focusKeyword: nextKeyword,
+        coverAlt: nextAlt,
+        coverTitle: nextCoverTitle,
+      });
+    } else {
+      setSuccessMsg("Draft inserted. Click Save to keep it — this post is published, so it wasn't saved automatically.");
+    }
+  }
+
+  const replacingNote = [
+    bodyText.trim() && !blocks.length ? "your current body" : "",
+    blocks.length ? `your current body and ${blocks.length} content block${blocks.length === 1 ? "" : "s"}` : "",
+  ].find(Boolean) ?? "";
+
   function applyAiMeta({ metaTitle, metaDescription }: { metaTitle: string; metaDescription: string }) {
     setSeoTitle(metaTitle);
     setDescription(metaDescription);
@@ -162,7 +264,13 @@ export function PostEditorForm(props: PostEditorProps) {
     }
   }, [isNew, title, description, excerpt, seoTitle, body, effectiveSlug, coverImage, focusKeyword, kindFields, draftKey]);
 
-  const submit = async (nextStatus: PostStatus) => {
+  const submit = async (nextStatus: PostStatus, override: Partial<DraftFields> = {}) => {
+    // `override` carries values just set in state that this closure can't see yet (AI inserts).
+    const f = {
+      title, description, excerpt, seoTitle, body, coverImage, focusKeyword,
+      ...kindFields,
+      ...override,
+    };
     setError("");
     setSuccessMsg("");
     setSaving(true);
@@ -172,18 +280,21 @@ export function PostEditorForm(props: PostEditorProps) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         slug: effectiveSlug || undefined,
-        title,
-        seoTitle: seoTitle.trim() || undefined,
-        description,
-        excerpt: excerpt.trim() || undefined,
+        title: f.title,
+        seoTitle: f.seoTitle?.trim() || undefined,
+        description: f.description,
+        excerpt: f.excerpt?.trim() || undefined,
         date,
-        readTime: effectiveReadTime,
-        body,
+        readTime: override.body !== undefined ? readTimeFromWordCount(countWords(f.body, f.blocks)) : effectiveReadTime,
+        body: f.body,
         authorName: authorName.trim() || undefined,
         status: nextStatus,
-        coverImage: coverImage.trim(),
-        focusKeyword: focusKeyword.trim() || undefined,
-        ...kindFields,
+        coverImage: (f.coverImage ?? "").trim(),
+        focusKeyword: f.focusKeyword?.trim() || undefined,
+        tags: f.tags,
+        blocks: f.blocks,
+        coverAlt: f.coverAlt,
+        coverTitle: f.coverTitle,
       }),
     }).catch(() => null);
     const data = res ? await res.json().catch(() => ({})) : {};
@@ -282,6 +393,41 @@ export function PostEditorForm(props: PostEditorProps) {
 
           {tab === "write" ? (
             <div className="space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border/60 bg-muted/20 p-3.5">
+                <div>
+                  <p className="text-[14px] font-medium text-foreground">Write the whole post with AI</p>
+                  <p className="mt-1 max-w-xl text-[12.5px] text-muted-foreground">
+                    One pass drafts the intro, key takeaways, sections, FAQ, CTA and meta tags. Set the title
+                    and focus keyword first; always review facts before publishing.
+                  </p>
+                </div>
+                <AiGenerateButton<FullPageResult>
+                  task="fullPage"
+                  variant="secondary"
+                  label={blocks.length > 0 || body.trim() ? "Rewrite whole post" : "Write whole post"}
+                  context={{
+                    title,
+                    path: `/blog/${effectiveSlug}`,
+                    slug: effectiveSlug,
+                    pageType: "blog post",
+                    pageTypeKey: "BLOG",
+                    existingText: bodyText,
+                  }}
+                  extraFields={fullPageExtraFields({ words: "1500", keywords: { primary: focusKeyword } })}
+                  onResult={setPendingDraft}
+                  disabled={!title.trim()}
+                />
+              </div>
+
+              <AiDraftReviewDialog
+                draft={pendingDraft}
+                noun="post"
+                replacing={replacingNote}
+                autoLink={{ checked: autoLinkOnInsert, onChange: setAutoLinkOnInsert }}
+                onInsert={insertFullPost}
+                onDiscard={() => setPendingDraft(null)}
+              />
+
               <Field
                 label="Title"
                 hint="The on-page H1. 50–60 chars works best in search."
@@ -537,6 +683,19 @@ export function PostEditorForm(props: PostEditorProps) {
               <TagInput value={tags} onChange={setTags} />
             </SidebarField>
             <SidebarField label="COVER IMAGE">
+              <div className="mb-1 flex justify-end">
+                <AiGenerateButton<{ alt: string; title: string }>
+                  task="imageAlt"
+                  variant="inline"
+                  label="Suggest alt text"
+                  context={{ title, focusKeyword, bodyText: excerpt || description || bodyText, imageUrl: coverImage }}
+                  onResult={({ alt, title: t }) => {
+                    setCoverAlt(alt);
+                    if (!coverTitle.trim()) setCoverTitle(t);
+                  }}
+                  disabled={!title.trim()}
+                />
+              </div>
               <ImageUploadField
                 value={coverImage}
                 onChange={(url, asset) => {

@@ -53,7 +53,7 @@ export function blogPostingJsonLd(params: {
   const author =
     params.authorName && params.authorName.trim()
       ? { "@type": "Person" as const, name: params.authorName.trim() }
-      : { "@type": "Organization" as const, name: params.siteName, url: params.siteUrl };
+      : { "@type": "Organization" as const, "@id": organizationId(params.siteUrl), name: params.siteName, url: params.siteUrl };
 
   const resolvedImage =
     params.image && params.image.trim()
@@ -65,13 +65,16 @@ export function blogPostingJsonLd(params: {
   const ld: Record<string, unknown> = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
+    "@id": `${url}#article`,
     headline: params.title,
     description: params.description,
     datePublished: params.datePublished,
     dateModified: params.dateModified ?? params.datePublished,
     author,
+    isPartOf: { "@id": websiteId(params.siteUrl) },
     publisher: {
       "@type": "Organization",
+      "@id": organizationId(params.siteUrl),
       name: params.siteName,
       url: params.siteUrl,
       logo: {
@@ -191,6 +194,7 @@ export function definedTermJsonLd(params: {
     "@context": "https://schema.org",
     "@type": "DefinedTerm",
     "@id": `${url}#term`,
+    inDefinedTermSet: absoluteUrl(params.siteUrl, "/resources/glossary"),
     name: params.name,
     description: params.description,
     url,
@@ -204,11 +208,17 @@ export function serviceJsonLd(params: {
   description: string;
   siteName: string;
   areaServed?: string;
+  /** What kind of service this is ("Software development", …) — Google uses it to classify the page. */
+  serviceType?: string;
+  /** Who it is for, e.g. an industry name — emitted as a BusinessAudience. */
+  audience?: string;
 }) {
   const url = absoluteUrl(params.siteUrl, params.path);
   return {
     "@context": "https://schema.org",
     "@type": "Service",
+    ...(params.serviceType ? { serviceType: params.serviceType } : {}),
+    ...(params.audience ? { audience: { "@type": "BusinessAudience", audienceType: params.audience } } : {}),
     "@id": `${url}#service`,
     name: params.name,
     description: params.description,
@@ -219,7 +229,9 @@ export function serviceJsonLd(params: {
       name: params.siteName,
       url: params.siteUrl,
     },
-    areaServed: params.areaServed ?? "India",
+    areaServed: params.areaServed
+      ? { "@type": "Place", name: params.areaServed }
+      : { "@type": "Country", name: "India" },
   };
 }
 
@@ -238,8 +250,12 @@ export function caseStudyArticleJsonLd(params: {
   return {
     "@context": "https://schema.org",
     "@type": "Article",
+    "@id": `${url}#article`,
     headline: params.headline,
     description: params.description,
+    image: `${params.siteUrl}/case-studies/${params.slug}/opengraph-image`,
+    inLanguage: "en-IN",
+    isPartOf: { "@id": websiteId(params.siteUrl) },
     ...(params.result
       ? {
           abstract: params.result,
@@ -249,8 +265,8 @@ export function caseStudyArticleJsonLd(params: {
     ...(params.illustrative ? { creativeWorkStatus: "Illustrative example" } : {}),
     datePublished: params.datePublished,
     dateModified: params.datePublished,
-    author: { "@type": "Organization", name: params.siteName, url: params.siteUrl },
-    publisher: { "@type": "Organization", name: params.siteName, url: params.siteUrl },
+    author: { "@type": "Organization", "@id": organizationId(params.siteUrl), name: params.siteName, url: params.siteUrl },
+    publisher: { "@type": "Organization", "@id": organizationId(params.siteUrl), name: params.siteName, url: params.siteUrl },
     mainEntityOfPage: { "@type": "WebPage", "@id": url },
     url,
     about: params.description,
@@ -273,10 +289,16 @@ export function itemListJsonLd(siteUrl: string, name: string, items: { name: str
   };
 }
 
-export function faqPageJsonLd(faqs: { question: string; answer: string }[]) {
+/** `page` ties the FAQ to its URL (`@id`, `url`) so it joins the page's entity graph. */
+export function faqPageJsonLd(
+  faqs: { question: string; answer: string }[],
+  page?: { siteUrl: string; path: string },
+) {
+  const url = page ? absoluteUrl(page.siteUrl, page.path) : undefined;
   return {
     "@context": "https://schema.org",
     "@type": "FAQPage",
+    ...(url ? { "@id": `${url}#faq`, url, isPartOf: { "@id": url } } : {}),
     mainEntity: faqs.map((f) => ({
       "@type": "Question",
       name: f.question,
