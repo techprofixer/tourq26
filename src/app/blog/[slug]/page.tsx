@@ -7,10 +7,10 @@ import Footer from "@/components/Footer";
 import JsonLd from "@/components/JsonLd";
 import { publishedBlogPosts, readBlogPosts, readSiteContent } from "@/lib/content";
 import { getSiteUrl } from "@/lib/site-url";
-import { sanitizeBlogHtml } from "@/lib/blog-sanitize";
 import { blogPostingJsonLd, breadcrumbListJsonLd, faqPageJsonLd, seoTitle, fitDescription } from "@/lib/seo";
 import { stripHtmlToText } from "@/lib/seo-generate";
-import { BlockRenderer } from "@/components/cms/BlockRenderer";
+import { BlogReader } from "@/components/blog/BlogReader";
+import { readingMinutes } from "@/lib/blog-reader";
 import { BlogRelatedPosts } from "@/components/blog/BlogRelatedPosts";
 import {
   authorInitials,
@@ -115,18 +115,13 @@ export default async function BlogPostPage({
     { name: post.title, path: `/blog/${post.slug}` },
   ]);
 
-  // Optional content blocks. A post already has its own hero/H1, so a hero block is never rendered.
+  // A post has its own hero/H1, so hero blocks are never rendered. FAQ items still feed the JSON-LD.
   const allBlocks = (post.blocks ?? []).filter((b) => b.type !== "hero");
-  // Key takeaways belong at the top of the article, above the body, not after it.
-  const summaryBlocks = allBlocks.filter((b) => b.type === "summary");
-  const blocks = allBlocks.filter((b) => b.type !== "summary");
   const faqItems = allBlocks.flatMap((b) => (b.type === "faq" ? b.items : []));
-
-  const afterArticle = (
-    <>
-      <BlogRelatedPosts posts={related} />
-    </>
-  );
+  const endsWithCta = allBlocks.some((b) => b.type === "cta");
+  // Stored read times go stale when the body is edited; the saved word count is always current.
+  const readTime = post.wordCount ? `${readingMinutes(post.wordCount)} min read` : post.readTime;
+  const updated = post.dateUpdated && post.dateUpdated.slice(0, 10) !== post.date ? post.dateUpdated : null;
 
   return (
     <div className="min-h-screen bg-background">
@@ -173,8 +168,16 @@ export default async function BlogPostPage({
                   ·
                 </span>
                 <span className="mono-label text-white/65">
-                  {post.readTime.toUpperCase()}
+                  {readTime.toUpperCase()}
                 </span>
+                {updated ? (
+                  <>
+                    <span className="mono-label text-white/40" aria-hidden>
+                      ·
+                    </span>
+                    <span className="mono-label text-white/65">UPDATED {formatBlogDate(updated).toUpperCase()}</span>
+                  </>
+                ) : null}
               </div>
 
               <h1 className="display-xxl mt-5 max-w-[20ch] text-white">
@@ -225,45 +228,21 @@ export default async function BlogPostPage({
             </section>
           ) : null}
 
-          {summaryBlocks.length > 0 ? <BlockRenderer blocks={summaryBlocks} /> : null}
+          <BlogReader
+            post={post}
+            authorLabel={authorLabel}
+            postUrl={`${siteUrl.replace(/\/$/, "")}/blog/${post.slug}`}
+            rail={<RelatedContentSidebar groups={relatedGroups} />}
+          />
 
-          {/* Body — light band, blog-article prose */}
-          <section className={`band-light ${post.coverImage ? "" : "border-t border-hairline"}`}>
-            <div className={`mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-8 ${blocks.length > 0 ? "py-6 sm:py-8" : "py-16 sm:py-20 lg:py-[80px]"}`}>
-              <div className="grid gap-8 lg:grid-cols-12 lg:gap-12">
-                <aside className="lg:col-span-4">
-                  <p className="mono-eyebrow text-muted-foreground">ARTICLE</p>
-                  <h2 className="display-sm mt-3 text-foreground">{post.title}</h2>
-                  <p className="mt-3 text-[14px] text-muted-foreground">
-                    {post.readTime} · published {formatBlogDate(post.date)}
-                    {post.dateUpdated && post.dateUpdated.slice(0, 10) !== post.date
-                      ? ` · updated ${formatBlogDate(post.dateUpdated)}`
-                      : "."}
-                  </p>
-                </aside>
-                <div
-                  className="blog-article max-w-none lg:col-span-8 lg:max-w-[680px]"
-                  dangerouslySetInnerHTML={{ __html: sanitizeBlogHtml(post.body || "") }}
-                />
-              </div>
-
-              {blocks.length === 0 ? afterArticle : null}
+          <section className="band-light border-t border-hairline">
+            <div className="mx-auto w-full max-w-[1280px] px-4 pb-10 sm:px-6 sm:pb-12 lg:px-8 lg:pb-14">
+              <BlogRelatedPosts posts={related} />
             </div>
           </section>
 
-          {/* Content blocks sit between the body and the "about / related" footer of the article. */}
-          {blocks.length > 0 ? (
-            <>
-              <BlockRenderer blocks={blocks} articleAside={<RelatedContentSidebar groups={relatedGroups} />} />
-              <section className="band-light border-t border-hairline">
-                <div className="mx-auto w-full max-w-[1280px] px-4 pb-10 sm:px-6 sm:pb-12 lg:px-8 lg:pb-14">
-                  {afterArticle}
-                </div>
-              </section>
-            </>
-          ) : null}
-
-          {/* Closing CTA — dark band */}
+          {/* Closing CTA — dark band. Skipped when the article already ends with its own call to action. */}
+          {endsWithCta ? null : (
           <section className="hero-band border-t border-[var(--brand-hairline-on-dark)]">
             <div className="relative z-10 mx-auto grid w-full max-w-[1280px] grid-cols-1 gap-10 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-12 lg:gap-12 lg:px-8 lg:py-[80px]">
               <div className="lg:col-span-7">
@@ -282,6 +261,7 @@ export default async function BlogPostPage({
               </div>
             </div>
           </section>
+          )}
         </article>
       </main>
       <Footer />

@@ -8,7 +8,12 @@ const STATUSES = new Set<BlogStatus>(["draft", "published"]);
 /** Strip HTML to plain text and count words — content blocks, when given, count too. */
 export function countWords(html: string | undefined, blocks: CmsBlock[] = []): number {
   const plain = [stripHtmlToText(html ?? ""), extractTextFromCmsBlocks(blocks)].filter(Boolean).join(" ");
-  return plain ? plain.split(" ").length : 0;
+  // Count real words only: stray "—", "&" or "|" between spaces are not words (editors and
+  // Search Console-style counters skip them), and an HTML entity like &mdash; would otherwise inflate it.
+  return plain
+    .replace(/&[a-z]+;|&#\d+;/gi, " ")
+    .split(/\s+/)
+    .filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
 }
 
 /** Words → "N min read" using a 220 wpm baseline. */

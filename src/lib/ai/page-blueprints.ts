@@ -11,10 +11,13 @@ export type PageBlueprint = {
   sections: string[];
   /** Extra rules for this type. */
   rules: string[];
+  /** Commercial pages also get a delivery-process timeline (and HowTo schema). */
+  process?: boolean;
 };
 
 const BLUEPRINTS: Record<string, PageBlueprint> = {
   SERVICE: {
+    process: true,
     intent: "commercial investigation: a buyer is comparing providers for this service",
     sections: [
       "What the service is and who it is for (definition in the first sentence)",
@@ -29,6 +32,7 @@ const BLUEPRINTS: Record<string, PageBlueprint> = {
     rules: ["Lead with the buyer's problem, not the company.", "End with a concrete next step, not a hard sell."],
   },
   SOLUTION: {
+    process: true,
     intent: "solution-aware buyer: wants a specific system built (e.g. a CRM, an ERP) and needs to scope it",
     sections: [
       "What this solution is and what it replaces",
@@ -42,18 +46,27 @@ const BLUEPRINTS: Record<string, PageBlueprint> = {
     rules: ["Name real integration types (payments, accounting, messaging) only as categories, not vendors you cannot verify."],
   },
   INDUSTRY: {
+    process: true,
     intent: "sector-specific buyer: wants a provider who understands their regulations, workflows and data",
     sections: [
-      "Software challenges specific to this industry",
-      "Regulatory and compliance considerations (name frameworks only if the brief's facts include them)",
-      "Typical systems and workflows we build for this sector",
-      "Integration landscape: the legacy and third-party systems involved",
-      "How we adapt delivery to this industry's constraints",
+      "Who we build for in this sector (roles and company types) and the software problems they hit",
+      "Regulatory and compliance considerations: name only frameworks that appear in the brief's facts or the markets it names; otherwise describe the kind of obligation (data protection, audit trails, access control) without naming a law",
+      "Typical systems and workflows we build for this sector, as concrete examples (what the system does, for whom)",
+      "Integration landscape: the legacy and third-party system categories involved and how data moves between them",
+      "Security, data handling and auditability expectations for this sector",
       "Where custom software beats off-the-shelf here, and where it does not",
     ],
-    rules: ["Use sector vocabulary naturally.", "Never claim clients, certifications or results in the industry unless given in the brief's facts."],
+    rules: [
+      "Use sector vocabulary naturally.",
+      "Never write a case study, client story, named product, accuracy figure or percentage result. Describe how a typical engagement works instead; only cite results that appear in the brief's facts.",
+      "Never claim clients, certifications, compliance status or results in the industry unless given in the brief's facts.",
+      "Do not write a section about the delivery process or phases; the process timeline is generated separately and a second version duplicates it.",
+      "Cover each theme once. Regulation, integration and security each get ONE section, not a second one under a reworded heading.",
+      "hero.heading names the sector and the outcome for the buyer ('Compliant payments and lending software for fintech teams'), not '<Sector> Solutions'. Feature cards are capabilities for this sector, not a list of the company's generic services.",
+    ],
   },
   TECHNOLOGY: {
+    process: true,
     intent: "technology-aware evaluator: wants to know if this stack suits their project and who can build it",
     sections: [
       "What the technology is best at, in one clear definition",
@@ -66,6 +79,7 @@ const BLUEPRINTS: Record<string, PageBlueprint> = {
     rules: ["Be balanced: a page that admits limits earns trust and gets cited."],
   },
   LOCATION: {
+    process: true,
     intent: "local intent: a buyer in this city or region wants a nearby or region-aware provider",
     sections: [
       "What we deliver for businesses in this location",
@@ -175,14 +189,24 @@ export function blueprintFor(pageTypeKey: string | undefined | null): PageBluepr
   return (pageTypeKey && BLUEPRINTS[pageTypeKey.toUpperCase()]) || null;
 }
 
+/** True for page types whose generated page should include the delivery-process timeline. */
+export function blueprintWantsProcess(pageTypeKey: string | undefined | null): boolean {
+  return Boolean(blueprintFor(pageTypeKey)?.process);
+}
+
 /** Brief block describing the blueprint, or "" when the type has none. */
 export function blueprintBrief(pageTypeKey: string | undefined | null): string {
   const bp = blueprintFor(pageTypeKey);
   if (!bp) return "";
   return [
     `Page blueprint (${String(pageTypeKey).toUpperCase()}) — search intent: ${bp.intent}.`,
-    "Cover these in order, as the page's sections (merge or split to fit the section count in the brief; keep the order):",
+    "Cover these topics in order, as the page's sections (merge or split to fit the section count in the brief; keep the order). These are topics, NOT headings: write each heading yourself as a specific, descriptive, keyword-aware title for this page's subject. Never copy a topic label such as 'The reasoning or framework' or 'A worked example' as a heading:",
     ...bp.sections.map((s, i) => `${i + 1}. ${s}`),
     ...bp.rules.map((r) => `Rule: ${r}`),
+    ...(bp.process
+      ? [
+          'Also fill the "process" object: 4-6 delivery steps in order (discover, scope, build, launch, support) as short titles with one concrete sentence each. Describe how work is actually done; no invented timelines or numbers.',
+        ]
+      : []),
   ].join("\n");
 }

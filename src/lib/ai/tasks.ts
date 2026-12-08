@@ -51,6 +51,12 @@ SEO SCORECARD — the finished page is machine-audited by an automated analyzer 
 5. Total copy (hero + takeaways + sections + features + FAQs + CTA) is at least 1,000 words, and meets the target length in the brief when one is given (the brief's target overrides any upper range). Under 600 fails.
 6. At least 3 internal links, from the allowed list. At least one section heading ends with a question mark (aim for two or three).
 7. 3-5 takeaways, and the number of FAQs the brief asks for (6-8 if unspecified). Section headings are real headings, never empty.
+8. Quality rules the editor checks by eye:
+   - hero.heading is outcome-led for the buyer ("Custom AI assistants that answer, act, and hand off to your team"), never "<Topic> with <Company>". hero.eyebrow is a specific 2-3 word category, never just "Build" or "Service". metaTitle names the outcome or audience as well as the keyword, not just "<Keyword> | <Company>".
+   - Every section covers a DIFFERENT topic. Before adding a section, check its subject is not already covered; never restate "what it does", "features", "build vs buy" or "risks" twice under reworded headings.
+   - Every section eyebrow is a distinct 2-3 word label that matches that section; never reuse one.
+   - Never write "24/7", guarantees, "100%", or claims about replacing staff or headcount. State only what the process delivers.
+   - Each FAQ answer is 40-70 words: direct answer first, then one concrete detail (a step, a factor, a trade-off).
 Also set seo.focusKeyword to the primary keyword you used.
 - Banned: "in today's fast-paced world", "cutting-edge", "state-of-the-art", "game-changer", "revolutionary", "unlock the power", "seamless", "world-class", "best-in-class", "ever-evolving", and any marketing superlative you cannot prove.
 
@@ -471,6 +477,7 @@ export const TASKS: Record<TaskName, TaskDef> = {
   "takeaways": string[] (3-5 standalone, quotable, factual statements — each names the subject explicitly),
   "sections": [ { "eyebrow": string (2-3 word label), "heading": string, "bodyHtml": string } ] (the number of sections and words per section stated in the brief — 5-6 sections of ~150-250 words if unspecified; answer-first; at least two headings are questions; include one section on trade-offs or when NOT to choose this, and one on process or how it works),
   "features": { "heading": string, "items": [ { "title": string (2-5 words), "description": string (one concrete sentence, 15-25 words) } ] (4-6 items) },
+  "process": { "heading": string, "steps": [ { "title": string (2-5 words), "description": string (one concrete sentence, 15-25 words) } ] (4-6 steps) } (ONLY when the brief asks for a "process" object; omit the key otherwise),
   "faqs": [ { "question": string (as a buyer would type it), "answer": string (HTML, 2-4 sentences, direct answer in the first sentence) } ] (the number of FAQs stated in the brief, 6-8 if unspecified, covering cost drivers, timeline, process, risks, ownership, and how to start),
   "cta": { "heading": string, "body": string (2-3 sentences with a concrete next step), "primaryCtaLabel": string (2-4 words, verb first) }
 }

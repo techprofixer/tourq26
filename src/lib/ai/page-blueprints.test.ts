@@ -10,6 +10,13 @@ describe("page blueprints", () => {
     expect(blueprintBrief("INDUSTRY")).not.toBe(blueprintBrief("SERVICE"));
   });
 
+  it("keeps industry pages free of invented case studies and duplicate process sections", () => {
+    const brief = blueprintBrief("INDUSTRY");
+    expect(brief).toMatch(/Never write a case study/);
+    expect(brief).toMatch(/Do not write a section about the delivery process/);
+    expect(brief).toMatch(/"process" object/);
+  });
+
   it("returns nothing for unknown types", () => {
     expect(blueprintBrief("HOME")).toBe("");
     expect(blueprintBrief(undefined)).toBe("");
