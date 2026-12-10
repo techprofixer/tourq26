@@ -170,6 +170,14 @@ function SectionImage({ image }: { image: NonNullable<ContentSectionBlock["image
   );
 }
 
+/** Tables need the full row to stay readable; otherwise an odd last card fills the row it would leave half-empty. */
+const hasTable = (html: string) => /<table[\s>]/i.test(html);
+function spansFullRow(cards: string[], i: number): boolean {
+  if (hasTable(cards[i])) return true;
+  const narrow = cards.map((c, idx) => ({ c, idx })).filter((x) => !hasTable(x.c));
+  return narrow.length % 2 === 1 && narrow[narrow.length - 1].idx === i;
+}
+
 /** Rich-text body: intro prose, then (when the copy has 3+ sub-topics) a scannable card grid. */
 function SectionBody({ shaped, image }: { shaped: ReturnType<typeof shapeSection>; image?: ContentSectionBlock["image"] }) {
   return (
@@ -178,9 +186,9 @@ function SectionBody({ shaped, image }: { shaped: ReturnType<typeof shapeSection
         <div className="blog-article mt-3 max-w-[66ch]" dangerouslySetInnerHTML={{ __html: shaped.intro }} />
       ) : null}
       {shaped.cards.length ? (
-        <SpotlightGrid className="mt-8 grid gap-4 sm:grid-cols-2">
+        <SpotlightGrid className="mt-8 grid gap-4 sm:grid-cols-2 sm:grid-flow-row-dense">
           {shaped.cards.map((html, i) => (
-            <li key={i} className={shaped.cards.length % 2 === 1 && i === shaped.cards.length - 1 ? "sm:col-span-2" : ""}>
+            <li key={i} className={spansFullRow(shaped.cards, i) ? "sm:col-span-2" : ""}>
               <Reveal delay={(i % 2) * 80} className="h-full">
                 <div className="card-flat card-hover spotlight-card flex h-full flex-col gap-4 sm:p-7">
                   <span className="mono-label flex h-8 w-8 items-center justify-center rounded-full border border-black/15 text-foreground">
