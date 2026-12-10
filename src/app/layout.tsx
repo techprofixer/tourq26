@@ -105,10 +105,12 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const [site, showWhatsApp, showChatAssistant, brand] = await Promise.all([
+  const [site, showWhatsApp, showChatAssistant, leadPopupFlag, contactFormFlag, brand] = await Promise.all([
     readSiteContent(),
     isFeatureEnabled("floating_whatsapp"),
     isFeatureEnabled("floating_chat_assistant"),
+    isFeatureEnabled("lead_popup"),
+    isFeatureEnabled("marketing_contact_form"),
     readBrandContent(),
   ]);
   const siteUrl = site.siteUrl.replace(/\/$/, "");
@@ -188,7 +190,7 @@ export default async function RootLayout({
         <AnalyticsClickTracker />
         <UtmCapture />
         {children}
-        <FloatingWidgets whatsapp={showWhatsApp} chat={showChatAssistant} />
+        <FloatingWidgets whatsapp={showWhatsApp} chat={showChatAssistant} leadPopup={leadPopupFlag && contactFormFlag} />
       </body>
     </html>
   );

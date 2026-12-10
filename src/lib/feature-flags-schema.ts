@@ -4,6 +4,7 @@ export const FEATURE_FLAG_KEYS = [
   "marketing_blog",
   "floating_whatsapp",
   "floating_chat_assistant",
+  "lead_popup",
   "business_systems_audit",
   "torqos_landing",
 ] as const;
@@ -61,6 +62,15 @@ export const FEATURE_FLAG_DEFINITIONS: readonly FeatureFlagDefinition[] = [
     category: "Marketing",
     defaultEnabled: false,
     envOverride: "FF_FLOATING_CHAT_ASSISTANT",
+  },
+  {
+    key: "lead_popup",
+    label: "Lead capture popup",
+    description:
+      "A few seconds after landing, asks visitors what they're looking for and saves the answer as a lead (or opens WhatsApp). Needs the contact form flag on. Skipped on contact, legal and admin pages.",
+    category: "Marketing",
+    defaultEnabled: true,
+    envOverride: "FF_LEAD_POPUP",
   },
   {
     key: "business_systems_audit",
