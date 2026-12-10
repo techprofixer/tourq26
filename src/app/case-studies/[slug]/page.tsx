@@ -103,7 +103,7 @@ export default async function CaseStudyDetailPage({
       <JsonLd data={articleLd} />
       <JsonLd data={breadcrumbLd} />
       <MarketingHeader />
-      <main>
+      <main id="main-content">
         <section className="hero-band hero-grid">
           <div className="relative z-10 mx-auto w-full max-w-[1280px] px-4 pt-32 pb-14 sm:px-6 sm:pt-36 sm:pb-16 lg:px-8 lg:pt-40 lg:pb-[72px]">
             <Link

@@ -6,7 +6,7 @@ import Footer from "@/components/Footer";
 import JsonLd from "@/components/JsonLd";
 import { getSiteUrl } from "@/lib/site-url";
 import { getEntityCatalogCards, ENTITY_HUB_PATH, type EntityCatalogKind } from "@/lib/entity-catalog";
-import { breadcrumbListJsonLd, webPageJsonLd, DEFAULT_OG_IMAGE, INDEXABLE_ROBOTS } from "@/lib/seo";
+import { breadcrumbListJsonLd, webPageJsonLd, socialMeta, INDEXABLE_ROBOTS } from "@/lib/seo";
 import { readSiteContent } from "@/lib/content";
 import { buildPageMetadata } from "@/lib/cms/metadata";
 import { createDefaultBlock } from "@/lib/cms/blocks";
@@ -31,13 +31,11 @@ function groupCards(items: HubCard[], kind: EntityCatalogKind): { label: string 
   return [...groups].map(([label, list]) => ({ label, items: list }));
 }
 
-function pathPrefix(kind: EntityCatalogKind) {
-  return ENTITY_HUB_PATH[kind];
-}
-
 export function makeHubPage(opts: {
   kind: EntityCatalogKind;
   title: string;
+  /** `<title>` for the hub (defaults to `title`); make it descriptive, the h1 can stay short. */
+  metaTitle?: string;
   description: string;
   eyebrow: string;
   /** Services / solutions: adds the "how we work" timeline and a closing CTA band after the grid. */
@@ -47,30 +45,25 @@ export function makeHubPage(opts: {
 }) {
   async function generateMetadata(): Promise<Metadata> {
     const siteUrl = (await getSiteUrl()).replace(/\/$/, "");
-    const path = pathPrefix(opts.kind);
+    const path = ENTITY_HUB_PATH[opts.kind];
     // A published CMS page at the hub path (Admin → CMS → Pages) owns the SEO metadata too.
-    const cms = await findPublishedPage(path);
+    const cms = await findPublishedPage(path, { tolerateDbError: true });
     if (cms) return buildPageMetadata(cms, siteUrl, (await readSiteContent()).siteName);
     return {
-      title: opts.title,
+      title: opts.metaTitle ?? opts.title,
       description: opts.description,
       alternates: { canonical: `${siteUrl}${path}` },
       robots: INDEXABLE_ROBOTS,
-      openGraph: {
-        images: [DEFAULT_OG_IMAGE],
-        title: `${opts.title} | Torq Studio`,
-        description: opts.description,
-        url: `${siteUrl}${path}`,
-      },
+      ...socialMeta({ title: `${opts.title} | Torq Studio`, description: opts.description, url: `${siteUrl}${path}` }),
     };
   }
 
   async function Page() {
-    const cms = await findPublishedPage(pathPrefix(opts.kind));
+    const cms = await findPublishedPage(ENTITY_HUB_PATH[opts.kind], { tolerateDbError: true });
     if (cms) return <CmsPageView page={cms} showRelated={false} />;
 
     const [siteUrl, items] = await Promise.all([getSiteUrl(), getEntityCatalogCards(opts.kind)]);
-    const prefix = pathPrefix(opts.kind);
+    const prefix = ENTITY_HUB_PATH[opts.kind];
     const groups = groupCards(items, opts.kind);
     const closing = opts.showProcess
       ? [createDefaultBlock("process"), { ...createDefaultBlock("cta"), heading: `Ready to talk about your ${opts.title.toLowerCase()} needs?` }]
@@ -81,7 +74,7 @@ export function makeHubPage(opts: {
         <JsonLd data={breadcrumbListJsonLd(siteUrl, [{ name: "Home", path: "/" }, { name: opts.title, path: prefix }])} />
         <JsonLd data={webPageJsonLd({ siteUrl, path: prefix, name: `${opts.title} | Torq Studio`, description: opts.description })} />
         <MarketingHeader />
-        <main>
+        <main id="main-content">
           <section className="hero-band hero-grid">
             <div className="relative z-10 mx-auto grid w-full max-w-[1280px] gap-10 px-4 pb-16 pt-32 sm:px-6 sm:pt-36 lg:grid-cols-12 lg:px-8 lg:pb-20 lg:pt-40">
               <div className="lg:col-span-8">

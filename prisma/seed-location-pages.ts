@@ -9,8 +9,8 @@
  *
  * Existing pages are skipped (admin edits are never overwritten) unless --force.
  *
- * Copy rules: no invented offices, client names or statistics. Mumbai is the only stated base;
- * every other city is described as served (remote-first, in-person by arrangement). Each city has
+ * Copy rules: no invented offices, client names or statistics. No city is stated as a base;
+ * every city is described as served (remote-first, in-person by arrangement). Each city has
  * its own sector and project copy so the pages are not near-duplicates of each other.
  */
 import { prisma } from "../src/lib/prisma";
@@ -21,8 +21,8 @@ import { createPage, getPageByPathAnyStatus, updatePage } from "../src/lib/cms/p
 type CitySpec = {
   slug: string;
   name: string;
-  /** "HQ" = Torq Studio's base; "NATIONAL" = the country page; "SERVED" = remote-first city. */
-  presence: "HQ" | "NATIONAL" | "SERVED";
+  /** "NATIONAL" = the country page; "SERVED" = remote-first city. */
+  presence: "NATIONAL" | "SERVED";
   region: string;
   /** Searcher-facing phrase used in the H1 and focus keyword, e.g. "Mumbai". */
   place: string;
@@ -59,31 +59,6 @@ const cities: CitySpec[] = [
       { question: "Can Torq Studio work with businesses across India?", answer: "Yes. Delivery is remote-first and documented, so we work with clients in any Indian city, with in-person workshops for discovery and key milestones when they add value." },
       { question: "Do you work with international clients too?", answer: "Yes. We act as a dedicated squad or project team for companies abroad, agree on overlap hours up front, and keep communication written and traceable." },
       { question: "How do you handle Indian payments and compliance?", answer: "We integrate UPI and local payment gateways and build GST-aware invoicing and reporting, mapping specific compliance obligations with your stakeholders during discovery." },
-    ],
-  },
-  {
-    slug: "software-development-company-mumbai",
-    name: "Mumbai",
-    presence: "HQ",
-    region: "Maharashtra",
-    place: "Mumbai",
-    landscape:
-      "Mumbai is India's financial capital and home to banks, insurers, media companies, trading firms and a dense startup scene.",
-    sectors: ["Banking, fintech and insurance", "Media and entertainment", "Trading and logistics", "Startups and D2C brands"],
-    projects: [
-      { title: "Fintech and payments software", description: "Onboarding, ledgers, reconciliation and reporting with strong access controls and audit trails." },
-      { title: "Customer and sales platforms", description: "CRM and customer-facing apps for high-volume sales and service teams." },
-      { title: "Operations and logistics tools", description: "Tracking, dispatch and inventory systems for port, trade and distribution businesses." },
-      { title: "Product builds for startups", description: "MVPs and scale-up platforms with a team that can meet you in person." },
-    ],
-    metaHook: "from our Mumbai base",
-    extraKeywords: ["software company mumbai", "mobile app development mumbai", "web development company mumbai"],
-    faqs: [
-      { question: "Is Torq Studio based in Mumbai?", answer: "Yes. Mumbai is our home base, so Mumbai clients can meet the engineers building their product for discovery workshops, kickoff and milestone reviews." },
-      { question: "What kinds of Mumbai businesses do you work with?", answer: "Startups, growth-stage companies and established firms across fintech, insurance, trading, media, retail and logistics, among others." },
-      { question: "Can we meet in person?", answer: "Yes. For Mumbai clients we can hold workshops in person, with day-to-day work coordinated through your preferred tools." },
-      { question: "Do you build custom CRM and business systems in Mumbai?", answer: "Yes. CRM, ERP, inventory and internal tools are among the most common builds. We often start with a short discovery to decide whether to configure a platform or build custom." },
-      { question: "How long does a typical project take?", answer: "A focused MVP often takes a few months; larger or regulated systems take longer. We provide a written estimate range after discovery, not before." },
     ],
   },
   {
@@ -241,17 +216,14 @@ function pageTitle(c: CitySpec): string {
 }
 
 function metaDescription(c: CitySpec): string {
-  return `Custom web, mobile and AI software ${c.metaHook}. Senior engineers, clear scope, code you own. Book a free call.`;
+  return `Custom web, mobile and AI software ${c.metaHook}. Experienced engineers, clear scope, code you own. Book a free call.`;
 }
 
 function presenceParagraph(c: CitySpec): string {
-  if (c.presence === "HQ") {
-    return `<p>Mumbai is Torq Studio&rsquo;s home base, so ${c.place} clients can meet the engineers building their product. We run discovery workshops in person, then deliver in short sprints with a staging demo every cycle.</p>`;
-  }
   if (c.presence === "NATIONAL") {
-    return `<p>Torq Studio is headquartered in <a href="/locations/software-development-company-mumbai">Mumbai</a> and works with businesses across ${c.place}. Delivery is remote-first and documented, with in-person workshops for discovery and major milestones.</p>`;
+    return `<p>Torq Studio works with businesses across ${c.place}. Delivery is remote-first and documented, with in-person workshops for discovery and major milestones.</p>`;
   }
-  return `<p>Torq Studio is headquartered in <a href="/locations/software-development-company-mumbai">Mumbai</a> and works with ${c.place} businesses remotely, in the same time zone and on your schedule. We arrange in-person workshops for discovery and key milestones when they add value.</p>`;
+  return `<p>Torq Studio works with ${c.place} businesses remotely, on your schedule and in overlapping hours. We arrange in-person workshops for discovery and key milestones when they add value.</p>`;
 }
 
 function siblingLinks(c: CitySpec): string {
@@ -274,7 +246,7 @@ function buildBlocks(c: CitySpec): CmsBlock[] {
       id: `hero_${key}`,
       eyebrow: `LOCATION · ${c.name.toUpperCase()}`,
       heading,
-      subheading: `${c.landscape} Torq Studio is a senior-led team building custom web, mobile, AI and business software for ${isNational ? "Indian and international teams" : `${c.place} businesses`}.`,
+      subheading: `${c.landscape} Torq Studio is an experienced team building custom web, mobile, AI and business software for ${isNational ? "Indian and international teams" : `${c.place} businesses`}.`,
       primaryCtaLabel: "Book a consultation",
       primaryCtaHref: "/contact",
       secondaryCtaLabel: "See case studies",
@@ -285,11 +257,9 @@ function buildBlocks(c: CitySpec): CmsBlock[] {
       id: `summary_${key}`,
       heading: "Key takeaways",
       items: [
-        c.presence === "HQ"
-          ? "Torq Studio is a software development company headquartered in Mumbai, India."
-          : `Torq Studio is a software development company serving ${c.place} businesses${c.presence === "NATIONAL" ? "" : ", headquartered in Mumbai"}.`,
+        `Torq Studio is a software development company serving ${c.place} businesses.`,
         `We build custom web applications, mobile apps, AI assistants, CRM and business systems for ${c.sectors.slice(0, 3).join(", ").toLowerCase()} and more.`,
-        "Work is led by senior engineers, estimated in writing after a short discovery, and delivered in sprints with a staging demo each cycle.",
+        "Work is led by experienced engineers, estimated in writing after a short discovery, and delivered in sprints with a staging demo each cycle.",
         "You own the code, repositories and cloud accounts from day one.",
       ],
     },

@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import FormField from "@/components/FormField";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { CONTACT_EMAIL } from "@/lib/contact-topics";
 import {
   BUSINESS_TYPE_OPTIONS,
   TEAM_SIZE_OPTIONS,
@@ -164,7 +166,7 @@ export default function AuditForm() {
         setErrorMessage(
           typeof result.error === "string"
             ? result.error
-            : "Something went wrong. Please try again or email connect@torqstudio.com.",
+            : `Something went wrong. Please try again or email ${CONTACT_EMAIL}.`,
         );
         return;
       }
@@ -173,7 +175,7 @@ export default function AuditForm() {
       router.push("/business-systems/audit/success");
     } catch {
       setStatus("error");
-      setErrorMessage("Something went wrong. Please try again or email connect@torqstudio.com.");
+      setErrorMessage(`Something went wrong. Please try again or email ${CONTACT_EMAIL}.`);
     }
   };
 
@@ -242,8 +244,8 @@ export default function AuditForm() {
 
         {step === 5 ? (
           <div className="grid gap-5 sm:grid-cols-2">
-            <Field id="name" label="Name" required autoComplete="name" value={data.name} onChange={setField("name")} error={errors.name} />
-            <Field
+            <FormField inputClassName="min-h-[48px]" id="name" label="Name" required autoComplete="name" value={data.name} onChange={setField("name")} error={errors.name} />
+            <FormField inputClassName="min-h-[48px]"
               id="email"
               label="Work email"
               required
@@ -253,7 +255,7 @@ export default function AuditForm() {
               onChange={setField("email")}
               error={errors.email}
             />
-            <Field
+            <FormField inputClassName="min-h-[48px]"
               id="phone"
               label="Phone / WhatsApp"
               required
@@ -263,7 +265,7 @@ export default function AuditForm() {
               onChange={setField("phone")}
               error={errors.phone}
             />
-            <Field
+            <FormField inputClassName="min-h-[48px]"
               id="companyName"
               label="Company name"
               required
@@ -272,7 +274,7 @@ export default function AuditForm() {
               onChange={setField("companyName")}
               error={errors.companyName}
             />
-            <Field
+            <FormField inputClassName="min-h-[48px]"
               id="companyWebsite"
               label="Website (optional)"
               autoComplete="url"
@@ -362,55 +364,6 @@ function StepQuestion({
       <div className="mt-5">{children}</div>
       {error ? (
         <p role="alert" className="mt-3 text-[13px] text-[color:var(--app-destructive)]">
-          {error}
-        </p>
-      ) : null}
-    </div>
-  );
-}
-
-function Field({
-  id,
-  label,
-  type = "text",
-  required = false,
-  autoComplete,
-  value,
-  onChange,
-  error,
-  className,
-}: {
-  id: string;
-  label: string;
-  type?: string;
-  required?: boolean;
-  autoComplete?: string;
-  value: string;
-  onChange: (v: string) => void;
-  error?: string;
-  className?: string;
-}) {
-  const errorId = useId();
-  return (
-    <div className={className}>
-      <label htmlFor={id} className="mono-label block text-muted-foreground">
-        {label.toUpperCase()}
-        {required ? <span className="ml-1 text-foreground">*</span> : null}
-      </label>
-      <input
-        id={id}
-        type={type}
-        required={required}
-        autoComplete={autoComplete}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className="text-input mt-2 min-h-[48px]"
-        aria-invalid={Boolean(error)}
-        aria-describedby={error ? errorId : undefined}
-        style={error ? { borderColor: "var(--app-destructive)" } : undefined}
-      />
-      {error ? (
-        <p id={errorId} role="alert" className="mt-1.5 text-[13px] text-[color:var(--app-destructive)]">
           {error}
         </p>
       ) : null}

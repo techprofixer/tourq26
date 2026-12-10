@@ -24,6 +24,17 @@ const SEGMENT_LABELS: Record<string, string> = {
   locations: "Locations",
 };
 
+/** Intermediate crumb paths that resolve to a real page. Segments like /resources, /resources/guides
+ *  or /compare have no hub route (they 404), so they are skipped rather than linked. */
+const BREADCRUMB_HUB_PATHS = new Set([
+  "/services",
+  "/solutions",
+  "/industries",
+  "/technologies",
+  "/locations",
+  "/resources/glossary",
+]);
+
 function titleCaseSegment(segment: string): string {
   return segment
     .split("-")
@@ -41,6 +52,7 @@ export function buildPageBreadcrumbs(page: Pick<PageWithSeo, "path" | "title" | 
   parts.forEach((part, i) => {
     acc += `/${part}`;
     const isLeaf = i === parts.length - 1;
+    if (!isLeaf && !BREADCRUMB_HUB_PATHS.has(acc)) return;
     crumbs.push({
       name: isLeaf
         ? page.seo?.breadcrumbLabel || page.title
@@ -156,7 +168,8 @@ export function buildPageMetadata(
 export function buildPageJsonLd(page: PageWithSeo, siteUrl: string, siteName: string) {
   const blocks = getPageBlocks(page);
   const schemas: Record<string, unknown>[] = [];
-  const name = page.seo?.metaTitle || page.title;
+  // Entity name, not the SEO <title> (which can carry a "| Site" suffix or a long marketing line).
+  const name = page.title;
   const description = fitDescription(page.seo?.metaDescription || page.excerpt || firstBlockText(page)) ?? "";
   const dates = pageDates(page);
   // Article / WebPage rich results want an image; fall back to the site's share image.

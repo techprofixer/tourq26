@@ -370,7 +370,7 @@ export function SiteForm({
               ["email", "Public contact email", "connect@torqstudio.com"],
               ["phone", "Public phone (international)", "+91 …"],
               ["streetAddress", "Street address", ""],
-              ["locality", "City", "Mumbai"],
+              ["locality", "City", ""],
               ["region", "State / region", "Maharashtra"],
               ["postalCode", "Postal code", ""],
               ["country", "Country (ISO code)", "IN"],

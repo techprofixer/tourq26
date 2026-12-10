@@ -4,14 +4,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import type { NavLink } from "@/lib/nav-content";
 import { ADMIN_INPUT_CLASS as inputClass } from "@/components/admin/form-styles";
+import { reorder } from "@/lib/text-utils";
 
-function reorder<T>(list: T[], from: number, to: number): T[] {
-  if (to < 0 || to >= list.length) return list;
-  const next = [...list];
-  const [item] = next.splice(from, 1);
-  next.splice(to, 0, item);
-  return next;
-}
 
 export function NavigationForm({ initialLinks }: { initialLinks: NavLink[] }) {
   const router = useRouter();

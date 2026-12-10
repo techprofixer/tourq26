@@ -49,7 +49,7 @@ export default async function AdminLayout({
           newLeadCount={newLeadCount}
           maintenanceOn={flags.maintenance_mode === true}
         />
-        <main className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain bg-background">
+        <main id="main-content" className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain bg-background">
           <div className="mx-auto w-full max-w-[1100px] px-5 py-8 lg:px-8 lg:py-10">
             {children}
           </div>

@@ -162,7 +162,7 @@ export default async function Home() {
     <>
       <JsonLd data={webPageLd} />
       {home.schemaServicesEnabled && home.servicesItems.length ? <JsonLd data={servicesLd} /> : null}
-      {home.faqEnabled && home.schemaFaqEnabled && faqs.length ? <JsonLd data={faqPageJsonLd(faqs)} /> : null}
+      {home.faqEnabled && home.schemaFaqEnabled && faqs.length ? <JsonLd data={faqPageJsonLd(faqs, { siteUrl: site.siteUrl.replace(/\/$/, ""), path: "/" })} /> : null}
       {customLd.map((ld, i) => (
         <JsonLd key={i} data={ld} />
       ))}
@@ -174,7 +174,7 @@ export default async function Home() {
         />
       ) : null}
       <MarketingHeader bannerActive={bannerActive} />
-      <main>
+      <main id="main-content">
         <Hero
           heroEyebrow={home.heroEyebrow}
           heroHeading={home.heroHeading}
@@ -209,8 +209,8 @@ export default async function Home() {
           ctaFootnote={home.ctaFootnote}
         />
         <HomePageContent />
-        <Footer />
       </main>
+      <Footer />
     </>
   );
 }

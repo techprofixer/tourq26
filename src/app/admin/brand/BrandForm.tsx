@@ -16,47 +16,7 @@ import {
 import { AiGenerateButton } from "@/components/admin/AiGenerateButton";
 import { ImageUploadField } from "@/components/admin/ImageUploadField";
 import { ADMIN_INPUT_CLASS as inputClass } from "@/components/admin/form-styles";
-
-function Field({
-  label,
-  value,
-  onChange,
-  textarea,
-  rows = 3,
-  placeholder,
-  type = "text",
-}: {
-  label: string;
-  value: string;
-  onChange: (v: string) => void;
-  textarea?: boolean;
-  rows?: number;
-  placeholder?: string;
-  type?: string;
-}) {
-  return (
-    <div>
-      <label className="block text-sm font-medium text-foreground/90">{label}</label>
-      {textarea ? (
-        <textarea
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          rows={rows}
-          placeholder={placeholder}
-          className={inputClass}
-        />
-      ) : (
-        <input
-          type={type}
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          placeholder={placeholder}
-          className={inputClass}
-        />
-      )}
-    </div>
-  );
-}
+import { TextField } from "@/components/admin/TextField";
 
 const COLOR_META: Record<ThemeColorField, { label: string; hint: string }> = {
   colorPrimary: { label: "Primary", hint: "Main CTA buttons and key UI on light backgrounds." },
@@ -348,7 +308,7 @@ export function BrandForm({
             </p>
           </div>
         </div>
-        <Field
+        <TextField
           label="Describe your business in a sentence or two (used only to draft the voice below, not saved)"
           value={businessDescription}
           onChange={setBusinessDescription}
@@ -368,7 +328,7 @@ export function BrandForm({
             disabled={!businessDescription.trim()}
           />
         </div>
-        <Field
+        <TextField
           label="Voice description"
           value={data.voiceDescription}
           onChange={(v) => update("voiceDescription", v)}
@@ -376,7 +336,7 @@ export function BrandForm({
           rows={3}
           placeholder="e.g. confident, direct, technical but not jargon-heavy"
         />
-        <Field
+        <TextField
           label="Guidelines (do's / don'ts)"
           value={data.voiceGuidelines}
           onChange={(v) => update("voiceGuidelines", v)}

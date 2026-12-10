@@ -289,7 +289,7 @@ function Tile({
 }
 
 
-export function MaintenancePill({ on }: { on: boolean }) {
+function MaintenancePill({ on }: { on: boolean }) {
   return (
     <span
       className={`mono-label inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 ${

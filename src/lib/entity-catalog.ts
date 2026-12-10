@@ -62,18 +62,20 @@ type EntityDelegate = {
   }) => Promise<EntityRow[]>;
 };
 
-function entityDelegate(kind: EntityCatalogKind): EntityDelegate {
+/** Prisma delegate for an entity kind. Callers pass the narrow delegate shape they use as `D`
+ *  (the five entity models share columns but not a generated type). */
+export function entityDelegate<D>(kind: EntityCatalogKind): D {
   switch (kind) {
     case "SERVICE":
-      return prisma.service as unknown as EntityDelegate;
+      return prisma.service as unknown as D;
     case "SOLUTION":
-      return prisma.solution as unknown as EntityDelegate;
+      return prisma.solution as unknown as D;
     case "INDUSTRY":
-      return prisma.industry as unknown as EntityDelegate;
+      return prisma.industry as unknown as D;
     case "TECHNOLOGY":
-      return prisma.technology as unknown as EntityDelegate;
+      return prisma.technology as unknown as D;
     case "LOCATION":
-      return prisma.location as unknown as EntityDelegate;
+      return prisma.location as unknown as D;
   }
 }
 
@@ -88,7 +90,7 @@ function entityDelegate(kind: EntityCatalogKind): EntityDelegate {
 export async function getEntityCatalogCards(kind: EntityCatalogKind): Promise<EntityCatalogCard[]> {
   try {
     const rows = await withDbTimeout(
-      entityDelegate(kind).findMany({
+      entityDelegate<EntityDelegate>(kind).findMany({
         where: { isActive: true },
         orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
       }),

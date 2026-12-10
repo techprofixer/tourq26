@@ -1,8 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import JsonLd from "@/components/JsonLd";
+import MarketingHeader from "@/components/MarketingHeader";
+import Footer from "@/components/Footer";
+import { CONTACT_EMAIL } from "@/lib/contact-topics";
 import { getSiteUrl } from "@/lib/site-url";
-import { breadcrumbListJsonLd, DEFAULT_OG_IMAGE, INDEXABLE_ROBOTS } from "@/lib/seo";
+import { breadcrumbListJsonLd, socialMeta, INDEXABLE_ROBOTS } from "@/lib/seo";
+
+/** Bump when the policy text actually changes (not on every render). */
+const LEGAL_LAST_UPDATED = "11 December 2026";
 
 export async function generateMetadata(): Promise<Metadata> {
   const baseUrl = await getSiteUrl();
@@ -11,13 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
     description:
       "Torq Studio privacy policy. How we collect, use, and protect your data. GDPR-friendly, transparent practices.",
     alternates: { canonical: `${baseUrl}/privacy` },
-    openGraph: {
-      images: [DEFAULT_OG_IMAGE],
-      title: "Privacy Policy | Torq Studio",
-      description:
-        "How we collect, use, and protect your data. Transparent privacy practices for our website and services.",
-      url: `${baseUrl}/privacy`,
-    },
+    ...socialMeta({ title: "Privacy Policy | Torq Studio", description: "How we collect, use, and protect your data. Transparent privacy practices for our website and services.", url: `${baseUrl}/privacy` }),
     robots: INDEXABLE_ROBOTS,
   };
 }
@@ -31,28 +31,13 @@ export default async function PrivacyPage() {
   return (
     <div className="min-h-screen bg-background">
       <JsonLd data={breadcrumbLd} />
-      <header className="border-b border-border/50 bg-surface">
-        <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-6 sm:px-6">
-          <Link
-            href="/"
-            className="font-display text-lg font-bold text-foreground"
-          >
-            torq <span className="text-primary">studio</span>
-          </Link>
-          <Link
-            href="/"
-            className="text-sm text-muted-foreground hover:text-foreground"
-          >
-            ← Home
-          </Link>
-        </div>
-      </header>
-      <main className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
+      <MarketingHeader />
+      <main id="main-content" className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
         <h1 className="font-display text-3xl font-bold text-foreground">
           Privacy Policy
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Last updated: {new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}
+          Last updated: {LEGAL_LAST_UPDATED}
         </p>
         <div className="prose prose-invert mt-8 max-w-none">
           <p className="text-muted-foreground leading-relaxed">
@@ -62,7 +47,7 @@ export default async function PrivacyPage() {
             The site combines marketing pages, a contact form, optional analytics with consent, and client-side developer utilities. We minimise data collection to what is needed to respond to enquiries, run the site securely, and understand aggregate usage when you opt in.
           </p>
           <p className="mt-4 text-muted-foreground leading-relaxed">
-            If you use only the browser-based tools under Dev tools, your inputs typically stay on your device; marketing sections may still set essential cookies or read aggregate server logs as described below. For any privacy request—access, correction, deletion, or objection—email connect@torqstudio.com and we will respond within a reasonable timeframe.
+            If you use only the browser-based tools under Dev tools, your inputs typically stay on your device; marketing sections may still set essential cookies or read aggregate server logs as described below. For any privacy request—access, correction, deletion, or objection—email {CONTACT_EMAIL} and we will respond within a reasonable timeframe.
           </p>
           <h2 className="mt-8 font-display text-lg font-semibold text-foreground">
             Information we collect
@@ -101,7 +86,7 @@ export default async function PrivacyPage() {
           </p>
           <p className="mt-4 text-muted-foreground leading-relaxed">
             If data is processed in countries other than your own, we rely on appropriate safeguards where required by law
-            (such as standard contractual clauses or equivalent mechanisms). Ask connect@torqstudio.com for detail if your
+            (such as standard contractual clauses or equivalent mechanisms). Ask {CONTACT_EMAIL} for detail if your
             organisation needs a data processing record for vendor review.
           </p>
           <h2 className="mt-8 font-display text-lg font-semibold text-foreground">
@@ -116,9 +101,7 @@ export default async function PrivacyPage() {
           </h2>
           <p className="mt-2 text-muted-foreground leading-relaxed">
             We take reasonable steps to keep your data secure. Depending on your location, you may have rights to access, correct, or delete your data. Contact us at{" "}
-            <a href="mailto:connect@torqstudio.com" className="text-primary hover:underline">
-              connect@torqstudio.com
-            </a>{" "}
+            <a href={`mailto:${CONTACT_EMAIL}`} className="text-primary hover:underline">{CONTACT_EMAIL}</a>{" "}
             for any privacy requests.
           </p>
           <p className="mt-4 text-muted-foreground leading-relaxed">
@@ -131,7 +114,7 @@ export default async function PrivacyPage() {
           </h2>
           <p className="mt-2 text-muted-foreground leading-relaxed">
             Our website and services are directed at businesses and professionals. We do not knowingly collect personal
-            information from children. If you believe a child has provided data to us, contact connect@torqstudio.com and we
+            information from children. If you believe a child has provided data to us, contact {CONTACT_EMAIL} and we
             will take appropriate steps to delete it.
           </p>
           <p className="mt-8 text-muted-foreground leading-relaxed">
@@ -145,6 +128,7 @@ export default async function PrivacyPage() {
           ← Back to home
         </Link>
       </main>
+      <Footer />
     </div>
   );
 }

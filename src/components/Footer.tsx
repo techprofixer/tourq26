@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { readFooterContent } from "@/lib/footer-content";
 import { readBrandContent } from "@/lib/brand-content";
+import { filterAvailableLinks } from "@/lib/nav-content";
 
 /**
  * Footer (DESIGN.md → footer + footer-wordmark-banner).
@@ -11,12 +12,15 @@ import { readBrandContent } from "@/lib/brand-content";
  */
 
 export default async function Footer() {
-  const [{ blurb, tagline, columns: navColumns }, brand] = await Promise.all([readFooterContent(), readBrandContent()]);
+  const [{ blurb, tagline, columns: rawColumns }, brand] = await Promise.all([readFooterContent(), readBrandContent()]);
+  const navColumns = await Promise.all(
+    rawColumns.map(async (col) => ({ ...col, links: await filterAvailableLinks(col.links) })),
+  );
   const year = new Date().getFullYear();
 
   return (
     <footer
-      id="contact"
+      id="site-footer"
       className="band-light border-t border-hairline"
       aria-labelledby="footer-heading"
     >
@@ -35,7 +39,7 @@ export default async function Footer() {
             >
               {brand.logoUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={brand.logoUrl} alt="Torq Studio" className="h-10 w-auto" />
+                <img src={brand.logoUrl} alt="Torq Studio" height={40} className="h-10 w-auto" loading="lazy" />
               ) : (
                 <>
                   torq<span className="brand-gradient-text">.studio</span>
@@ -47,19 +51,19 @@ export default async function Footer() {
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-3">
               <Link href="/contact" className="btn-base btn-primary">
-                Contact sales
+                Talk to an engineer
               </Link>
-              <Link href="/contact" className="btn-base btn-outline">
-                Book a call
+              <Link href="/services" className="btn-base btn-outline">
+                Our services
               </Link>
             </div>
           </div>
 
-          <nav className="grid gap-10 sm:grid-cols-2 lg:col-span-8 lg:grid-cols-4">
-            {navColumns.map((col) => (
+          <nav aria-label="Footer" className="grid gap-10 sm:grid-cols-2 lg:col-span-8 lg:grid-cols-4">
+            {navColumns.map((col, ci) => (
               <div key={col.eyebrow}>
-                <p className="mono-eyebrow text-muted-foreground">{col.eyebrow}</p>
-                <ul className="mt-4 space-y-3">
+                <p id={`footer-col-${ci}`} className="mono-eyebrow text-muted-foreground">{col.eyebrow}</p>
+                <ul aria-labelledby={`footer-col-${ci}`} className="mt-4 space-y-3">
                   {col.links.map((link) => (
                     <li key={`${col.eyebrow}-${link.href}`}>
                       <Link

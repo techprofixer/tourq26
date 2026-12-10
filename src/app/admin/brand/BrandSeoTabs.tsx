@@ -9,6 +9,8 @@ import { BrandForm } from "./BrandForm";
 import { SiteForm } from "./SiteForm";
 import { SerpPreview } from "@/components/admin/SerpPreview";
 import { clampText } from "@/lib/seo-generate";
+import { hostname } from "@/lib/text-utils";
+
 
 type Tab = "brand" | "seo";
 
@@ -50,14 +52,6 @@ const TABS: { key: Tab; label: string; description: string; icon: () => React.Re
     icon: SearchIcon,
   },
 ];
-
-function hostname(u: string) {
-  try {
-    return new URL(u).hostname.replace(/^www\./, "");
-  } catch {
-    return u;
-  }
-}
 
 function ContrastBadge({ level }: { level: ContrastLevel }) {
   const tone =

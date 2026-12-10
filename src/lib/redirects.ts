@@ -86,16 +86,31 @@ export async function deleteRedirect(id: string): Promise<void> {
 }
 
 /** Used by the proxy (src/proxy.ts) — must fail fast and fail open (return null) on any DB hiccup. */
-export async function findActiveRedirect(
-  pathname: string,
-): Promise<{ toPath: string; permanent: boolean } | null> {
+type ActiveRedirect = { toPath: string; permanent: boolean } | null;
+
+const REDIRECT_CACHE_TTL_MS = 30_000;
+const REDIRECT_CACHE_MAX = 2000;
+/** Shared via globalThis for the same reason as the feature-flag cache (dev module duplication). */
+const globalForRedirects = globalThis as unknown as {
+  redirectCache?: Map<string, { value: ActiveRedirect; expiresAt: number }>;
+};
+
+/** Short in-memory cache so the proxy doesn't hit the DB on every page request. Admin edits show
+ *  up within REDIRECT_CACHE_TTL_MS. Failures are not cached. */
+export async function findActiveRedirect(pathname: string): Promise<ActiveRedirect> {
+  const cache = (globalForRedirects.redirectCache ??= new Map());
+  const hit = cache.get(pathname);
+  if (hit && hit.expiresAt > Date.now()) return hit.value;
   try {
     const row = await withDbTimeout(
       prisma.redirect.findUnique({ where: { fromPath: pathname } }),
       2000,
     );
-    if (!row || !row.isActive) return null;
-    return { toPath: row.toPath, permanent: row.type === "PERMANENT_301" };
+    const value: ActiveRedirect =
+      !row || !row.isActive ? null : { toPath: row.toPath, permanent: row.type === "PERMANENT_301" };
+    if (cache.size >= REDIRECT_CACHE_MAX) cache.clear();
+    cache.set(pathname, { value, expiresAt: Date.now() + REDIRECT_CACHE_TTL_MS });
+    return value;
   } catch {
     return null;
   }

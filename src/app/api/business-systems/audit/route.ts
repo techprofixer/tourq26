@@ -1,3 +1,4 @@
+import { CONTACT_EMAIL } from "@/lib/contact-topics";
 import { NextRequest, NextResponse } from "next/server";
 import sanitizeHtml from "sanitize-html";
 import { isFeatureEnabled } from "@/lib/feature-flags";
@@ -77,6 +78,6 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: true, leadId: lead.id });
   } catch (e) {
     console.error("Business systems audit submission error:", e);
-    return jsonError(500, "Something went wrong. Please try again or email connect@torqstudio.com.");
+    return jsonError(500, `Something went wrong. Please try again or email ${CONTACT_EMAIL}.`);
   }
 }

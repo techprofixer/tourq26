@@ -5,7 +5,7 @@ import Footer from "@/components/Footer";
 import JsonLd from "@/components/JsonLd";
 import { freebies } from "@/data/freebies";
 import { getSiteUrl } from "@/lib/site-url";
-import { breadcrumbListJsonLd, DEFAULT_OG_IMAGE, INDEXABLE_ROBOTS } from "@/lib/seo";
+import { breadcrumbListJsonLd, socialMeta, INDEXABLE_ROBOTS } from "@/lib/seo";
 import { SupportingProseSection } from "@/components/marketing/SupportingProseSection";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -15,13 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
     description:
       "Free checklists, templates, and guides for product teams and founders: mobile app partner checklist, project brief template, pre-launch checklist, build vs buy guide.",
     alternates: { canonical: `${baseUrl}/freebies` },
-    openGraph: {
-      images: [DEFAULT_OG_IMAGE],
-      title: "Free Resources | Torq Studio",
-      description:
-        "Checklists, templates, and guides to help you choose partners, brief projects, and launch apps.",
-      url: `${baseUrl}/freebies`,
-    },
+    ...socialMeta({ title: "Free Resources | Torq Studio", description: "Checklists, templates, and guides to help you choose partners, brief projects, and launch apps.", url: `${baseUrl}/freebies` }),
     robots: INDEXABLE_ROBOTS,
   };
 }
@@ -42,7 +36,7 @@ export default async function FreebiesPage() {
     <div className="min-h-screen bg-background">
       <JsonLd data={breadcrumbLd} />
       <MarketingHeader />
-      <main>
+      <main id="main-content">
         {/* Hero band — dark */}
         <section className="hero-band">
           <div className="relative z-10 mx-auto grid w-full max-w-[1280px] grid-cols-1 gap-10 px-4 pt-32 pb-20 sm:px-6 sm:pt-36 sm:pb-24 lg:grid-cols-12 lg:gap-12 lg:px-8 lg:pt-40 lg:pb-[80px]">

@@ -18,6 +18,39 @@ export const INDEXABLE_ROBOTS = {
 
 export const DEFAULT_OG_IMAGE = { url: "/opengraph-image", width: 1200, height: 630 } as const;
 
+/**
+ * Full `openGraph` + `twitter` for a page. Next replaces `openGraph` wholesale when a page sets
+ * it (dropping the layout's siteName/locale/type) and only inherits `twitter` from the layout —
+ * which would stamp the homepage's Twitter title on every page — so pages spread this instead of
+ * hand-writing an `openGraph` object.
+ */
+export function socialMeta(params: {
+  title: string;
+  description: string;
+  url: string;
+  type?: "website" | "article";
+  siteName?: string;
+}) {
+  const { title, description, url, type = "website", siteName = "Torq Studio" } = params;
+  return {
+    openGraph: {
+      type,
+      siteName,
+      locale: "en_IN",
+      title,
+      description,
+      url,
+      images: [DEFAULT_OG_IMAGE],
+    },
+    twitter: {
+      card: "summary_large_image" as const,
+      title,
+      description,
+      images: [DEFAULT_OG_IMAGE.url],
+    },
+  };
+}
+
 export type BreadcrumbItem = { name: string; path: string };
 
 export function breadcrumbListJsonLd(siteUrl: string, items: BreadcrumbItem[]) {
@@ -72,15 +105,12 @@ export function blogPostingJsonLd(params: {
     dateModified: params.dateModified ?? params.datePublished,
     author,
     isPartOf: { "@id": websiteId(params.siteUrl) },
+    // Reference the Organization emitted in layout.tsx (which carries the real logo) by @id.
     publisher: {
       "@type": "Organization",
       "@id": organizationId(params.siteUrl),
       name: params.siteName,
       url: params.siteUrl,
-      logo: {
-        "@type": "ImageObject",
-        url: `${params.siteUrl}/opengraph-image`,
-      },
     },
     mainEntityOfPage: { "@type": "WebPage", "@id": url },
     url,

@@ -136,7 +136,7 @@ export default async function BlogPostPage({
         />
       ) : null}
       <MarketingHeader />
-      <main>
+      <main id="main-content">
         <article>
           {/* Hero band — dark */}
           <header className="hero-band">
@@ -222,6 +222,10 @@ export default async function BlogPostPage({
                   src={post.coverImage}
                   alt={post.coverAlt?.trim() || post.title}
                   title={post.coverTitle?.trim() || undefined}
+                  width={1200}
+                  height={630}
+                  fetchPriority="high"
+                  decoding="async"
                   className="aspect-[1200/630] w-full rounded-[var(--radius-sm)] border border-hairline object-cover"
                 />
               </div>

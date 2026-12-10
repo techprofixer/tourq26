@@ -17,12 +17,22 @@ import { categoryFromPath, topicForSlug } from "@/lib/contact-topics";
 
 type CmsPage = NonNullable<Awaited<ReturnType<typeof getPublishedPageByPath>>>;
 
-/** Published CMS page for `path`, or null when missing or the DB is unavailable. */
-export async function findPublishedPage(path: string): Promise<CmsPage | null> {
+/**
+ * Published CMS page for `path`, or null when no such page exists. DB errors are rethrown (not
+ * turned into null) so a transient outage during ISR regeneration keeps serving the last good
+ * page instead of caching a 404 + noindex for up to `revalidate` seconds.
+ * Pass `tolerateDbError` only where a static fallback exists.
+ */
+export async function findPublishedPage(
+  path: string,
+  opts: { tolerateDbError?: boolean } = {},
+): Promise<CmsPage | null> {
   try {
     return await getPublishedPageByPath(path);
-  } catch {
-    return null;
+  } catch (err) {
+    // Callers with a static fallback (services, hubs) can opt in to degrade instead of failing.
+    if (opts.tolerateDbError) return null;
+    throw err;
   }
 }
 
@@ -80,12 +90,12 @@ export async function CmsPageView({
         <JsonLd key={i} data={data} />
       ))}
       <MarketingHeader />
-      <main>
+      <main id="main-content">
         <BlockRenderer blocks={head} breadcrumbs={buildPageBreadcrumbs(page)} variant={variant} />
         {proof ? <ProofStrip group={proof} /> : null}
         {trailing.length > 0 ? <BlockRenderer blocks={trailing} variant={variant} /> : null}
         {exploreGroups ? <RelatedContentSection groups={exploreGroups} /> : null}
-        {category && !(conversion && hasCtaBlock) ? (
+        {category && (category === "services" || !(conversion && hasCtaBlock)) ? (
           <CategoryContact
             category={category}
             pageTitle={page.path === `/${page.path.split("/")[1]}` ? undefined : page.title}

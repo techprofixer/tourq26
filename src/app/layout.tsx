@@ -121,7 +121,7 @@ export default async function RootLayout({
     siteUrl,
     siteName: site.siteName,
     description: site.defaultDescription,
-    logo: absoluteAssetUrl(siteUrl, brand.logoUrl || "/opengraph-image"),
+    logo: absoluteAssetUrl(siteUrl, brand.logoUrl || "/icon.png"),
     sameAs: site.sameAs,
     org: site.org,
   });
@@ -138,7 +138,7 @@ export default async function RootLayout({
   };
 
   return (
-    <html lang="en" data-scroll-behavior="smooth">
+    <html lang="en-IN" data-scroll-behavior="smooth">
       {googleFontsSlugs.length || themeCss ? (
         <head>
           {googleFontsSlugs.length ? (
@@ -148,16 +148,40 @@ export default async function RootLayout({
             </>
           ) : null}
           {googleFontsSlugs.map((slug) => (
+            // Non-render-blocking: fetched as print media, switched to all by the script below.
             <link
               key={slug}
               rel="stylesheet"
               href={`https://fonts.googleapis.com/css2?family=${slug}&display=swap`}
+              media="print"
+              data-brand-font=""
             />
           ))}
+          {googleFontsSlugs.length ? (
+            <script
+              dangerouslySetInnerHTML={{
+                __html:
+                  "document.querySelectorAll('link[data-brand-font]').forEach(function(l){l.media='all'})",
+              }}
+            />
+          ) : null}
+          {googleFontsSlugs.length ? (
+            <noscript>
+              {googleFontsSlugs.map((slug) => (
+                <link key={slug} rel="stylesheet" href={`https://fonts.googleapis.com/css2?family=${slug}&display=swap`} />
+              ))}
+            </noscript>
+          ) : null}
           {themeCss ? <style id="brand-theme" dangerouslySetInnerHTML={{ __html: themeCss }} /> : null}
         </head>
       ) : null}
       <body className={`${inter.variable} ${jetbrainsMono.variable} font-sans antialiased`}>
+        <a
+          href="#main-content"
+          className="sr-only z-[100] rounded-md bg-white px-4 py-2 text-sm font-medium text-black focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+        >
+          Skip to content
+        </a>
         <JsonLd data={organizationJsonLd} />
         <JsonLd data={websiteJsonLd} />
         <MetaPixel />

@@ -5,10 +5,11 @@ import FaqList, { type FaqRendered } from "@/components/FaqList";
 import { sanitizeBlogHtml } from "@/lib/blog-sanitize";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import { buildWhatsAppMessage } from "@/lib/contact-topics";
+import { looksLikeHtml } from "@/lib/text-utils";
+
 
 export type FaqItem = { question: string; answer: string };
 
-const looksLikeHtml = (v: string) => /<\/?[a-z][\s\S]*>/i.test(v);
 const escapeHtml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const toText = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 

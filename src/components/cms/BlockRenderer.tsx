@@ -13,6 +13,8 @@ import WhatsAppIcon from "@/components/WhatsAppIcon";
 import Faq from "@/components/Faq";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import { buildWhatsAppMessage } from "@/lib/contact-topics";
+import { looksLikeHtml } from "@/lib/text-utils";
+
 
 type ContentSectionBlock = Extract<CmsBlock, { type: "contentSection" }>;
 type Breadcrumb = { name: string; path: string };
@@ -42,10 +44,6 @@ function isCompactSection(block: ContentSectionBlock, variant: BlockVariant): bo
   if (block.image || sectionWords(block) > COMPACT_MAX_WORDS) return false;
   if (variant === "solution" && sectionRole(block.eyebrow) !== "default") return false;
   return shapeSection(block).cards.length === 0;
-}
-
-function looksLikeHtml(value: string): boolean {
-  return /<\/?[a-z][\s\S]*>/i.test(value);
 }
 
 /** `createDefaultBlock` seeds eyebrows like "02 · SECTION"; the section index already numbers
@@ -467,7 +465,7 @@ function StatsBlock({ block }: { block: Extract<CmsBlock, { type: "stats" }> }) 
   );
 }
 
-const TRUST_CHIPS = ["Senior engineers only", "NDA on request", "Reply within 24h"];
+const TRUST_CHIPS = ["Experienced engineers", "NDA on request", "Reply within 24h"];
 
 async function EntityGridBlock({
   kind,
@@ -617,7 +615,7 @@ export function BlockRenderer({
                         <span className="pulse-dot" aria-hidden /> {block.eyebrow}
                       </p>
                     ) : null}
-                    <h1 className="display-xxl animate-fade-up mt-6 max-w-[16ch] text-white opacity-0 animate-delay-2">
+                    <h1 className="display-xxl animate-rise mt-6 max-w-[16ch] text-white">
                       {block.heading}
                     </h1>
                     {block.subheading ? (

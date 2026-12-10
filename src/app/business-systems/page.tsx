@@ -4,7 +4,7 @@ import MarketingHeader from "@/components/MarketingHeader";
 import Footer from "@/components/Footer";
 import JsonLd from "@/components/JsonLd";
 import { getSiteUrl } from "@/lib/site-url";
-import { breadcrumbListJsonLd, DEFAULT_OG_IMAGE, INDEXABLE_ROBOTS, seoTitle, fitDescription } from "@/lib/seo";
+import { breadcrumbListJsonLd, socialMeta, INDEXABLE_ROBOTS, seoTitle, fitDescription } from "@/lib/seo";
 import { readCaseStudies } from "@/lib/case-studies-content";
 import { requireMarketingFeature } from "@/lib/require-marketing-feature";
 import BusinessSystemsAnalytics from "./BusinessSystemsAnalytics";
@@ -18,13 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
       "Torq Studio builds custom CRM, automation, AI and business systems that help growing businesses replace manual processes with smarter workflows.",
     ),
     alternates: { canonical: `${baseUrl}/business-systems` },
-    openGraph: {
-      images: [DEFAULT_OG_IMAGE],
-      title: "Business Automation & Custom Software for Growing Businesses | Torq Studio",
-      description:
-        "Torq Studio builds custom CRM, automation, AI and business systems that help growing businesses replace manual processes with smarter workflows.",
-      url: `${baseUrl}/business-systems`,
-    },
+    ...socialMeta({ title: "Business Automation & Custom Software for Growing Businesses | Torq Studio", description: "Torq Studio builds custom CRM, automation, AI and business systems that help growing businesses replace manual processes with smarter workflows.", url: `${baseUrl}/business-systems` }),
     robots: INDEXABLE_ROBOTS,
   };
 }
@@ -81,7 +75,7 @@ export default async function BusinessSystemsPage() {
       <JsonLd data={breadcrumbLd} />
       <BusinessSystemsAnalytics />
       <MarketingHeader />
-      <main>
+      <main id="main-content">
         {/* Hero */}
         <section className="hero-band">
           <div className="relative z-10 mx-auto w-full max-w-[1280px] px-4 pt-28 pb-16 text-center sm:px-6 sm:pt-32 sm:pb-20 lg:px-8 lg:pt-36 lg:pb-24">

@@ -183,7 +183,7 @@ export const servicePages: ServicePageContent[] = [
       "Embedded engineers and squads that work in your tools and cadence. Staff augmentation vs dedicated team, governance, and how to hit velocity without losing quality.",
     h1: "Remote IT teams that feel embedded—not outsourced",
     intro:
-          "Capacity should not mean chaos. We place senior engineers who adopt your rituals, code standards, and security practices—so you scale delivery without a second shadow engineering culture.",
+          "Capacity should not mean chaos. We place experienced engineers who adopt your rituals, code standards, and security practices—so you scale delivery without a second shadow engineering culture.",
     sections: [
       {
         heading: "Staff augmentation vs dedicated squad",
@@ -234,7 +234,7 @@ export const servicePages: ServicePageContent[] = [
     slug: "technical-consulting",
     title: "Technical consulting",
     description:
-      "Senior software engineer perspective: architecture reviews, build-vs-buy, due diligence, delivery planning, and hands-on guidance—before or alongside implementation.",
+      "Experienced software engineer perspective: architecture reviews, build-vs-buy, due diligence, delivery planning, and hands-on guidance—before or alongside implementation.",
     h1: "Technical consulting from engineers who still ship code",
     intro:
       "You may not need a full build yet—you need clarity. We help founders, product leaders, and engineering teams make better decisions: stack choices, team structure, estimates, risk, and what “good” looks like in production.",
@@ -257,7 +257,7 @@ export const servicePages: ServicePageContent[] = [
       {
         heading: "Consulting plus delivery",
         body:
-          "<p>Many clients begin with consulting and continue with Torq for mobile, web, or AI implementation—same senior engineers, no handoff cliff. You can also take our recommendations to your in-house team; we are not tied to selling unnecessary build work.</p>",
+          "<p>Many clients begin with consulting and continue with Torq for mobile, web, or AI implementation—same engineers, no handoff cliff. You can also take our recommendations to your in-house team; we are not tied to selling unnecessary build work.</p>",
       },
     ],
     faqs: [

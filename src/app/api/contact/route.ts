@@ -1,3 +1,4 @@
+import { CONTACT_EMAIL } from "@/lib/contact-topics";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { addContactSubmission } from "@/lib/content";
@@ -71,6 +72,6 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: true });
   } catch (e) {
     console.error("Contact submission error:", e);
-    return jsonError(500, "Something went wrong. Please try again or email us at connect@torqstudio.com.");
+    return jsonError(500, `Something went wrong. Please try again or email us at ${CONTACT_EMAIL}.`);
   }
 }

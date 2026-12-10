@@ -1,4 +1,5 @@
 import type { Prisma } from "@prisma/client";
+import { CONTACT_EMAIL } from "@/lib/contact-topics";
 import { prisma, readSingletonSetting, writeSingletonSetting, SINGLETON_KEY } from "@/lib/db";
 
 export type ServiceItem = {
@@ -337,10 +338,10 @@ export function customHomeJsonLd(raw: string): Record<string, unknown>[] {
 
 function getDefaultHomeContent(): HomeContent {
   return {
-    heroEyebrow: "MUMBAI · INDIA",
-    heroHeading: "Mobile, web and AI built by senior engineers.",
+    heroEyebrow: "SOFTWARE DEVELOPMENT & CONSULTING",
+    heroHeading: "Turn your ideas into powerful digital solutions.",
     heroSubheading:
-      "Torq Studio is a Mumbai-based engineering studio shipping mobile apps, web platforms, CRMs and grounded AI workflows for businesses across India. You work directly with the engineers — senior engineers, not slide decks.",
+      "Torq Studio builds custom software, mobile apps, web platforms, API integrations and AI-powered automation for startups, enterprises and growing businesses — scalable, secure and built to evolve with you.",
     heroPrimaryCtaLabel: "Get started",
     heroPrimaryCtaHref: "/contact",
     heroSecondaryCtaLabel: "Book free consultation",
@@ -371,7 +372,7 @@ function getDefaultHomeContent(): HomeContent {
     servicesEyebrow: "THE TORQ STUDIO PLATFORM",
     servicesHeading: "Services that ship — not roadmaps in PDF.",
     servicesIntro:
-      "Senior engineers across mobile, web, APIs, and AI. Pick a discipline below for delivery patterns, engagement shapes, and FAQs founders ask.",
+      "Experienced engineers across software, mobile, web, APIs, and AI. Pick a discipline below for delivery patterns, engagement shapes, and FAQs founders ask.",
     servicesItems: [
       {
         slug: "mobile-app-development",
@@ -470,7 +471,7 @@ function getDefaultHomeContent(): HomeContent {
     ctaPrimaryHref: "/contact",
     ctaSecondaryLabel: "Get started now",
     ctaSecondaryHref: "/contact",
-    ctaEmail: "connect@torqstudio.com",
+    ctaEmail: CONTACT_EMAIL,
     ctaFootnote: "NO COMMITMENT · 24 HOUR REPLY",
 
     ...getDefaultHomeExtras(),

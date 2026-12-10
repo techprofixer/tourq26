@@ -70,7 +70,7 @@ const ORG_TEMPLATE = `{
   "priceRange": "$$",
   "areaServed": "IN",
   "openingHours": "Mo-Fr 10:00-19:00",
-  "address": { "@type": "PostalAddress", "addressLocality": "Mumbai", "addressCountry": "IN" }
+  "address": { "@type": "PostalAddress", "addressLocality": "City", "addressCountry": "IN" }
 }`;
 
 /**

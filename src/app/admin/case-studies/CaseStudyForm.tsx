@@ -12,45 +12,7 @@ import { ImageUploadField } from "@/components/admin/ImageUploadField";
 import { stripHtmlToText } from "@/lib/seo-generate";
 import { slugify } from "@/lib/slug";
 import { ADMIN_INPUT_CLASS as inputClass } from "@/components/admin/form-styles";
-
-function Field({
-  label,
-  value,
-  onChange,
-  textarea,
-  rows = 3,
-  placeholder,
-}: {
-  label: string;
-  value: string;
-  onChange: (v: string) => void;
-  textarea?: boolean;
-  rows?: number;
-  placeholder?: string;
-}) {
-  return (
-    <div>
-      <label className="block text-sm font-medium text-foreground/90">{label}</label>
-      {textarea ? (
-        <textarea
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          rows={rows}
-          placeholder={placeholder}
-          className={inputClass}
-        />
-      ) : (
-        <input
-          type="text"
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          placeholder={placeholder}
-          className={inputClass}
-        />
-      )}
-    </div>
-  );
-}
+import { TextField } from "@/components/admin/TextField";
 
 const emptyCaseStudy: CaseStudy = {
   slug: "",
@@ -156,7 +118,7 @@ export function CaseStudyForm({
 
       <section className="card-flat space-y-4">
         <h2 className="font-display text-base font-semibold text-foreground">Basics</h2>
-        <Field label="Title" value={data.title} onChange={(v) => update("title", v)} />
+        <TextField label="Title" value={data.title} onChange={(v) => update("title", v)} />
         <div>
           <label className="block text-sm font-medium text-foreground/90">Slug</label>
           <input
@@ -172,9 +134,9 @@ export function CaseStudyForm({
             Public URL: /case-studies/{effectiveSlug || "…"}
           </p>
         </div>
-        <Field label="SEO title (optional, shorter H1/social title)" value={data.seoTitle ?? ""} onChange={(v) => update("seoTitle", v)} />
+        <TextField label="SEO title (optional, shorter H1/social title)" value={data.seoTitle ?? ""} onChange={(v) => update("seoTitle", v)} />
         <div>
-          <Field label="Description (card + meta description)" value={data.description} onChange={(v) => update("description", v)} textarea rows={2} />
+          <TextField label="Description (card + meta description)" value={data.description} onChange={(v) => update("description", v)} textarea rows={2} />
           <div className="mt-2">
             <AiGenerateButton<{ metaTitle: string; metaDescription: string }>
               task="seoMetaPair"
@@ -206,8 +168,8 @@ export function CaseStudyForm({
       <section className="card-flat space-y-4">
         <h2 className="display-sm text-foreground">Engagement details</h2>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Client" value={data.client} onChange={(v) => update("client", v)} placeholder="Confidential · FinTech" />
-          <Field label="Industry" value={data.industry} onChange={(v) => update("industry", v)} placeholder="Financial services · UAE" />
+          <TextField label="Client" value={data.client} onChange={(v) => update("client", v)} placeholder="Confidential · FinTech" />
+          <TextField label="Industry" value={data.industry} onChange={(v) => update("industry", v)} placeholder="Financial services · UAE" />
         </div>
         <div>
           <label className="block text-sm font-medium text-foreground/90">
@@ -248,11 +210,11 @@ export function CaseStudyForm({
             </span>
           </span>
         </label>
-        <Field label="Challenge" value={data.challenge} onChange={(v) => update("challenge", v)} textarea rows={2} />
-        <Field label="Outcome" value={data.outcome} onChange={(v) => update("outcome", v)} textarea rows={2} />
+        <TextField label="Challenge" value={data.challenge} onChange={(v) => update("challenge", v)} textarea rows={2} />
+        <TextField label="Outcome" value={data.outcome} onChange={(v) => update("outcome", v)} textarea rows={2} />
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Metric (e.g. 6 months, 40%)" value={data.metric} onChange={(v) => update("metric", v)} />
-          <Field label="Metric label" value={data.metricLabel} onChange={(v) => update("metricLabel", v)} placeholder="Time to store launch" />
+          <TextField label="Metric (e.g. 6 months, 40%)" value={data.metric} onChange={(v) => update("metric", v)} />
+          <TextField label="Metric label" value={data.metricLabel} onChange={(v) => update("metricLabel", v)} placeholder="Time to store launch" />
         </div>
         <div>
           <div className="flex items-baseline justify-between gap-2">
@@ -285,13 +247,13 @@ export function CaseStudyForm({
           placeholder="https://…"
           previewClassName="mt-2 aspect-[1200/630] w-full max-w-sm rounded-[var(--radius-sm)] border border-border object-cover"
         />
-        <Field label="Cover image alt text" value={data.coverAlt} onChange={(v) => update("coverAlt", v)} />
+        <TextField label="Cover image alt text" value={data.coverAlt} onChange={(v) => update("coverAlt", v)} />
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label className="block text-sm font-medium text-foreground/90">Date</label>
             <input type="date" value={data.date} onChange={(e) => update("date", e.target.value)} className={inputClass} />
           </div>
-          <Field label="Read time" value={data.readTime} onChange={(v) => update("readTime", v)} placeholder="7 min read" />
+          <TextField label="Read time" value={data.readTime} onChange={(v) => update("readTime", v)} placeholder="7 min read" />
         </div>
       </section>
 

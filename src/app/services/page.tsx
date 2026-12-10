@@ -7,6 +7,7 @@ export const revalidate = 3600;
 const hub = makeHubPage({
   kind: "SERVICE",
   title: "Services",
+  metaTitle: "Software Development Services: Mobile, Web, AI & Consulting",
   description:
     "Mobile apps, websites and web APIs, AI, remote engineering, and technical consulting — delivered by senior Torq Studio engineers with clear ownership and measurable outcomes.",
   eyebrow: "WHAT WE BUILD & ADVISE ON",

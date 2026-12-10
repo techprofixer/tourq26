@@ -1,3 +1,4 @@
+import { CONTACT_EMAIL } from "@/lib/contact-topics";
 import { prisma, readSingletonSetting, writeSingletonSetting, SINGLETON_KEY } from "@/lib/db";
 
 export type FooterColumn = {
@@ -16,21 +17,30 @@ export type FooterContent = {
 function getDefaultFooterContent(): FooterContent {
   return {
     blurb:
-      "Senior software engineers for mobile applications, web platforms, public APIs, and grounded AI workflows. Clear scope, direct communication, production-quality delivery — every engagement.",
-    tagline: "BASED IN MUMBAI · SERVING INDIA",
+      "Torq Studio helps businesses turn ideas into powerful digital solutions: custom software, mobile apps, web platforms, API integration, AI-powered automation and technology consulting.",
+    tagline: "SOFTWARE · MOBILE · WEB · AI",
     columns: [
       {
-        eyebrow: "PLATFORM",
+        eyebrow: "SERVICES",
         links: [
           { href: "/services/mobile-app-development", label: "Mobile applications" },
           { href: "/services/web-development", label: "Web & APIs" },
           { href: "/services/crm-development", label: "CRM development" },
           { href: "/services/ai-solutions", label: "AI workflows" },
           { href: "/services/remote-it", label: "Remote engineering" },
-          { href: "/services/technical-consulting", label: "Advisory" },
+          { href: "/services/technical-consulting", label: "Technical consulting" },
           { href: "/business-systems", label: "Business systems & automation" },
           { href: "/torqos", label: "torqOS platform" },
+        ],
+      },
+      {
+        eyebrow: "EXPLORE",
+        links: [
+          { href: "/services", label: "All services" },
           { href: "/solutions", label: "Solutions" },
+          { href: "/industries", label: "Industries" },
+          { href: "/technologies", label: "Technologies" },
+          { href: "/locations", label: "Locations" },
         ],
       },
       {
@@ -38,8 +48,9 @@ function getDefaultFooterContent(): FooterContent {
         links: [
           { href: "/case-studies", label: "Case studies" },
           { href: "/blog", label: "Blog & guides" },
+          { href: "/resources/glossary", label: "Software glossary" },
           { href: "/freebies", label: "Free templates" },
-          { href: "/#testimonials", label: "Client voices" },
+          { href: "/#testimonials", label: "Client testimonials" },
         ],
       },
       {
@@ -47,17 +58,10 @@ function getDefaultFooterContent(): FooterContent {
         links: [
           { href: "/about", label: "About Torq Studio" },
           { href: "/#why-us", label: "Why us" },
-          { href: "/contact", label: "Contact sales" },
+          { href: "/contact", label: "Book a consultation" },
+          { href: `mailto:${CONTACT_EMAIL}`, label: CONTACT_EMAIL },
           { href: "/privacy", label: "Privacy" },
           { href: "/terms", label: "Terms" },
-        ],
-      },
-      {
-        eyebrow: "GET STARTED",
-        links: [
-          { href: "/contact", label: "Book a consultation" },
-          { href: "mailto:connect@torqstudio.com", label: "connect@torqstudio.com" },
-          { href: "/services", label: "Service catalogue" },
         ],
       },
     ],

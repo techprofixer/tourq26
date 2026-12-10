@@ -28,7 +28,7 @@ export default function HomeSlider({ heading, items }: HomeSliderProps) {
             {items.map((slide, i) => (
               <div key={i} className="relative w-full shrink-0">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={slide.imageUrl} alt={slide.alt} className="aspect-[16/7] w-full object-cover" />
+                <img src={slide.imageUrl} alt={slide.alt} loading={i === 0 ? "eager" : "lazy"} decoding="async" className="aspect-[16/7] w-full object-cover" />
                 {slide.heading || slide.caption ? (
                   <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-6 sm:p-8">
                     {slide.heading ? <h3 className="display-md text-white">{slide.heading}</h3> : null}

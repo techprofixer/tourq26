@@ -5,7 +5,7 @@ import Footer from "@/components/Footer";
 import JsonLd from "@/components/JsonLd";
 import { loadCaseStudies } from "@/lib/case-studies-content";
 import { getSiteUrl } from "@/lib/site-url";
-import { breadcrumbListJsonLd, itemListJsonLd, webPageJsonLd, DEFAULT_OG_IMAGE, INDEXABLE_ROBOTS } from "@/lib/seo";
+import { breadcrumbListJsonLd, itemListJsonLd, webPageJsonLd, socialMeta, INDEXABLE_ROBOTS } from "@/lib/seo";
 import { SupportingProseSection } from "@/components/marketing/SupportingProseSection";
 import { CaseStudiesFilterGrid } from "./CaseStudiesFilterGrid";
 import CategoryContact from "@/components/CategoryContact";
@@ -17,13 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
     description:
       "How Torq Studio delivers mobile apps, web platforms, AI solutions, and remote engineering teams—real outcomes across fintech, logistics, e-commerce, and B2B SaaS.",
     alternates: { canonical: `${baseUrl}/case-studies` },
-    openGraph: {
-      images: [DEFAULT_OG_IMAGE],
-      title: "Case studies | Torq Studio",
-      description:
-        "Deep dives into delivery: architecture, AI in support, platform rebuilds, and API modernisation.",
-      url: `${baseUrl}/case-studies`,
-    },
+    ...socialMeta({ title: "Case studies | Torq Studio", description: "Deep dives into delivery: architecture, AI in support, platform rebuilds, and API modernisation.", url: `${baseUrl}/case-studies` }),
     robots: INDEXABLE_ROBOTS,
   };
 }
@@ -55,7 +49,7 @@ export default async function CaseStudiesIndexPage() {
       <JsonLd data={webLd} />
       {caseStudies.length > 0 ? <JsonLd data={listLd} /> : null}
       <MarketingHeader />
-      <main>
+      <main id="main-content">
         <section className="hero-band hero-grid">
           <div className="relative z-10 mx-auto grid w-full max-w-[1280px] grid-cols-1 gap-10 px-4 pt-32 pb-14 sm:px-6 sm:pt-36 sm:pb-16 lg:grid-cols-12 lg:gap-12 lg:px-8 lg:pt-40 lg:pb-[72px]">
             <div className="lg:col-span-8">

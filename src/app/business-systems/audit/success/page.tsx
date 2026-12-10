@@ -20,7 +20,7 @@ export default async function AuditSuccessPage() {
   return (
     <div className="min-h-screen bg-background">
       <MarketingHeader />
-      <main>
+      <main id="main-content">
         <section className="border-t border-hairline">
           <div className="mx-auto w-full max-w-[640px] px-4 py-20 text-center sm:px-6 sm:py-28 lg:px-8">
             <span

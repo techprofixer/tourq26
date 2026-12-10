@@ -8,8 +8,9 @@ import { authorInitials, formatBlogDate } from "@/lib/blog-display";
 import { ServiceSectionNav } from "@/components/marketing/ServiceSectionNav";
 import { BlockRenderer } from "@/components/cms/BlockRenderer";
 import Faq from "@/components/Faq";
+import { looksLikeHtml } from "@/lib/text-utils";
 
-const looksLikeHtml = (v: string) => /<\/?[a-z][\s\S]*>/i.test(v);
+
 
 function KeyTakeaways({ block }: { block: Extract<CmsBlock, { type: "summary" }> }) {
   return (

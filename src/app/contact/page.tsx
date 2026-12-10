@@ -3,13 +3,13 @@ import MarketingHeader from "@/components/MarketingHeader";
 import { requireMarketingFeature } from "@/lib/require-marketing-feature";
 import Footer from "@/components/Footer";
 import JsonLd from "@/components/JsonLd";
-import ContactForm from "./ContactForm";
+import ContactForm from "@/components/ContactForm";
 import Reveal from "@/components/motion/Reveal";
 import WhatsAppIcon from "@/components/WhatsAppIcon";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import { CONTACT_EMAIL } from "@/lib/contact-topics";
 import { getSiteUrl } from "@/lib/site-url";
-import { breadcrumbListJsonLd, DEFAULT_OG_IMAGE, INDEXABLE_ROBOTS } from "@/lib/seo";
+import { breadcrumbListJsonLd, socialMeta, INDEXABLE_ROBOTS } from "@/lib/seo";
 import { SupportingProseSection } from "@/components/marketing/SupportingProseSection";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -17,15 +17,9 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: "Contact Us",
     description:
-      "Contact Torq Studio: senior software engineers for mobile apps, websites, AI, technical consulting, and remote delivery. Free 30-min consultation.",
+      "Contact Torq Studio about custom software, mobile apps, web platforms, API integration, AI automation or technology consulting. Free 30-min consultation.",
     alternates: { canonical: `${baseUrl}/contact` },
-    openGraph: {
-      images: [DEFAULT_OG_IMAGE],
-      title: "Contact Torq Studio | Get a Free Consultation",
-      description:
-        "Discuss your project with our team. Mobile apps, web, AI, remote IT — we're here to help you scale smarter.",
-      url: `${baseUrl}/contact`,
-    },
+    ...socialMeta({ title: "Contact Torq Studio | Get a Free Consultation", description: "Discuss your project with our team. Software, mobile, web, AI — we'll help you turn the idea into reliable technology.", url: `${baseUrl}/contact` }),
     robots: INDEXABLE_ROBOTS,
   };
 }
@@ -53,7 +47,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Sear
     <div className="min-h-screen bg-background">
       <JsonLd data={breadcrumbLd} />
       <MarketingHeader />
-      <main>
+      <main id="main-content">
         {/* Hero — headline + three ways to reach us */}
         <section className="hero-band hero-grid">
           <div className="hero-orb hero-orb-a" aria-hidden />
@@ -62,7 +56,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Sear
               <p className="mono-eyebrow animate-fade-up inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-2 text-white/75 opacity-0 animate-delay-1">
                 <span className="pulse-dot" aria-hidden /> GET IN TOUCH
               </p>
-              <h1 className="display-xxl animate-fade-up mt-6 max-w-[14ch] text-white opacity-0 animate-delay-2">
+              <h1 className="display-xxl animate-rise mt-6 max-w-[14ch] text-white">
                 Tell us what you&apos;re building.
               </h1>
               <p className="animate-fade-up mt-6 max-w-lg text-[17px] leading-[1.55] text-white/70 opacity-0 animate-delay-3">
@@ -72,7 +66,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Sear
               <dl className="animate-fade-up mt-10 flex flex-wrap gap-x-8 gap-y-5 opacity-0 animate-delay-4">
                 {[
                   ["RESPONSE", "Within 24 hours"],
-                  ["BASED IN", "Mumbai · IST"],
+                  ["ENGAGEMENT", "MVPs to platform upgrades"],
                   ["NDA", "Standard or yours"],
                 ].map(([term, desc]) => (
                   <div key={term}>
@@ -224,7 +218,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Sear
           paragraphs={[
             "Fixed-price or milestone work suits bounded scope with clear acceptance criteria. Retainers and embedded squads fit ongoing roadmaps, incident support, and continuous delivery. Discovery engagements are short, paid blocks when you need a written assessment, risk register, or vendor comparison before funding a larger build.",
             "We document decisions in writing, use your issue tracker and repositories when appropriate, and align on security expectations (access, secrets, data residency) from day one. For regulated industries we respect your vendor questionnaires, NDAs, and procurement steps.",
-            "Torq Studio is based in Mumbai; we work with teams across India in IST, remotely by default and on-site where it helps. If you are unsure whether remote collaboration fits your governance rules, mention it in the form and we will outline how we have handled similar clients.",
+            "We work with startups, enterprises and growing businesses, remotely by default and on-site where it helps. If you are unsure whether remote collaboration fits your governance rules, mention it in the form and we will outline how we have handled similar clients.",
           ]}
         />
       </main>

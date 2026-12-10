@@ -6,7 +6,7 @@ import MarketingHeader from "@/components/MarketingHeader";
 import Footer from "@/components/Footer";
 import JsonLd from "@/components/JsonLd";
 import { getSiteUrl } from "@/lib/site-url";
-import { breadcrumbListJsonLd, DEFAULT_OG_IMAGE, INDEXABLE_ROBOTS } from "@/lib/seo";
+import { breadcrumbListJsonLd, socialMeta, INDEXABLE_ROBOTS } from "@/lib/seo";
 import { SupportingProseSection } from "@/components/marketing/SupportingProseSection";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -14,15 +14,9 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: "About Us",
     description:
-      "Torq Studio is led by senior software engineers who build and advise: mobile apps, websites, AI, and technical consulting for businesses across India.",
+      "Torq Studio is a technology and software development company: custom software, mobile apps, web platforms, API integration, AI automation and technology consulting for startups, enterprises and growing businesses.",
     alternates: { canonical: `${baseUrl}/about` },
-    openGraph: {
-      images: [DEFAULT_OG_IMAGE],
-      title: "About Torq Studio | Senior Engineers, Build & Consulting",
-      description:
-        "Mobile, web, AI, and hands-on technical consulting—direct access to engineers who still ship production code.",
-      url: `${baseUrl}/about`,
-    },
+    ...socialMeta({ title: "About Torq Studio | Software Development & Consulting", description: "Strategic thinking, clear communication and engineering excellence: we turn ideas into reliable, scalable technology.", url: `${baseUrl}/about` }),
     robots: INDEXABLE_ROBOTS,
   };
 }
@@ -38,7 +32,7 @@ const values: { eyebrow: string; title: string; description: string }[] = [
     eyebrow: "TRANSPARENCY",
     title: "Direct, written, honest",
     description:
-      "Clear communication, written scope, and honest timelines. You work with senior engineers who own outcomes — not endless account layers.",
+      "Clear communication, written scope, and honest timelines. You work with experienced engineers who own outcomes — not endless account layers.",
   },
   {
     eyebrow: "REACH",
@@ -58,14 +52,14 @@ export default async function AboutPage() {
     <div className="min-h-screen bg-background">
       <JsonLd data={breadcrumbLd} />
       <MarketingHeader />
-      <main>
+      <main id="main-content">
         {/* Hero band — dark */}
         <section className="hero-band">
           <div className="relative z-10 mx-auto grid w-full max-w-[1280px] grid-cols-1 gap-10 px-4 pt-32 pb-20 sm:px-6 sm:pt-36 sm:pb-24 lg:grid-cols-12 lg:gap-12 lg:px-8 lg:pt-40 lg:pb-[80px]">
             <div className="lg:col-span-8">
               <p className="mono-eyebrow text-white/55">WHO WE ARE</p>
               <h1 className="display-xxl mt-5 text-white">
-                Senior engineers you can actually talk to.
+                Technology that turns ideas into lasting value.
               </h1>
               <p className="mt-6 max-w-2xl text-[17px] leading-[1.5] text-white/70">
                 Torq Studio combines delivery and consulting: mobile apps, web platforms,
@@ -160,7 +154,7 @@ export default async function AboutPage() {
           paragraphs={[
             "Torq Studio is structured so you speak with engineers who still write and review production code. That keeps estimates grounded, reduces telephone-game miscommunication, and makes handover documentation trustworthy because the same people who build also explain trade-offs.",
             "We are comfortable joining your rituals — stand-ups, design reviews, incident channels — when embedded, and we are equally comfortable owning a bounded milestone with written acceptance criteria when you prefer a fixed scope. Security, privacy, and compliance expectations are surfaced early, especially for apps that handle accounts, payments, or regulated data.",
-            "Based in Mumbai we work in IST by default and collaborate remotely or on-site across Indian cities. Whether you need a mobile release owner, a web platform rebuild, API hardening, or practical AI workflows, we align on overlap hours and written decisions so progress survives team changes on your side.",
+            "We collaborate closely with startups, enterprises and growing businesses, remotely or on-site where it helps. Whether you need a mobile release owner, a web platform rebuild, API hardening, or practical AI workflows, we align on overlap hours and written decisions so progress survives team changes on your side.",
           ]}
         />
 

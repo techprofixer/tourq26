@@ -4,7 +4,7 @@ import MarketingHeader from "@/components/MarketingHeader";
 import Footer from "@/components/Footer";
 import JsonLd from "@/components/JsonLd";
 import { getSiteUrl } from "@/lib/site-url";
-import { breadcrumbListJsonLd, DEFAULT_OG_IMAGE, INDEXABLE_ROBOTS } from "@/lib/seo";
+import { breadcrumbListJsonLd, socialMeta, INDEXABLE_ROBOTS } from "@/lib/seo";
 import { readCaseStudies } from "@/lib/case-studies-content";
 import { readPricingPlans } from "@/lib/pricing-content";
 import { requireMarketingFeature } from "@/lib/require-marketing-feature";
@@ -45,17 +45,11 @@ import {
 export async function generateMetadata(): Promise<Metadata> {
   const baseUrl = await getSiteUrl();
   return {
-    title: "torqOS — The Business Operating System for Growing Companies | Torq Studio",
+    title: "torqOS: The Business Operating System",
     description:
       "torqOS unifies your CRM, operations, finances and reporting into one system — so your team stops running the business on spreadsheets and WhatsApp. Book a demo.",
     alternates: { canonical: `${baseUrl}/torqos` },
-    openGraph: {
-      images: [DEFAULT_OG_IMAGE],
-      title: "torqOS — The Business Operating System for Growing Companies | Torq Studio",
-      description:
-        "torqOS unifies your CRM, operations, finances and reporting into one system — so your team stops running the business on spreadsheets and WhatsApp. Book a demo.",
-      url: `${baseUrl}/torqos`,
-    },
+    ...socialMeta({ title: "torqOS — The Business Operating System for Growing Companies | Torq Studio", description: "torqOS unifies your CRM, operations, finances and reporting into one system — so your team stops running the business on spreadsheets and WhatsApp. Book a demo.", url: `${baseUrl}/torqos` }),
     robots: INDEXABLE_ROBOTS,
   };
 }
@@ -264,7 +258,7 @@ export default async function TorqosPage() {
       <JsonLd data={breadcrumbLd} />
       <TorqosAnalytics />
       <MarketingHeader />
-      <main>
+      <main id="main-content">
         {/* Hero */}
         <section className="hero-band">
           <div className="relative z-10 mx-auto grid w-full max-w-[1280px] grid-cols-1 items-center gap-14 px-4 pt-28 pb-16 sm:px-6 sm:pt-32 sm:pb-20 lg:grid-cols-12 lg:gap-10 lg:px-8 lg:pt-36 lg:pb-24">
@@ -272,7 +266,7 @@ export default async function TorqosPage() {
               <p className="mono-eyebrow animate-fade-up text-white/55 opacity-0 animate-delay-1">
                 TORQOS — THE BUSINESS OPERATING SYSTEM
               </p>
-              <h1 className="display-xxl animate-fade-up mt-5 max-w-[15ch] text-white opacity-0 animate-delay-2">
+              <h1 className="display-xxl animate-rise mt-5 max-w-[15ch] text-white">
                 One system to run your entire business.
               </h1>
               <p className="animate-fade-up mt-6 max-w-xl text-[17px] leading-[1.5] text-white/70 opacity-0 animate-delay-3">

@@ -6,6 +6,8 @@ import type { HomeContent, HomeSectionKey, ServiceItem, WhyUsItem, SlideItem, Of
 import { AiGenerateButton, COPY_EXTRA_FIELDS } from "@/components/admin/AiGenerateButton";
 import { ADMIN_INPUT_CLASS as inputClass } from "@/components/admin/form-styles";
 import { HomeSeoSection, type SiteSeoDefaults } from "./HomeSeoSection";
+import { reorder } from "@/lib/text-utils";
+
 
 // ---------------------------------------------------------------------------
 // Icons (inline SVG — no icon library in this project)
@@ -280,14 +282,6 @@ function ReorderButtons({ index, count, onMove, onRemove }: { index: number; cou
       </button>
     </div>
   );
-}
-
-function reorder<T>(list: T[], from: number, to: number): T[] {
-  if (to < 0 || to >= list.length) return list;
-  const next = [...list];
-  const [item] = next.splice(from, 1);
-  next.splice(to, 0, item);
-  return next;
 }
 
 function ImagePreview({ src, alt }: { src: string; alt: string }) {

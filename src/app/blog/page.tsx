@@ -6,7 +6,7 @@ import Footer from "@/components/Footer";
 import JsonLd from "@/components/JsonLd";
 import { publishedBlogPosts, readBlogPosts } from "@/lib/content";
 import { getSiteUrl } from "@/lib/site-url";
-import { breadcrumbListJsonLd, DEFAULT_OG_IMAGE, INDEXABLE_ROBOTS } from "@/lib/seo";
+import { breadcrumbListJsonLd, socialMeta, INDEXABLE_ROBOTS } from "@/lib/seo";
 import { BlogPostCard } from "@/components/blog/BlogPostCard";
 import { SupportingProseSection } from "@/components/marketing/SupportingProseSection";
 import CategoryContact from "@/components/CategoryContact";
@@ -16,16 +16,10 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: "Engineering Blog: Software, AI & Product Guides",
     description:
-      "Insights on mobile app development, web development, AI solutions, and remote IT teams. Tips and guides from Torq Studio to help you scale smarter.",
+      "Insights on mobile app development, web development, AI solutions, and remote IT teams. Practical guides from Torq Studio on building scalable, secure software.",
     // `types` is RSS autodiscovery: readers and crawlers find /feed.xml from the blog index.
     alternates: { canonical: `${baseUrl}/blog`, types: { "application/rss+xml": `${baseUrl}/feed.xml` } },
-    openGraph: {
-      images: [DEFAULT_OG_IMAGE],
-      title: "Blog | Torq Studio – Mobile, Web, AI & Remote IT",
-      description:
-        "Guides and insights on choosing development partners, AI for business, and building with remote teams.",
-      url: `${baseUrl}/blog`,
-    },
+    ...socialMeta({ title: "Blog | Torq Studio – Mobile, Web, AI & Remote IT", description: "Guides and insights on choosing development partners, AI for business, and building with remote teams.", url: `${baseUrl}/blog` }),
     robots: INDEXABLE_ROBOTS,
   };
 }
@@ -45,7 +39,7 @@ export default async function BlogPage() {
     <div className="min-h-screen bg-background">
       <JsonLd data={breadcrumbLd} />
       <MarketingHeader />
-      <main>
+      <main id="main-content">
         {/* Hero — dark band */}
         <section className="hero-band">
           <div className="relative z-10 mx-auto grid w-full max-w-[1280px] grid-cols-1 gap-10 px-4 pt-32 pb-20 sm:px-6 sm:pt-36 sm:pb-24 lg:grid-cols-12 lg:gap-12 lg:px-8 lg:pt-40 lg:pb-[80px]">

@@ -61,6 +61,8 @@ function toDate(value: string | undefined): Date | undefined {
   return Number.isNaN(d.getTime()) ? undefined : d;
 }
 
+export const revalidate = 3600;
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = (await getSiteUrl()).replace(/\/$/, "");
   const [allBlogPosts, caseStudies, flags] = await Promise.all([

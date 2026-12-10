@@ -405,10 +405,9 @@ const hubs: HubSpec[] = [
     title: "Software Development Company in India",
     metaTitle: "Software Development Company India",
     metaDescription:
-      "Torq Studio is a software development company in India, based in Mumbai and serving Ahmedabad, Gujarat and clients nationwide. Talk to our engineers.",
+      "Torq Studio is a software development company working with startups, enterprises and growing businesses across India and internationally. Talk to our engineers.",
     focusKeyword: "software development company in india",
     secondaryKeywords: [
-      "software development company mumbai",
       "software development company ahmedabad",
       "software company gujarat",
       "custom software development india",
@@ -420,19 +419,19 @@ const hubs: HubSpec[] = [
     eyebrow: "LOCATIONS",
     h1: "A software development company in India, built for local businesses and global teams",
     subheading:
-      "Torq Studio is headquartered in Mumbai and works with clients across Maharashtra, Gujarat and the rest of India. Find your city below, or work with us remotely wherever you are.",
+      "Torq Studio works with clients across India and internationally. Find your city below, or work with us remotely wherever you are.",
     takeaways: [
-      "Torq Studio is a software development company headquartered in Mumbai, India.",
-      "We serve businesses in Mumbai, Ahmedabad, Gujarat and across India, in person where useful and remotely by default.",
+      "Torq Studio is a software development company serving startups, enterprises and growing businesses.",
+      "We serve businesses across India and internationally, in person where useful and remotely by default.",
       "Teams work in overlapping hours with clients in India and can align schedules with international time zones.",
-      "The same senior engineering team delivers web, mobile, AI and business software wherever the client is based.",
+      "The same experienced engineering team delivers web, mobile, AI and business software wherever the client is based.",
     ],
     sections: [
       {
         eyebrow: "WHERE WE WORK",
-        heading: "Based in Mumbai, serving India and beyond",
+        heading: "Serving India and beyond",
         bodyHtml:
-          "<p>Our home base is <a href=\"/locations/software-development-company-mumbai\">Mumbai</a>, one of India&rsquo;s largest business and financial centres. From here we work with startups, mid-sized companies and enterprises across the country, including clients in <a href=\"/locations/software-development-company-ahmedabad\">Ahmedabad and Gujarat</a>.</p><p>Most delivery is remote and well documented, with in-person workshops for discovery, kickoff and key milestones when they add value. For a country-wide view, see our page on <a href=\"/locations/software-development-company-india\">software development in India</a>.</p>",
+          "<p>We work with startups, mid-sized companies and enterprises across the country, including clients in <a href=\"/locations/software-development-company-ahmedabad\">Ahmedabad and Gujarat</a>.</p><p>Most delivery is remote and well documented, with in-person workshops for discovery, kickoff and key milestones when they add value. For a country-wide view, see our page on <a href=\"/locations/software-development-company-india\">software development in India</a>.</p>",
       },
       {
         eyebrow: "WHY LOCAL MATTERS",
@@ -459,19 +458,19 @@ const hubs: HubSpec[] = [
     faqHeading: "Questions about working with a software company in India.",
     faqs: [
       {
-        question: "Where is Torq Studio based?",
+        question: "Where does Torq Studio work?",
         answer:
-          "Our headquarters are in Mumbai, India. We also serve clients in Ahmedabad, Gujarat and across the country, and work with international teams remotely.",
+          "We serve clients across India, including Ahmedabad and Gujarat, and work with international teams remotely.",
       },
       {
-        question: "Do you work with clients outside Mumbai?",
+        question: "Does location limit who you can work with?",
         answer:
-          "Yes. Most delivery is remote, so location rarely limits who we can work with. We travel for workshops and milestones when it adds value.",
+          "No. Most delivery is remote, so location rarely limits who we can work with. We travel for workshops and milestones when it adds value.",
       },
       {
         question: "Can you meet in person?",
         answer:
-          "Yes, particularly for discovery workshops and kickoff. We can arrange meetings in Mumbai and discuss visits to other cities based on the project.",
+          "Yes, particularly for discovery workshops and kickoff. We can discuss meeting arrangements in your city based on the project.",
       },
       {
         question: "Do you work with international clients?",

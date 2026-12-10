@@ -17,7 +17,7 @@ export default async function BusinessSystemsAuditPage() {
   return (
     <div className="min-h-screen bg-background">
       <MarketingHeader />
-      <main>
+      <main id="main-content">
         <section className="border-t border-hairline">
           <div className="mx-auto w-full max-w-[720px] px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
             <p className="mono-eyebrow text-muted-foreground">FREE BUSINESS SYSTEMS AUDIT</p>
