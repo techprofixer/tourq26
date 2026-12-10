@@ -63,6 +63,11 @@ export default function Header({
   const [lastPath, setLastPath] = useState(pathname);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const triggerRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const toggleRef = useRef<HTMLButtonElement | null>(null);
+  const drawerRef = useRef<HTMLDivElement | null>(null);
+  const wasMobileOpen = useRef(false);
+  /** True while a desktop menu was opened by hover, so the follow-up click doesn't close it. */
+  const openedByHover = useRef(false);
 
   // Close everything on navigation (state adjustment during render, no effect needed).
   if (pathname !== lastPath) {
@@ -92,6 +97,41 @@ export default function Header({
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [openMenu]);
+
+  // Mobile drawer focus management: move focus in on open, trap Tab inside, restore on close.
+  useEffect(() => {
+    const drawer = drawerRef.current;
+    if (!mobileOpen) {
+      if (wasMobileOpen.current) toggleRef.current?.focus();
+      wasMobileOpen.current = false;
+      return;
+    }
+    wasMobileOpen.current = true;
+    const focusables = () =>
+      Array.from(
+        drawer?.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])') ?? [],
+      ).filter((el) => el.offsetParent !== null);
+    const raf = requestAnimationFrame(() => focusables()[0]?.focus());
+    const onTab = (e: KeyboardEvent) => {
+      if (e.key !== "Tab") return;
+      const items = [toggleRef.current, ...focusables()].filter((el): el is HTMLElement => Boolean(el));
+      if (items.length === 0) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    window.addEventListener("keydown", onTab);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("keydown", onTab);
+    };
+  }, [mobileOpen]);
 
   // Lock page scroll behind the mobile drawer; auto-close it when resized to desktop.
   useEffect(() => {
@@ -137,16 +177,16 @@ export default function Header({
       }`}
       data-band={dark ? "dark" : "auto"}
     >
-      <div className="mx-auto flex h-16 w-full max-w-[1280px] items-center gap-4 px-4 sm:px-6 lg:gap-6 lg:px-8">
+      <div className="container-page flex h-16 items-center gap-4 lg:gap-6">
         {/* Logo */}
         <Link
           href="/"
-          aria-label="Home"
+          aria-label="Torq Studio home"
           className="flex shrink-0 items-center font-display text-[20px] font-medium tracking-[-0.02em] text-inherit transition-opacity hover:opacity-80"
         >
           {activeLogo ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={activeLogo} alt="Torq Studio" className="h-8 w-auto" />
+            <img src={activeLogo} alt="" height={32} className="h-8 w-auto" />
           ) : (
             <>
               torq<span className="brand-gradient-text">.studio</span>
@@ -196,6 +236,7 @@ export default function Header({
                   className="relative"
                   onMouseEnter={() => {
                     cancelClose();
+                    if (openMenu !== link.href) openedByHover.current = true;
                     setOpenMenu(link.href);
                   }}
                   onMouseLeave={scheduleClose}
@@ -203,21 +244,40 @@ export default function Header({
                     if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOpenMenu(null);
                   }}
                 >
-                  <button
-                    type="button"
-                    ref={(el) => {
-                      triggerRefs.current[link.href] = el;
-                    }}
-                    aria-expanded={isOpen}
-                    aria-controls={menuId}
-                    onClick={() => setOpenMenu(isOpen ? null : link.href)}
-                    className={itemBase}
-                  >
-                    {link.label}
-                    <ChevronDown
-                      className={`opacity-70 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
-                    />
-                  </button>
+                  {/* Label is a real link to the hub (crawlable, keyboard-reachable); the chevron toggles the menu. */}
+                  <div className={`${itemBase} !gap-0 !px-0`}>
+                    <Link
+                      href={link.href}
+                      aria-current={active ? "page" : undefined}
+                      className="rounded-full py-0 pl-2 pr-1 xl:pl-3"
+                      {...externalProps(link)}
+                    >
+                      {link.label}
+                    </Link>
+                    <button
+                      type="button"
+                      ref={(el) => {
+                        triggerRefs.current[link.href] = el;
+                      }}
+                      aria-label={`${link.label} menu`}
+                      aria-expanded={isOpen}
+                      aria-controls={menuId}
+                      onClick={() => {
+                        // Hover already opened it: a click confirms, it shouldn't snap the menu shut.
+                        if (isOpen && openedByHover.current) {
+                          openedByHover.current = false;
+                          return;
+                        }
+                        openedByHover.current = false;
+                        setOpenMenu(isOpen ? null : link.href);
+                      }}
+                      className="rounded-full py-0 pl-0.5 pr-2 xl:pr-3"
+                    >
+                      <ChevronDown
+                        className={`opacity-70 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
+                      />
+                    </button>
+                  </div>
 
                   <div
                     id={menuId}
@@ -283,14 +343,6 @@ export default function Header({
         <div className="ml-auto hidden shrink-0 items-center gap-2 lg:flex">
           <Link
             href="/contact"
-            className={`mono-button hidden rounded-[var(--radius-sm)] px-3 py-2 transition-opacity xl:inline-flex ${
-              dark ? "text-white/80 hover:text-white" : "text-[var(--app-muted-fg)] hover:text-[var(--app-fg)]"
-            }`}
-          >
-            Contact sales
-          </Link>
-          <Link
-            href="/contact"
             className={`btn-base group/cta !py-2.5 ${dark ? "btn-mint" : "btn-primary"}`}
           >
             Get started
@@ -302,9 +354,10 @@ export default function Header({
         <button
           type="button"
           aria-label={mobileOpen ? "Close menu" : "Open menu"}
+          ref={toggleRef}
           aria-expanded={mobileOpen}
           aria-controls="mobile-nav"
-          className={`relative -mr-2 ml-auto flex h-10 w-10 items-center justify-center rounded-full transition-colors lg:hidden ${
+          className={`relative -mr-2 ml-auto flex h-11 w-11 items-center justify-center rounded-full transition-colors lg:hidden ${
             dark ? "hover:bg-white/10" : "hover:bg-black/5"
           }`}
           onClick={() => setMobileOpen((v) => !v)}
@@ -332,6 +385,8 @@ export default function Header({
       {/* Mobile drawer */}
       <div
         id="mobile-nav"
+        ref={drawerRef}
+        inert={!mobileOpen}
         className={`absolute inset-x-0 top-full flex flex-col overflow-hidden border-t border-white/[0.06] bg-[var(--brand-canvas-dark)] text-white transition-[opacity,transform,visibility] duration-300 ease-out lg:hidden ${
           mobileOpen ? "visible translate-y-0 opacity-100" : "invisible -translate-y-2 opacity-0 pointer-events-none"
         }`}
@@ -392,7 +447,7 @@ export default function Header({
                                 href={link.href}
                                 tabIndex={expanded ? undefined : -1}
                                 onClick={() => setMobileOpen(false)}
-                                className="mono-button mt-1 inline-flex items-center gap-2 px-3 py-2.5 text-[12px] text-[var(--brand-mint)]"
+                                className="mono-button mt-1 inline-flex items-center gap-2 px-3 py-2.5 text-[12px] text-[var(--brand-accent)]"
                               >
                                 View all {link.label}
                                 <ArrowRight />
@@ -414,7 +469,7 @@ export default function Header({
                     >
                       {link.label}
                       {active ? (
-                        <span className="h-1.5 w-1.5 rounded-full bg-[var(--brand-mint)]" aria-hidden="true" />
+                        <span className="h-1.5 w-1.5 rounded-full bg-[var(--brand-accent)]" aria-hidden="true" />
                       ) : null}
                     </Link>
                   )}
@@ -424,10 +479,7 @@ export default function Header({
           </ul>
         </nav>
 
-        <div className="grid grid-cols-2 gap-2 border-t border-white/[0.08] px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 sm:px-6">
-          <Link href="/contact" onClick={() => setMobileOpen(false)} className="btn-base btn-white w-full">
-            Contact sales
-          </Link>
+        <div className="border-t border-white/[0.08] px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 sm:px-6">
           <Link href="/contact" onClick={() => setMobileOpen(false)} className="btn-base btn-mint w-full">
             Get started
           </Link>

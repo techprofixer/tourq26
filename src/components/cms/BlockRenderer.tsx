@@ -13,6 +13,8 @@ import WhatsAppIcon from "@/components/WhatsAppIcon";
 import Faq from "@/components/Faq";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import { buildWhatsAppMessage } from "@/lib/contact-topics";
+import { looksLikeHtml } from "@/lib/text-utils";
+
 
 type ContentSectionBlock = Extract<CmsBlock, { type: "contentSection" }>;
 type Breadcrumb = { name: string; path: string };
@@ -42,10 +44,6 @@ function isCompactSection(block: ContentSectionBlock, variant: BlockVariant): bo
   if (block.image || sectionWords(block) > COMPACT_MAX_WORDS) return false;
   if (variant === "solution" && sectionRole(block.eyebrow) !== "default") return false;
   return shapeSection(block).cards.length === 0;
-}
-
-function looksLikeHtml(value: string): boolean {
-  return /<\/?[a-z][\s\S]*>/i.test(value);
 }
 
 /** `createDefaultBlock` seeds eyebrows like "02 · SECTION"; the section index already numbers
@@ -216,7 +214,7 @@ function ArticleSections({ sections, aside }: { sections: ContentSectionBlock[];
 
   return (
     <section className="band-light border-t border-hairline">
-      <div className="mx-auto w-full max-w-[1280px] px-4 py-8 sm:px-6 sm:py-10 lg:px-8 lg:py-12">
+      <div className="container-page section py-8">
         <article className={`grid gap-10 lg:grid-cols-12 ${aside ? "lg:gap-10" : "lg:gap-14"}`}>
           <aside className="lg:col-span-3">
             <ServiceSectionNav sections={items.map(({ id, heading }) => ({ id, heading }))} />
@@ -275,7 +273,7 @@ function OutcomeCards({ cards }: { cards: string[] }) {
         <li key={i}>
           <Reveal delay={(i % 3) * 80} className="h-full">
             <div className="outcome-card h-full">
-              <span className="mono-label text-[var(--brand-mint)]">{String(i + 1).padStart(2, "0")}</span>
+              <span className="mono-label text-[var(--brand-accent)]">{String(i + 1).padStart(2, "0")}</span>
               <div
                 className="blog-article mt-4 max-w-none !text-[15px] !leading-[1.6] [&_*]:!text-white/75 [&_h3]:!mt-0 [&_h3]:!mb-2 [&_h3]:!text-[20px] [&_h3]:!text-white [&>*+*]:!mt-2"
                 dangerouslySetInnerHTML={{ __html: html }}
@@ -309,7 +307,7 @@ function MarketingSection({
   if (role === "outcomes") {
     return (
       <section className="band-dark border-t border-[var(--brand-hairline-on-dark)]">
-        <div className="mx-auto w-full max-w-[1280px] px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-[80px]">
+        <div className="container-page section">
           <p className="mono-eyebrow text-white/55">{label}</p>
           {shaped.heading ? (
             <h2 className="display-xl mt-4 max-w-[24ch] text-balance text-white">{shaped.heading}</h2>
@@ -330,7 +328,7 @@ function MarketingSection({
   const tinted = role === "challenge" || (role === "default" && index % 2 === 1);
   return (
     <section className={`border-t border-hairline ${tinted ? "bg-[var(--app-muted)]" : "band-light"}`}>
-      <div className="mx-auto w-full max-w-[1280px] px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-[80px]">
+      <div className="container-page section">
         <div className="grid gap-8 lg:grid-cols-12 lg:gap-14">
           <header className="lg:col-span-5">
             <div className="lg:sticky lg:top-28">
@@ -372,7 +370,7 @@ function StackedSections({
 }) {
   return (
     <section className={`border-t border-hairline ${tinted ? "bg-[var(--app-muted)]" : "band-light"}`}>
-      <div className="mx-auto w-full max-w-[1280px] px-4 py-8 sm:px-6 sm:py-10 lg:px-8 lg:py-12">
+      <div className="container-page section py-8">
         <div className="divide-y divide-[var(--app-border)]">
           {sections.map((block) => {
             const shaped = shapeSection(block);
@@ -408,7 +406,7 @@ function ProcessBlock({ block }: { block: Extract<CmsBlock, { type: "process" }>
   const n = block.steps.length;
   return (
     <section className="band-light border-t border-hairline">
-      <div className="mx-auto w-full max-w-[1280px] px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-[80px]">
+      <div className="container-page section">
         {block.eyebrow ? <p className="mono-eyebrow text-muted-foreground">{block.eyebrow}</p> : null}
         {block.heading ? (
           <h2 className="display-xl mt-4 max-w-[22ch] text-balance text-foreground">{block.heading}</h2>
@@ -442,7 +440,7 @@ function ProcessBlock({ block }: { block: Extract<CmsBlock, { type: "process" }>
 function StatsBlock({ block }: { block: Extract<CmsBlock, { type: "stats" }> }) {
   return (
     <section className="band-dark border-t border-[var(--brand-hairline-on-dark)]">
-      <div className="mx-auto w-full max-w-[1280px] px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
+      <div className="container-page section">
         {block.eyebrow || block.heading ? (
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             {block.heading ? <h2 className="display-md max-w-[28ch] text-white">{block.heading}</h2> : null}
@@ -467,7 +465,7 @@ function StatsBlock({ block }: { block: Extract<CmsBlock, { type: "stats" }> }) 
   );
 }
 
-const TRUST_CHIPS = ["Senior engineers only", "NDA on request", "Reply within 24h"];
+const TRUST_CHIPS = ["Experienced engineers", "NDA on request", "Reply within 24h"];
 
 async function EntityGridBlock({
   kind,
@@ -484,7 +482,7 @@ async function EntityGridBlock({
 
   return (
     <section className="band-light border-t border-hairline">
-      <div className="mx-auto w-full max-w-[1280px] px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-[80px]">
+      <div className="container-page section">
         {eyebrow || heading ? (
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             {eyebrow ? <p className="mono-eyebrow text-muted-foreground">{eyebrow}</p> : null}
@@ -540,7 +538,7 @@ function StartCard({ topic }: { topic: string }) {
       <ul className="mt-5 space-y-3 text-[14px] text-white/80">
         {["Reply within 24 hours", "NDA — standard or yours", "Written scope & acceptance criteria"].map((t) => (
           <li key={t} className="flex items-center gap-3">
-            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--brand-mint)] text-black" aria-hidden>
+            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--brand-accent)] text-black" aria-hidden>
               <svg viewBox="0 0 16 16" fill="none" className="h-3 w-3">
                 <path d="M3.5 8.5l3 3 6-7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
@@ -605,7 +603,7 @@ export function BlockRenderer({
               <section key={block.id} className="hero-band hero-grid">
                 <div className="hero-orb hero-orb-a" aria-hidden />
                 <div className="hero-orb hero-orb-b" aria-hidden />
-                <div className="relative z-10 mx-auto grid w-full max-w-[1280px] items-center gap-12 px-4 pb-14 pt-28 sm:px-6 sm:pb-16 sm:pt-32 lg:grid-cols-12 lg:gap-10 lg:px-8 lg:pb-20 lg:pt-36">
+                <div className="container-page section-hero relative z-10 grid items-center gap-12 lg:grid-cols-12 lg:gap-10">
                   <div className="lg:col-span-7">
                     <Breadcrumbs items={breadcrumbs} />
                     {block.eyebrow ? (
@@ -617,7 +615,7 @@ export function BlockRenderer({
                         <span className="pulse-dot" aria-hidden /> {block.eyebrow}
                       </p>
                     ) : null}
-                    <h1 className="display-xxl animate-fade-up mt-6 max-w-[16ch] text-white opacity-0 animate-delay-2">
+                    <h1 className="display-xxl animate-rise mt-6 max-w-[16ch] text-white">
                       {block.heading}
                     </h1>
                     {block.subheading ? (
@@ -642,7 +640,7 @@ export function BlockRenderer({
                         <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2">
                           {TRUST_CHIPS.map((t) => (
                             <li key={t} className="mono-label flex items-center gap-2 text-white/60">
-                              <span className="h-1.5 w-1.5 rounded-full bg-[var(--brand-mint)]" aria-hidden /> {t}
+                              <span className="h-1.5 w-1.5 rounded-full bg-[var(--brand-accent)]" aria-hidden /> {t}
                             </li>
                           ))}
                         </ul>
@@ -655,7 +653,7 @@ export function BlockRenderer({
                 </div>
                 <div className="relative z-10 border-t border-white/10 bg-black/30 backdrop-blur-sm">
                   <dl
-                    className="mx-auto grid w-full max-w-[1280px] divide-x divide-white/10 px-4 sm:px-6 lg:px-8"
+                    className="container-page grid divide-x divide-white/10"
                     style={{ gridTemplateColumns: `repeat(${Math.min(stats.length, 4)}, minmax(0, 1fr))` }}
                   >
                     {stats.map((st) => (
@@ -682,7 +680,7 @@ export function BlockRenderer({
                   className="band-light border-t border-hairline"
                   data-speakable="summary"
                 >
-                  <div className="mx-auto grid w-full max-w-[1280px] gap-6 px-4 py-10 sm:px-6 sm:py-12 lg:grid-cols-12 lg:gap-14 lg:px-8 lg:py-14">
+                  <div className="container-page section grid gap-6 lg:grid-cols-12 lg:gap-14">
                     <header className="lg:col-span-5">
                       <h2 id={`${block.id}-heading`} className="mono-eyebrow flex items-center gap-3 text-muted-foreground">
                         <span className="h-px w-8 bg-foreground/30" aria-hidden />
@@ -695,7 +693,7 @@ export function BlockRenderer({
                         <li key={`${block.id}-${i}`} className="flex gap-3.5 text-[17px] leading-[1.55] text-foreground">
                           <span
                             aria-hidden
-                            className="mt-[0.2em] inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--brand-mint)] text-black"
+                            className="mt-[0.2em] inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--brand-accent)] text-black"
                           >
                             <svg viewBox="0 0 16 16" fill="none" className="h-3 w-3">
                               <path d="M3.5 8.5l3 3 6-7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
@@ -716,7 +714,7 @@ export function BlockRenderer({
                 className="band-light border-t border-hairline"
                 data-speakable="summary"
               >
-                <div className="mx-auto w-full max-w-[1280px] px-4 py-4 sm:px-6 lg:px-8">
+                <div className="container-page py-4">
                   <div className="max-w-[760px] rounded-[var(--radius-sm)] border border-hairline bg-[var(--app-muted)] p-5 sm:p-6">
                     <h2 id={`${block.id}-heading`} className="mono-eyebrow text-muted-foreground">
                       {(block.heading || "Key takeaways").toUpperCase()}
@@ -740,7 +738,7 @@ export function BlockRenderer({
             const shaped = shapeSection(block);
             return (
               <section key={block.id} className="band-light border-t border-hairline">
-                <div className="mx-auto w-full max-w-[1280px] px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-[80px]">
+                <div className="container-page section">
                   <div className="grid gap-8 lg:grid-cols-12 lg:items-start lg:gap-12">
                     <div className={block.image ? "lg:col-span-6" : "lg:col-span-12"}>
                       {!isPlaceholderEyebrow(block.eyebrow) ? (
@@ -772,7 +770,7 @@ export function BlockRenderer({
           case "featureGrid":
             return (
               <section key={block.id} className="border-t border-hairline bg-[var(--app-muted)]">
-                <div className="mx-auto w-full max-w-[1280px] px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-[80px]">
+                <div className="container-page section">
                   <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                     {block.heading ? (
                       <h2 className="display-xl max-w-[22ch] text-foreground">{block.heading}</h2>
@@ -794,7 +792,7 @@ export function BlockRenderer({
                           <div className="card-flat card-hover spotlight-card flex h-full flex-col">
                             <div className="flex items-center justify-between">
                               <span className="mono-label text-muted-foreground">{String(i + 1).padStart(2, "0")}</span>
-                              <span aria-hidden="true" className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[var(--brand-mint)] text-black">
+                              <span aria-hidden="true" className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[var(--brand-accent)] text-black">
                                 <svg viewBox="0 0 16 16" fill="none" className="h-3.5 w-3.5">
                                   <path d="M3.5 8.5l3 3 6-7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
                                 </svg>
@@ -842,7 +840,7 @@ export function BlockRenderer({
             if (prev?.type === "hero") {
               return (
                 <section key={block.id} className="border-t border-hairline bg-white">
-                  <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-4 px-4 py-8 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
+                  <div className="container-page flex flex-col gap-4 py-8 md:flex-row md:items-center md:justify-between">
                     <div className="min-w-0">
                       <h2 className="display-md text-foreground">{block.heading}</h2>
                       {block.body && !looksLikeHtml(block.body) ? (
@@ -869,7 +867,7 @@ export function BlockRenderer({
                 }
               >
                 {dark ? <div className="hero-orb hero-orb-a" aria-hidden /> : null}
-                <div className="relative z-10 mx-auto grid w-full max-w-[1280px] grid-cols-1 gap-10 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-12 lg:gap-12 lg:px-8 lg:py-[80px]">
+                <div className="container-page section relative z-10 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
                   <div className="lg:col-span-7">
                     {block.eyebrow ? (
                       <p className={`mono-eyebrow ${dark ? "text-white/55" : "text-muted-foreground"}`}>{block.eyebrow}</p>

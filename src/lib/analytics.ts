@@ -24,6 +24,8 @@ export const ANALYTICS_EVENTS = [
   "audit_form_step_7",
   "audit_form_complete",
   "lead_submitted",
+  "lead_popup_view",
+  "lead_popup_dismiss",
   "whatsapp_click",
   "email_click",
   "phone_click",

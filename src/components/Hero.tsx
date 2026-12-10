@@ -54,8 +54,8 @@ export default function Hero({
       <div className="hero-orb hero-orb-a" aria-hidden />
       <div className="hero-orb hero-orb-b" aria-hidden />
       <div
-        className={`relative z-10 mx-auto grid w-full max-w-[1280px] grid-cols-1 items-center gap-12 px-4 pb-16 sm:px-6 sm:pb-20 lg:grid-cols-12 lg:gap-10 lg:px-8 lg:pb-24 ${
-          bannerActive ? "pt-[10.5rem] sm:pt-[11.5rem] lg:pt-[12.5rem]" : "pt-32 sm:pt-36 lg:pt-40"
+        className={`container-page section-hero relative z-10 grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10 ${
+          bannerActive ? "section-hero-banner" : ""
         }`}
       >
         <div className="lg:col-span-7">
@@ -63,7 +63,7 @@ export default function Hero({
             <span className="pulse-dot" aria-hidden />
             {heroEyebrow}
           </p>
-          <h1 className="display-xxl animate-fade-up mt-6 max-w-[17ch] text-white opacity-0 animate-delay-2">
+          <h1 className="display-xxl animate-rise mt-6 max-w-[17ch] text-white">
             {heroHeading}
           </h1>
           <p className="animate-fade-up mt-4 max-w-xl text-[17px] leading-[1.55] tracking-[-0.01em] text-white/65 opacity-0 animate-delay-3">
@@ -77,9 +77,11 @@ export default function Hero({
             <Link href={heroSecondaryCtaHref} className="btn-base btn-white">
               {heroSecondaryCtaLabel}
             </Link>
-            <Link href={heroTertiaryCtaHref} className="btn-base btn-ghost-on-dark">
-              {heroTertiaryCtaLabel}
-            </Link>
+            {heroTertiaryCtaLabel.trim() ? (
+              <Link href={heroTertiaryCtaHref} className="mono-button px-2 py-3 text-white/75 hover:text-white">
+                {heroTertiaryCtaLabel} →
+              </Link>
+            ) : null}
           </div>
         </div>
 
@@ -88,7 +90,7 @@ export default function Hero({
             {showImage ? (
               <div className="overflow-hidden rounded-[var(--radius-md)] border border-white/10 shadow-2xl">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={heroImageUrl} alt={heroImageAlt} className="aspect-[4/3] w-full object-cover sm:aspect-[4/5]" />
+                <img src={heroImageUrl} alt={heroImageAlt} fetchPriority="high" decoding="async" className="aspect-[4/3] w-full object-cover sm:aspect-[4/5]" />
               </div>
             ) : (
               <div className="relative" aria-hidden>
@@ -120,14 +122,10 @@ export default function Hero({
                 </div>
               </div>
             )}
-            <div className="float-fast absolute -left-3 -top-5 rounded-full border border-white/15 bg-black/70 px-3.5 py-2 backdrop-blur sm:-left-8">
+            <div className="float-fast absolute left-3 -top-4 rounded-full border border-white/15 bg-black/70 px-3.5 py-2 backdrop-blur sm:-left-4">
               <span className="mono-label inline-flex items-center gap-2 text-white">
-                <span className="pulse-dot" /> SENIOR ENGINEERS ONLINE
+                <span className="pulse-dot" /> ENGINEERS ONLINE
               </span>
-            </div>
-            <div className="float-slow absolute -bottom-5 right-3 rounded-[var(--radius-sm)] bg-[var(--brand-mint)] px-4 py-3 text-black shadow-xl sm:-right-6">
-              <p className="stat-number text-[26px] leading-none">50+</p>
-              <p className="mono-label mt-1">LAUNCHES SHIPPED</p>
             </div>
           </div>
         </div>

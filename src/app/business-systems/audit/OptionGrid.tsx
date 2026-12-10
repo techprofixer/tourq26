@@ -18,7 +18,7 @@ function OptionButton({
       type="button"
       onClick={onClick}
       aria-pressed={selected}
-      className={`min-h-[52px] rounded-[4px] border px-4 py-3 text-left text-[15px] transition-colors ${
+      className={`min-h-[52px] rounded-[var(--radius-sm)] border px-4 py-3 text-left text-[15px] transition-colors ${
         selected
           ? "border-foreground bg-foreground text-background"
           : "border-hairline text-foreground hover:border-foreground/50"

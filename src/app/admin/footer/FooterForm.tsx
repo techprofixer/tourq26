@@ -1,20 +1,21 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import type { FooterContent } from "@/lib/footer-content";
 import { AiGenerateButton } from "@/components/admin/AiGenerateButton";
 import { ADMIN_INPUT_CLASS as inputClass } from "@/components/admin/form-styles";
+import { useAdminSave, useUnsavedChangesGuard } from "@/hooks/useAdminSave";
+import { AdminSaveBar } from "@/components/admin/AdminSaveBar";
 
 export function FooterForm({ initialData }: { initialData: FooterContent }) {
-  const router = useRouter();
   const [data, setData] = useState(initialData);
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState(false);
+  const [dirty, setDirty] = useState(false);
+  const { save, saving, error, success, reset } = useAdminSave<FooterContent>({ url: "/api/admin/content/footer" });
+  useUnsavedChangesGuard(dirty);
 
   const update = <K extends keyof FooterContent>(key: K, value: FooterContent[K]) => {
-    setSuccess(false);
+    reset();
+    setDirty(true);
     setData((prev) => ({ ...prev, [key]: value }));
   };
 
@@ -52,26 +53,11 @@ export function FooterForm({ initialData }: { initialData: FooterContent }) {
     );
   };
 
-  const save = async () => {
-    setError("");
-    setSuccess(false);
-    setSaving(true);
-    const res = await fetch("/api/admin/content/footer", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(data),
-    });
-    setSaving(false);
-    if (!res.ok) {
-      setError("Save failed");
-      return;
-    }
-    setSuccess(true);
-    router.refresh();
-  };
-
   return (
-    <form onSubmit={(e) => { e.preventDefault(); void save(); }} className="mt-8 max-w-3xl space-y-10">
+    <form onSubmit={(e) => {
+      e.preventDefault();
+      void save(data).then((ok) => ok && setDirty(false));
+    }} className="mt-8 max-w-3xl space-y-10">
       <section className="card-flat space-y-4">
         <h2 className="font-display text-base font-semibold text-foreground">Brand summary</h2>
         <div>
@@ -153,11 +139,7 @@ export function FooterForm({ initialData }: { initialData: FooterContent }) {
         </div>
       </section>
 
-      {error ? <p className="text-sm text-destructive">{error}</p> : null}
-      {success ? <p className="text-sm text-success">Saved. The footer will update on the next page load.</p> : null}
-      <button type="submit" disabled={saving} className="btn-base btn-primary">
-        {saving ? "Saving…" : "Save footer"}
-      </button>
+      <AdminSaveBar saving={saving} error={error} success={success} label="Save footer" successMessage="Saved. The footer will update on the next page load." />
     </form>
   );
 }

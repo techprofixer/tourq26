@@ -1,6 +1,8 @@
 "use client";
 
 import { clampText } from "@/lib/seo-generate";
+import { hostname } from "@/lib/text-utils";
+
 type Props = {
   siteUrl: string;
   /** Full path including leading slash, e.g. `/blog/my-post`. Preferred over `slug`. */
@@ -14,14 +16,6 @@ type Props = {
   /** Eyebrow label on the gradient fallback card, e.g. "BLOG". */
   kicker?: string;
 };
-
-function hostname(u: string) {
-  try {
-    return new URL(u).hostname.replace(/^www\./, "");
-  } catch {
-    return u;
-  }
-}
 
 export function SocialPreview({
   siteUrl,

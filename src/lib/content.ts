@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { CONTACT_EMAIL } from "@/lib/contact-topics";
 import type { Prisma } from "@prisma/client";
 import { prisma, withDbTimeout, writeSingletonSetting, SINGLETON_KEY } from "@/lib/db";
 import { parseBlocks, type CmsBlock } from "@/lib/cms/blocks";
@@ -79,13 +80,13 @@ export type OrgProfile = {
 export function getDefaultOrgProfile(): OrgProfile {
   return {
     legalName: "",
-    email: "connect@torqstudio.com",
+    email: CONTACT_EMAIL,
     phone: "",
     streetAddress: "",
-    locality: "Mumbai",
+    locality: "",
     region: "",
     postalCode: "",
-    country: "IN",
+    country: "",
     foundingYear: "",
     knowsAbout: [
       "Mobile app development",
@@ -324,27 +325,27 @@ export async function writeTestimonials(items: Testimonial[]): Promise<void> {
 function getDefaultSiteContent(): SiteContent {
   return {
     siteUrl: "https://torqstudio.com",
-    defaultTitle: "Torq Studio | Senior Mobile, Web & AI Engineers",
+    defaultTitle: "Torq Studio | Custom Software, Mobile, Web & AI Development",
     defaultDescription:
-      "Mumbai-based senior engineers building mobile apps, web platforms, CRMs and AI for businesses across India. Direct collaboration and honest scoping.",
+      "Torq Studio is a technology and software development company. We build custom software, mobile apps, web platforms, API integrations and AI-powered automation for startups, enterprises and growing businesses.",
     titleTemplate: "%s | Torq Studio",
     keywords: [
       "mobile app development company",
-      "software development company Mumbai",
-      "app development company India",
-      "ERP software development India",
+      "custom software development company",
+      "web platform development",
+      "ERP software development",
       "custom CRM development",
       "AI chatbot development",
       "hire dedicated developers",
       "technical consulting",
       "Torq Studio",
     ],
-    ogTitle: "Torq Studio | Senior engineers · Mobile, web & AI",
+    ogTitle: "Torq Studio | Custom software, mobile, web & AI",
     ogDescription:
-      "Mobile apps, web, AI, and consulting from senior engineers who ship. Clear scope and direct collaboration.",
-    twitterTitle: "Torq Studio | Senior engineers · Mobile, web & AI",
+      "Custom software, mobile apps, web platforms, APIs, AI automation and technology consulting. Scalable, secure, high-performance products.",
+    twitterTitle: "Torq Studio | Custom software, mobile, web & AI",
     twitterDescription:
-      "Senior engineers for mobile, web & AI. Direct collaboration and production-quality delivery.",
+      "Turn ideas into scalable, secure digital products: custom software, mobile, web, APIs and AI.",
     siteName: "Torq Studio",
     sameAs: [],
     twitterSite: "",

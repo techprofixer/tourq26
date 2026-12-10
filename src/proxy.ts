@@ -106,9 +106,17 @@ export async function proxy(request: NextRequest) {
         { status: 503 },
       );
     }
+    // Machine-readable/asset-like routes keep serving so crawlers and share previews don't break.
+    if (/^\/(feed\.xml|llms(-full)?\.txt|ads\.txt|indexnow-key\.txt|manifest\.webmanifest)$|opengraph-image$/.test(pathname)) {
+      return NextResponse.next();
+    }
+    // Rewrite with 503 + Retry-After (not a 307 to a 200 page) so search engines treat this as
+    // temporary downtime and keep the indexed URLs.
     const url = request.nextUrl.clone();
     url.pathname = "/maintenance";
-    return NextResponse.redirect(url);
+    const res = NextResponse.rewrite(url, { status: 503 });
+    res.headers.set("Retry-After", "3600");
+    return res;
   }
 
   if (!flags) {

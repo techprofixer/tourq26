@@ -1,8 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import JsonLd from "@/components/JsonLd";
+import MarketingHeader from "@/components/MarketingHeader";
+import Footer from "@/components/Footer";
+import { CONTACT_EMAIL } from "@/lib/contact-topics";
 import { getSiteUrl } from "@/lib/site-url";
-import { breadcrumbListJsonLd, DEFAULT_OG_IMAGE, INDEXABLE_ROBOTS } from "@/lib/seo";
+import { breadcrumbListJsonLd, socialMeta, INDEXABLE_ROBOTS } from "@/lib/seo";
+
+/** Bump when the policy text actually changes (not on every render). */
+const LEGAL_LAST_UPDATED = "11 December 2026";
 
 export async function generateMetadata(): Promise<Metadata> {
   const baseUrl = await getSiteUrl();
@@ -11,13 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
     description:
       "Torq Studio terms of service. Terms governing use of our website and services. Intellectual property and contact.",
     alternates: { canonical: `${baseUrl}/terms` },
-    openGraph: {
-      images: [DEFAULT_OG_IMAGE],
-      title: "Terms of Service | Torq Studio",
-      description:
-        "Terms governing use of our website and services. Use of website, services, and intellectual property.",
-      url: `${baseUrl}/terms`,
-    },
+    ...socialMeta({ title: "Terms of Service | Torq Studio", description: "Terms governing use of our website and services. Use of website, services, and intellectual property.", url: `${baseUrl}/terms` }),
     robots: INDEXABLE_ROBOTS,
   };
 }
@@ -31,28 +31,13 @@ export default async function TermsPage() {
   return (
     <div className="min-h-screen bg-background">
       <JsonLd data={breadcrumbLd} />
-      <header className="border-b border-border/50 bg-surface">
-        <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-6 sm:px-6">
-          <Link
-            href="/"
-            className="font-display text-lg font-bold text-foreground"
-          >
-            torq <span className="text-primary">studio</span>
-          </Link>
-          <Link
-            href="/"
-            className="text-sm text-muted-foreground hover:text-foreground"
-          >
-            ← Home
-          </Link>
-        </div>
-      </header>
-      <main className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
+      <MarketingHeader />
+      <main id="main-content" className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
         <h1 className="font-display text-3xl font-bold text-foreground">
           Terms of Service
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Last updated: {new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}
+          Last updated: {LEGAL_LAST_UPDATED}
         </p>
         <div className="prose prose-invert mt-8 max-w-none">
           <p className="text-muted-foreground leading-relaxed">
@@ -114,9 +99,7 @@ export default async function TermsPage() {
           </h2>
           <p className="mt-2 text-muted-foreground leading-relaxed">
             For questions about these terms, contact us at{" "}
-            <a href="mailto:connect@torqstudio.com" className="text-primary hover:underline">
-              connect@torqstudio.com
-            </a>.
+            <a href={`mailto:${CONTACT_EMAIL}`} className="text-primary hover:underline">{CONTACT_EMAIL}</a>.
           </p>
         </div>
         <Link
@@ -126,6 +109,7 @@ export default async function TermsPage() {
           ← Back to home
         </Link>
       </main>
+      <Footer />
     </div>
   );
 }

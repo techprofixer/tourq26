@@ -16,9 +16,8 @@ export type CTAProps = Pick<
   | "ctaPrimaryHref"
   | "ctaSecondaryLabel"
   | "ctaSecondaryHref"
-  | "ctaEmail"
-  | "ctaFootnote"
->;
+> &
+  Partial<Pick<HomeContent, "ctaEmail" | "ctaFootnote">>;
 
 export default function CTA({
   ctaEyebrow,
@@ -34,7 +33,7 @@ export default function CTA({
   return (
     <section className="hero-band hero-grid border-t border-[var(--brand-hairline-on-dark)]">
       <div className="hero-orb hero-orb-a" aria-hidden />
-      <div className="relative z-10 mx-auto grid w-full max-w-[1280px] grid-cols-1 gap-10 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-12 lg:gap-12 lg:px-8 lg:py-[80px]">
+      <div className="container-page section relative z-10 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
         <div className="lg:col-span-7">
           <p className="mono-eyebrow text-white/55">{ctaEyebrow}</p>
           <h2 className="display-xxl mt-4 max-w-[18ch] text-white">
@@ -53,15 +52,15 @@ export default function CTA({
               {ctaSecondaryLabel}
             </Link>
           </div>
-          <a
-            href={`mailto:${ctaEmail}`}
-            className="mono-label text-white/55 underline-offset-4 hover:text-white hover:underline"
-          >
-            {ctaEmail.toUpperCase()}
-          </a>
-          <p className="mono-label text-white/40">
-            {ctaFootnote}
-          </p>
+          {ctaEmail ? (
+            <a
+              href={`mailto:${ctaEmail}`}
+              className="mono-label text-white/55 underline-offset-4 hover:text-white hover:underline"
+            >
+              {ctaEmail.toUpperCase()}
+            </a>
+          ) : null}
+          {ctaFootnote ? <p className="mono-label text-white/40">{ctaFootnote}</p> : null}
         </div>
       </div>
     </section>

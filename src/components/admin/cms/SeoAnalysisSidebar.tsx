@@ -95,9 +95,9 @@ const STATUS_STYLE: Record<
   SeoCheckStatus,
   { icon: (p: React.SVGProps<SVGSVGElement>) => React.ReactElement; text: string; bg: string; border: string; dot: string }
 > = {
-  pass: { icon: CheckCircleIcon, text: "text-emerald-600", bg: "bg-emerald-500/10", border: "border-emerald-500/25", dot: "bg-emerald-500" },
-  warn: { icon: AlertTriangleIcon, text: "text-amber-600", bg: "bg-amber-500/10", border: "border-amber-500/25", dot: "bg-amber-500" },
-  fail: { icon: XCircleIcon, text: "text-red-600", bg: "bg-red-500/10", border: "border-red-500/25", dot: "bg-red-500" },
+  pass: { icon: CheckCircleIcon, text: "text-success", bg: "bg-success/10", border: "border-success/25", dot: "bg-success" },
+  warn: { icon: AlertTriangleIcon, text: "text-warning", bg: "bg-warning/10", border: "border-warning/25", dot: "bg-warning" },
+  fail: { icon: XCircleIcon, text: "text-destructive", bg: "bg-destructive/10", border: "border-destructive/25", dot: "bg-destructive" },
 };
 
 const STATUS_LABEL: Record<SeoCheckStatus, string> = {
@@ -224,8 +224,8 @@ export function SeoAnalysisSidebar({
                 key={b.key}
                 className={`inline-flex items-center gap-1 rounded-full border px-2 py-1 text-[12px] font-medium ${
                   present
-                    ? "border-emerald-500/25 bg-emerald-500/10 text-emerald-600"
-                    : "border-red-500/25 bg-red-500/10 text-red-600"
+                    ? "border-success/25 bg-success/10 text-success"
+                    : "border-destructive/25 bg-destructive/10 text-destructive"
                 }`}
               >
                 {present ? <CheckCircleIcon className="h-3 w-3" aria-hidden /> : <XCircleIcon className="h-3 w-3" aria-hidden />}

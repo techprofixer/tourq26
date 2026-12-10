@@ -39,24 +39,49 @@ async function servicesGroup(excludePath: string): Promise<RelatedLinkGroup | nu
   };
 }
 
-async function industriesGroup(excludePath: string): Promise<RelatedLinkGroup | null> {
+/** "Related" cards for a CMS page type (industries, technologies, locations, guides). */
+async function pageTypeGroup(
+  type: "INDUSTRY" | "TECHNOLOGY" | "LOCATION" | "GUIDE",
+  meta: { key: string; heading: string; description: string },
+  excludePath: string,
+): Promise<RelatedLinkGroup | null> {
   try {
-    const pages = await listPages({ status: "PUBLISHED", type: "INDUSTRY", take: 20 });
+    const pages = await listPages({ status: "PUBLISHED", type, take: 20 });
     const links = pages
       .filter((p) => p.path !== excludePath)
       .map((p) => ({ title: p.title, description: p.excerpt ?? "", href: p.path }))
       .slice(0, MAX_LINKS_PER_GROUP);
     if (links.length === 0) return null;
-    return {
-      key: "industries",
-      heading: "Industries we serve",
-      description: "See how this approach adapts to specific sectors.",
-      links,
-    };
+    return { ...meta, links };
   } catch {
     return null;
   }
 }
+
+const industriesGroup = (path: string) =>
+  pageTypeGroup(
+    "INDUSTRY",
+    { key: "industries", heading: "Industries we serve", description: "See how this approach adapts to specific sectors." },
+    path,
+  );
+const technologiesGroup = (path: string) =>
+  pageTypeGroup(
+    "TECHNOLOGY",
+    { key: "technologies", heading: "Technologies we build with", description: "The stacks behind our production work." },
+    path,
+  );
+const locationsGroup = (path: string) =>
+  pageTypeGroup(
+    "LOCATION",
+    { key: "locations", heading: "Where we deliver", description: "Regions and markets we work with." },
+    path,
+  );
+const guidesGroup = (path: string) =>
+  pageTypeGroup(
+    "GUIDE",
+    { key: "guides", heading: "Guides", description: "Practical how-tos from our engineers." },
+    path,
+  );
 
 async function caseStudiesGroup(excludeSlug?: string): Promise<RelatedLinkGroup | null> {
   const all = await readCaseStudies();
@@ -88,7 +113,7 @@ async function blogGroup(excludeSlug?: string): Promise<RelatedLinkGroup | null>
 }
 
 /**
- * Automatic "related content" cards for the bottom of a page — services, industries, case
+ * Automatic "related content" cards for the bottom of a page — services, industries, technologies, locations, guides, case
  * studies, and blog posts, so every published page/post/case-study gets
  * internal links to the other content types without any manual linking work.
  */
@@ -100,6 +125,9 @@ export async function getRelatedContentGroups(input: {
   const groups = await Promise.all([
     servicesGroup(input.path),
     industriesGroup(input.path),
+    technologiesGroup(input.path),
+    locationsGroup(input.path),
+    guidesGroup(input.path),
     caseStudiesGroup(input.caseStudySlug),
     blogGroup(input.blogSlug),
   ]);

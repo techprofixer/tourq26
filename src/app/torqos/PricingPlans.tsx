@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import type { PricingPlan } from "@/lib/pricing-content";
-import DemoCta from "./DemoCta";
+import TrackedCtaLink from "@/components/marketing/TrackedCtaLink";
 import { CheckIcon } from "./icons";
 
 type Cadence = "monthly" | "yearly";
@@ -49,8 +49,8 @@ export default function PricingPlans({ plans }: { plans: PricingPlan[] }) {
               {label}
               {key === "yearly" && annualSavingsPercent > 0 ? (
                 <span
-                  className="mono-label absolute -top-3 -right-3 rounded-full px-2 py-0.5 text-[9px] text-[#050505]"
-                  style={{ background: "var(--brand-mint)" }}
+                  className="mono-label absolute -top-3 -right-3 rounded-full px-2 py-0.5 text-[11px] text-accent-foreground"
+                  style={{ background: "var(--brand-accent)" }}
                 >
                   SAVE {annualSavingsPercent}%
                 </span>
@@ -88,7 +88,7 @@ export default function PricingPlans({ plans }: { plans: PricingPlan[] }) {
               >
                 <div className="flex flex-wrap items-center gap-2">
                   {plan.highlighted ? (
-                    <span className="mono-label inline-flex w-fit items-center rounded-full bg-[var(--brand-mint)] px-3 py-1 text-[#050505]">
+                    <span className="mono-label inline-flex w-fit items-center rounded-full bg-[var(--brand-accent)] px-3 py-1 text-accent-foreground">
                       MOST POPULAR
                     </span>
                   ) : null}
@@ -96,8 +96,8 @@ export default function PricingPlans({ plans }: { plans: PricingPlan[] }) {
                     <span
                       className={`mono-label inline-flex w-fit items-center rounded-full border px-3 py-1 ${
                         plan.highlighted
-                          ? "border-[var(--brand-orange)]/50 text-[var(--brand-orange)]"
-                          : "border-[var(--brand-orange)]/40 bg-[var(--brand-orange)]/10 text-[var(--brand-orange)]"
+                          ? "border-[var(--brand-secondary)]/50 text-[var(--brand-secondary)]"
+                          : "border-[var(--brand-secondary)]/40 bg-[var(--brand-secondary)]/10 text-[var(--brand-secondary)]"
                       }`}
                     >
                       {plan.discountPercent}% OFF
@@ -136,13 +136,15 @@ export default function PricingPlans({ plans }: { plans: PricingPlan[] }) {
                   </div>
                 </div>
 
-                <DemoCta
+                <TrackedCtaLink
+                  event="booking_click"
+                  params={{ product: "torqos" }}
                   ctaId={`pricing-${plan.slug}`}
                   href={plan.ctaHref}
                   className={`btn-base mt-6 w-full ${plan.highlighted ? "btn-mint" : "btn-outline"}`}
                 >
                   {plan.ctaLabel}
-                </DemoCta>
+                </TrackedCtaLink>
 
                 <ul
                   className={`mt-8 space-y-3 border-t pt-6 ${
@@ -153,7 +155,7 @@ export default function PricingPlans({ plans }: { plans: PricingPlan[] }) {
                     <li key={feature} className="flex items-start gap-2.5 text-[14px] leading-[1.4]">
                       <CheckIcon
                         className={`mt-0.5 h-4 w-4 shrink-0 ${
-                          plan.highlighted ? "text-[var(--brand-mint)]" : "text-foreground/60"
+                          plan.highlighted ? "text-[var(--brand-accent)]" : "text-foreground/60"
                         }`}
                       />
                       <span className={plan.highlighted ? "text-white/80" : "text-foreground/80"}>

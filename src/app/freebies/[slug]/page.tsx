@@ -76,7 +76,7 @@ export default async function FreebiePage({
     <div className="min-h-screen bg-background">
       <JsonLd data={breadcrumbLd} />
       <MarketingHeader />
-      <main>
+      <main id="main-content">
         <article className="mx-auto max-w-3xl px-4 pt-32 pb-20 sm:px-6 lg:px-8">
           <Link
             href="/freebies"

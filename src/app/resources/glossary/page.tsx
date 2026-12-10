@@ -5,7 +5,7 @@ import Footer from "@/components/Footer";
 import JsonLd from "@/components/JsonLd";
 import { glossaryTerms } from "@/data/glossary";
 import { getSiteUrl } from "@/lib/site-url";
-import { breadcrumbListJsonLd, DEFAULT_OG_IMAGE, INDEXABLE_ROBOTS } from "@/lib/seo";
+import { breadcrumbListJsonLd, socialMeta, INDEXABLE_ROBOTS } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
   const baseUrl = await getSiteUrl();
@@ -14,12 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
     description:
       "Plain-language definitions for buyers of custom software: what an MVP is, technical debt, API versioning, retrieval-augmented AI, embedded teams and production readiness.",
     alternates: { canonical: `${baseUrl}/resources/glossary` },
-    openGraph: {
-      images: [DEFAULT_OG_IMAGE],
-      title: "Software Glossary | Torq Studio",
-      description: "Plain-language definitions of the terms software buyers ask about.",
-      url: `${baseUrl}/resources/glossary`,
-    },
+    ...socialMeta({ title: "Software Glossary | Torq Studio", description: "Plain-language definitions of the terms software buyers ask about.", url: `${baseUrl}/resources/glossary` }),
     robots: INDEXABLE_ROBOTS,
   };
 }
@@ -47,9 +42,9 @@ export default async function GlossaryPage() {
       <JsonLd data={breadcrumbLd} />
       <JsonLd data={termSetLd} />
       <MarketingHeader />
-      <main>
+      <main id="main-content">
         <section className="hero-band">
-          <div className="relative z-10 mx-auto w-full max-w-[1280px] px-4 pt-32 pb-16 sm:px-6 sm:pt-36 sm:pb-20 lg:px-8 lg:pt-40">
+          <div className="container-page section-hero relative z-10">
             <p className="mono-eyebrow text-white/55">RESOURCES</p>
             <h1 className="display-xxl mt-5 max-w-[20ch] text-white">Software glossary.</h1>
             <p className="mt-6 max-w-2xl text-[17px] leading-[1.5] text-white/70">
@@ -59,7 +54,7 @@ export default async function GlossaryPage() {
         </section>
 
         <section className="band-light border-t border-hairline">
-          <div className="mx-auto w-full max-w-[1280px] px-4 py-16 sm:px-6 lg:px-8 lg:py-[80px]">
+          <div className="container-page section">
             <dl className="grid gap-6 sm:grid-cols-2">
               {glossaryTerms.map((t) => (
                 <div key={t.slug} id={t.slug} className="card-flat scroll-mt-24">

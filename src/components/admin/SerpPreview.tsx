@@ -1,6 +1,8 @@
 "use client";
 
 import { clampText } from "@/lib/seo-generate";
+import { hostname } from "@/lib/text-utils";
+
 type Props = {
   siteUrl: string;
   /** Full path including leading slash, e.g. `/blog/my-post` or `/services/mvp`. Empty = homepage. */
@@ -10,14 +12,6 @@ type Props = {
   title: string;
   description: string;
 };
-
-function hostname(u: string) {
-  try {
-    return new URL(u).hostname.replace(/^www\./, "");
-  } catch {
-    return u;
-  }
-}
 
 function resolvePath(path: string | undefined, slug: string | undefined): string {
   if (typeof path === "string") {

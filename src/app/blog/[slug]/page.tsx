@@ -1,3 +1,4 @@
+import { DEFAULT_AUTHOR_NAME } from "@/lib/contact-topics";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -89,7 +90,7 @@ export default async function BlogPostPage({
   const post = visible.find((p) => p.slug === slug);
   if (!post) notFound();
 
-  const authorLabel = post.authorName?.trim() || site.siteName;
+  const authorLabel = post.authorName?.trim() || DEFAULT_AUTHOR_NAME;
   const related = blogPostsExcluding(visible, post.slug, 3);
   const relatedGroups = await getRelatedContentGroups({
     path: `/blog/${post.slug}`,
@@ -136,11 +137,11 @@ export default async function BlogPostPage({
         />
       ) : null}
       <MarketingHeader />
-      <main>
+      <main id="main-content">
         <article>
           {/* Hero band — dark */}
           <header className="hero-band">
-            <div className="relative z-10 mx-auto w-full max-w-[1280px] px-4 pt-32 pb-16 sm:px-6 sm:pt-36 sm:pb-20 lg:px-8 lg:pt-40 lg:pb-[80px]">
+            <div className="container-page section-hero relative z-10">
               <nav aria-label="Breadcrumb">
                 <ol className="mono-label flex flex-wrap items-center gap-2 text-white/55">
                   <li>
@@ -216,12 +217,16 @@ export default async function BlogPostPage({
 
           {post.coverImage ? (
             <section className="band-light border-t border-hairline">
-              <div className="mx-auto w-full max-w-[1280px] px-4 pb-4 pt-8 sm:px-6 lg:px-8">
+              <div className="container-page pb-4 pt-8">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={post.coverImage}
                   alt={post.coverAlt?.trim() || post.title}
                   title={post.coverTitle?.trim() || undefined}
+                  width={1200}
+                  height={630}
+                  fetchPriority="high"
+                  decoding="async"
                   className="aspect-[1200/630] w-full rounded-[var(--radius-sm)] border border-hairline object-cover"
                 />
               </div>
@@ -236,7 +241,7 @@ export default async function BlogPostPage({
           />
 
           <section className="band-light border-t border-hairline">
-            <div className="mx-auto w-full max-w-[1280px] px-4 pb-10 sm:px-6 sm:pb-12 lg:px-8 lg:pb-14">
+            <div className="container-page section">
               <BlogRelatedPosts posts={related} />
             </div>
           </section>
@@ -244,7 +249,7 @@ export default async function BlogPostPage({
           {/* Closing CTA — dark band. Skipped when the article already ends with its own call to action. */}
           {endsWithCta ? null : (
           <section className="hero-band border-t border-[var(--brand-hairline-on-dark)]">
-            <div className="relative z-10 mx-auto grid w-full max-w-[1280px] grid-cols-1 gap-10 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-12 lg:gap-12 lg:px-8 lg:py-[80px]">
+            <div className="container-page section relative z-10 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
               <div className="lg:col-span-7">
                 <p className="mono-eyebrow text-white/55">PLANNING A PRODUCT OR A TEAM?</p>
                 <h2 className="display-xl mt-4 text-white">

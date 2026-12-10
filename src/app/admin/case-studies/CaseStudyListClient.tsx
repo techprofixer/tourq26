@@ -41,18 +41,18 @@ export function CaseStudyListClient({ items }: { items: CaseStudy[] }) {
             : "No case studies match your search."}
         </div>
       ) : (
-        <div className="card-flat mt-6 overflow-hidden p-0">
+        <div className="card-flat mt-6 overflow-x-auto p-0">
           <table className="w-full border-collapse text-left">
             <thead>
               <tr className="border-b border-border bg-muted/30">
-                <th className="mono-label px-4 py-3 text-muted-foreground">Title</th>
-                <th className="mono-label hidden px-4 py-3 text-muted-foreground md:table-cell">
+                <th scope="col" className="mono-label px-4 py-3 text-muted-foreground">Title</th>
+                <th scope="col" className="mono-label hidden px-4 py-3 text-muted-foreground md:table-cell">
                   Industry
                 </th>
-                <th className="mono-label hidden px-4 py-3 text-muted-foreground sm:table-cell">
+                <th scope="col" className="mono-label hidden px-4 py-3 text-muted-foreground sm:table-cell">
                   Date
                 </th>
-                <th className="mono-label px-4 py-3 text-right text-muted-foreground">Actions</th>
+                <th scope="col" className="mono-label px-4 py-3 text-right text-muted-foreground">Actions</th>
               </tr>
             </thead>
             <tbody>

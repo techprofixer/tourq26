@@ -3,6 +3,7 @@ import { makeHubPage } from "@/components/cms/EntityHubPage";
 const hub = makeHubPage({
   kind: "TECHNOLOGY",
   title: "Technologies",
+  metaTitle: "Technologies We Build With: Web, Mobile, Cloud & AI",
   description:
     "The stacks we ship with — React, Next.js, Node, Python, cloud, and modern AI tooling.",
   eyebrow: "TECHNOLOGIES",

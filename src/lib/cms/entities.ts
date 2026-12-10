@@ -1,6 +1,7 @@
 import type { EntityKind } from "@prisma/client";
 import { prisma, withDbTimeout } from "@/lib/db";
 import { slugify } from "@/lib/slug";
+import { entityDelegate, type EntityCatalogKind } from "@/lib/entity-catalog";
 
 export type SeedEntity = {
   slug: string;
@@ -67,11 +68,6 @@ export const SEED_LOCATIONS: SeedEntity[] = [
     slug: "software-development-company-india",
     name: "India",
     summary: "Software development delivered from India, for Indian businesses.",
-  },
-  {
-    slug: "software-development-company-mumbai",
-    name: "Mumbai",
-    summary: "Torq Studio's home base — software development delivered from Mumbai.",
   },
   {
     slug: "software-development-company-ahmedabad",
@@ -153,23 +149,6 @@ type EntityDelegate = {
   delete: (args: { where: { id: string } }) => Promise<unknown>;
 };
 
-type ManagedEntityKind = "SERVICE" | "SOLUTION" | "INDUSTRY" | "TECHNOLOGY" | "LOCATION";
-
-function entityDelegate(kind: ManagedEntityKind): EntityDelegate {
-  switch (kind) {
-    case "SERVICE":
-      return prisma.service as unknown as EntityDelegate;
-    case "SOLUTION":
-      return prisma.solution as unknown as EntityDelegate;
-    case "INDUSTRY":
-      return prisma.industry as unknown as EntityDelegate;
-    case "TECHNOLOGY":
-      return prisma.technology as unknown as EntityDelegate;
-    case "LOCATION":
-      return prisma.location as unknown as EntityDelegate;
-  }
-}
-
 export type EntityInput = {
   name: string;
   slug?: string;
@@ -181,12 +160,12 @@ export type EntityInput = {
 };
 
 export async function createEntity(
-  kind: ManagedEntityKind,
+  kind: EntityCatalogKind,
   input: EntityInput,
 ) {
   const slug = slugify(input.slug?.trim() || input.name);
   if (!slug) throw new Error("Name or slug is required");
-  return entityDelegate(kind).create({
+  return entityDelegate<EntityDelegate>(kind).create({
     data: {
       slug,
       name: input.name.trim(),
@@ -200,7 +179,7 @@ export async function createEntity(
 }
 
 export async function updateEntity(
-  kind: ManagedEntityKind,
+  kind: EntityCatalogKind,
   id: string,
   input: Partial<EntityInput>,
 ) {
@@ -212,14 +191,14 @@ export async function updateEntity(
   if (input.icon !== undefined) data.icon = input.icon?.trim() || null;
   if (input.category !== undefined) data.category = input.category?.trim() || null;
   if (input.sortOrder !== undefined) data.sortOrder = input.sortOrder;
-  return entityDelegate(kind).update({ where: { id }, data });
+  return entityDelegate<EntityDelegate>(kind).update({ where: { id }, data });
 }
 
 export async function deleteEntity(
-  kind: ManagedEntityKind,
+  kind: EntityCatalogKind,
   id: string,
 ) {
-  return entityDelegate(kind).delete({ where: { id } });
+  return entityDelegate<EntityDelegate>(kind).delete({ where: { id } });
 }
 
 export async function seedCmsEntities() {
@@ -322,7 +301,7 @@ export async function seedCmsEntities() {
   };
 }
 
-export async function ensureEntityPage(kind: ManagedEntityKind, slug: string) {
+export async function ensureEntityPage(kind: EntityCatalogKind, slug: string) {
   const normalized = slugify(slug);
   let entity:
     | { id: string; name: string; summary: string | null; pageId: string | null }

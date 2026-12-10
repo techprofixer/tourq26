@@ -22,7 +22,7 @@ type Update = <K extends keyof HomeContent>(key: K, value: HomeContent[K]) => vo
 /** Live length meter: green inside the recommended band, amber when short, red when it would be truncated. */
 function Meter({ value, min, max }: { value: string; min: number; max: number }) {
   const n = value.length;
-  const tone = n === 0 ? "text-muted-foreground" : n > max ? "text-[color:var(--app-destructive)]" : n < min ? "text-amber-600" : "text-success";
+  const tone = n === 0 ? "text-muted-foreground" : n > max ? "text-[color:var(--app-destructive)]" : n < min ? "text-warning" : "text-success";
   return (
     <span className={`mono-label tabular-nums ${tone}`}>
       {n} / {min}–{max}
@@ -36,7 +36,7 @@ function Check({ ok, children, hint }: { ok: boolean; children: React.ReactNode;
       <span
         aria-hidden
         className={`mt-0.5 flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-white ${
-          ok ? "bg-[var(--app-success)]" : "bg-amber-500"
+          ok ? "bg-[var(--app-success)]" : "bg-warning"
         }`}
         style={{ height: 18, width: 18 }}
       >
@@ -68,9 +68,9 @@ const ORG_TEMPLATE = `{
   "name": "Torq Studio",
   "url": "https://torqstudio.com",
   "priceRange": "$$",
-  "areaServed": "IN",
+  "areaServed": "Worldwide",
   "openingHours": "Mo-Fr 10:00-19:00",
-  "address": { "@type": "PostalAddress", "addressLocality": "Mumbai", "addressCountry": "IN" }
+  "address": { "@type": "PostalAddress", "addressLocality": "City", "addressCountry": "IN" }
 }`;
 
 /**

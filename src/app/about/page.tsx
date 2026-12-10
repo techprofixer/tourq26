@@ -1,12 +1,14 @@
+import { DEFAULT_AUTHOR_NAME } from "@/lib/contact-topics";
 import type { Metadata } from "next";
 
 
 import Link from "next/link";
+import CTA from "@/components/CTA";
 import MarketingHeader from "@/components/MarketingHeader";
 import Footer from "@/components/Footer";
 import JsonLd from "@/components/JsonLd";
 import { getSiteUrl } from "@/lib/site-url";
-import { breadcrumbListJsonLd, DEFAULT_OG_IMAGE, INDEXABLE_ROBOTS } from "@/lib/seo";
+import { breadcrumbListJsonLd, webPageJsonLd, authorPersonJsonLd, socialMeta, INDEXABLE_ROBOTS } from "@/lib/seo";
 import { SupportingProseSection } from "@/components/marketing/SupportingProseSection";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -14,15 +16,9 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: "About Us",
     description:
-      "Torq Studio is led by senior software engineers who build and advise: mobile apps, websites, AI, and technical consulting for businesses across India.",
+      "Torq Studio is a technology and software development company: custom software, mobile apps, web platforms, API integration, AI automation and technology consulting for startups, enterprises and growing businesses.",
     alternates: { canonical: `${baseUrl}/about` },
-    openGraph: {
-      images: [DEFAULT_OG_IMAGE],
-      title: "About Torq Studio | Senior Engineers, Build & Consulting",
-      description:
-        "Mobile, web, AI, and hands-on technical consulting—direct access to engineers who still ship production code.",
-      url: `${baseUrl}/about`,
-    },
+    ...socialMeta({ title: "About Torq Studio | Software Development & Consulting", description: "Strategic thinking, clear communication and engineering excellence: we turn ideas into reliable, scalable technology.", url: `${baseUrl}/about` }),
     robots: INDEXABLE_ROBOTS,
   };
 }
@@ -38,13 +34,13 @@ const values: { eyebrow: string; title: string; description: string }[] = [
     eyebrow: "TRANSPARENCY",
     title: "Direct, written, honest",
     description:
-      "Clear communication, written scope, and honest timelines. You work with senior engineers who own outcomes — not endless account layers.",
+      "Clear communication, written scope, and honest timelines. You work with experienced engineers who own outcomes — not endless account layers.",
   },
   {
     eyebrow: "REACH",
-    title: "Senior quality, India-fit pricing",
+    title: "Remote-first, globally",
     description:
-      "We work with Indian businesses and startups, remotely or in person across major cities. Reduce delivery cost by up to 40% while keeping the senior quality bar.",
+      "We work with startups, enterprises and growing businesses wherever they are, remotely by default and in person when it adds value, with overlap hours agreed up front.",
   },
 ];
 
@@ -57,15 +53,26 @@ export default async function AboutPage() {
   return (
     <div className="min-h-screen bg-background">
       <JsonLd data={breadcrumbLd} />
+      <JsonLd
+        data={webPageJsonLd({
+          siteUrl,
+          path: "/about",
+          name: "About Torq Studio",
+          description:
+            "Torq Studio is a technology and software development company: custom software, mobile apps, web platforms, API integration, AI automation and technology consulting.",
+          type: "AboutPage",
+        })}
+      />
+      <JsonLd data={{ "@context": "https://schema.org", ...authorPersonJsonLd(siteUrl, DEFAULT_AUTHOR_NAME) }} />
       <MarketingHeader />
-      <main>
+      <main id="main-content">
         {/* Hero band — dark */}
         <section className="hero-band">
-          <div className="relative z-10 mx-auto grid w-full max-w-[1280px] grid-cols-1 gap-10 px-4 pt-32 pb-20 sm:px-6 sm:pt-36 sm:pb-24 lg:grid-cols-12 lg:gap-12 lg:px-8 lg:pt-40 lg:pb-[80px]">
+          <div className="container-page section-hero relative z-10 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
             <div className="lg:col-span-8">
               <p className="mono-eyebrow text-white/55">WHO WE ARE</p>
               <h1 className="display-xxl mt-5 text-white">
-                Senior engineers you can actually talk to.
+                Technology that turns ideas into lasting value.
               </h1>
               <p className="mt-6 max-w-2xl text-[17px] leading-[1.5] text-white/70">
                 Torq Studio combines delivery and consulting: mobile apps, web platforms,
@@ -86,7 +93,7 @@ export default async function AboutPage() {
 
         {/* Mission */}
         <section className="band-light border-t border-hairline">
-          <div className="mx-auto w-full max-w-[1280px] px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-[80px]">
+          <div className="container-page section">
             <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
               <div className="lg:col-span-4">
                 <p className="mono-eyebrow text-muted-foreground">OUR MISSION</p>
@@ -112,7 +119,7 @@ export default async function AboutPage() {
 
         {/* Values — research-card grid on dark */}
         <section className="band-dark" aria-labelledby="values-heading">
-          <div className="mx-auto w-full max-w-[1280px] px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-[80px]">
+          <div className="container-page section">
             <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
               <div>
                 <p className="mono-eyebrow text-white/55">WHAT WE STAND FOR</p>
@@ -160,7 +167,7 @@ export default async function AboutPage() {
           paragraphs={[
             "Torq Studio is structured so you speak with engineers who still write and review production code. That keeps estimates grounded, reduces telephone-game miscommunication, and makes handover documentation trustworthy because the same people who build also explain trade-offs.",
             "We are comfortable joining your rituals — stand-ups, design reviews, incident channels — when embedded, and we are equally comfortable owning a bounded milestone with written acceptance criteria when you prefer a fixed scope. Security, privacy, and compliance expectations are surfaced early, especially for apps that handle accounts, payments, or regulated data.",
-            "Based in Mumbai we work in IST by default and collaborate remotely or on-site across Indian cities. Whether you need a mobile release owner, a web platform rebuild, API hardening, or practical AI workflows, we align on overlap hours and written decisions so progress survives team changes on your side.",
+            "We collaborate closely with startups, enterprises and growing businesses, remotely or on-site where it helps. Whether you need a mobile release owner, a web platform rebuild, API hardening, or practical AI workflows, we align on overlap hours and written decisions so progress survives team changes on your side.",
           ]}
         />
 
@@ -174,31 +181,26 @@ export default async function AboutPage() {
           ]}
         />
 
-        {/* Closing CTA */}
-        <section className="hero-band border-t border-[var(--brand-hairline-on-dark)]">
-          <div className="relative z-10 mx-auto grid w-full max-w-[1280px] grid-cols-1 gap-10 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-12 lg:gap-12 lg:px-8 lg:py-[80px]">
-            <div className="lg:col-span-7">
-              <p className="mono-eyebrow text-white/55">READY TO BUILD?</p>
-              <h2 className="display-xl mt-4 text-white">
-                Free 30-minute consultation, no commitment.
-              </h2>
-              <p className="mt-5 max-w-xl text-[17px] leading-[1.5] text-white/65">
-                Bring the problem, the stack, or just a one-pager — we&apos;ll respond
-                with a sensible next step.
-              </p>
-            </div>
-            <div className="flex flex-col items-start justify-center gap-3 lg:col-span-5 lg:items-end">
-              <div className="flex flex-wrap gap-3">
-                <Link href="/contact" className="btn-base btn-white">
-                  Get in touch
-                </Link>
-                <Link href="/case-studies" className="btn-base btn-ghost-on-dark">
-                  See case studies
-                </Link>
-              </div>
-            </div>
+        <section className="band-light border-t border-hairline">
+          <div className="container-page section">
+            <p className="mono-eyebrow text-muted-foreground">AUTHOR</p>
+            <p className="mt-3 text-[17px] text-foreground">
+              Our articles and guides are written by <strong>{DEFAULT_AUTHOR_NAME}</strong> at Torq Studio.{" "}
+              <Link href="/blog" className="underline underline-offset-4 hover:text-primary">
+                Read the blog
+              </Link>
+            </p>
           </div>
         </section>
+        <CTA
+          ctaEyebrow="READY TO BUILD?"
+          ctaHeading="Free 30-minute consultation, no commitment."
+          ctaBody="Bring the problem, the stack, or just a one-pager — we'll respond with a sensible next step."
+          ctaPrimaryLabel="Get in touch"
+          ctaPrimaryHref="/contact"
+          ctaSecondaryLabel="See case studies"
+          ctaSecondaryHref="/case-studies"
+        />
       </main>
       <Footer />
     </div>

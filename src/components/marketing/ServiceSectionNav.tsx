@@ -42,7 +42,7 @@ export function ServiceSectionNav({
                 aria-current={active ? "true" : undefined}
                 className={`-ml-px flex gap-3 border-l-2 py-2 pl-4 pr-2 text-[14px] leading-snug transition-colors ${
                   active
-                    ? "border-[var(--brand-mint)] font-medium text-foreground"
+                    ? "border-[var(--brand-accent)] font-medium text-foreground"
                     : "border-transparent text-muted-foreground hover:text-foreground"
                 }`}
               >

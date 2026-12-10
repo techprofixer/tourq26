@@ -1,7 +1,8 @@
 "use client";
 
+import { useAdminSave, useUnsavedChangesGuard } from "@/hooks/useAdminSave";
+import { AdminSaveBar } from "@/components/admin/AdminSaveBar";
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import type { BrandContent } from "@/lib/brand-content";
 import {
   BRAND_FONTS,
@@ -16,47 +17,7 @@ import {
 import { AiGenerateButton } from "@/components/admin/AiGenerateButton";
 import { ImageUploadField } from "@/components/admin/ImageUploadField";
 import { ADMIN_INPUT_CLASS as inputClass } from "@/components/admin/form-styles";
-
-function Field({
-  label,
-  value,
-  onChange,
-  textarea,
-  rows = 3,
-  placeholder,
-  type = "text",
-}: {
-  label: string;
-  value: string;
-  onChange: (v: string) => void;
-  textarea?: boolean;
-  rows?: number;
-  placeholder?: string;
-  type?: string;
-}) {
-  return (
-    <div>
-      <label className="block text-sm font-medium text-foreground/90">{label}</label>
-      {textarea ? (
-        <textarea
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          rows={rows}
-          placeholder={placeholder}
-          className={inputClass}
-        />
-      ) : (
-        <input
-          type={type}
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          placeholder={placeholder}
-          className={inputClass}
-        />
-      )}
-    </div>
-  );
-}
+import { TextField } from "@/components/admin/TextField";
 
 const COLOR_META: Record<ThemeColorField, { label: string; hint: string }> = {
   colorPrimary: { label: "Primary", hint: "Main CTA buttons and key UI on light backgrounds." },
@@ -139,12 +100,13 @@ export function BrandForm({
   /** Fires on every field change so a parent can drive a live preview — save logic stays local. */
   onChange?: (data: BrandContent) => void;
 }) {
-  const router = useRouter();
   const [data, setData] = useState<BrandContent>(initialData);
+  const [dirty, setDirty] = useState(false);
+  const { save: saveBrand, saving, error: saveError, success, reset } = useAdminSave<BrandContent>({ url: "/api/admin/content/brand" });
+  const [themeError, setThemeError] = useState("");
+  const error = themeError || saveError;
+  useUnsavedChangesGuard(dirty);
   const [businessDescription, setBusinessDescription] = useState("");
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState(false);
 
   useEffect(() => {
     onChange?.(data);
@@ -152,12 +114,14 @@ export function BrandForm({
   }, [data]);
 
   const update = <K extends keyof BrandContent>(key: K, value: BrandContent[K]) => {
-    setSuccess(false);
+    reset();
+    setDirty(true);
     setData((prev) => ({ ...prev, [key]: value }));
   };
 
   const applyPreset = (preset: ThemePreset) => {
-    setSuccess(false);
+    reset();
+    setDirty(true);
     // The default preset clears the fields so the site keeps tracking globals.css.
     const isDefault = preset.key === "torq";
     setData((prev) => ({
@@ -171,25 +135,11 @@ export function BrandForm({
 
   const save = async () => {
     if (themeInvalid) {
-      setError("Fix the highlighted theme colors before saving.");
+      setThemeError("Fix the highlighted theme colors before saving.");
       return;
     }
-    setError("");
-    setSuccess(false);
-    setSaving(true);
-    const res = await fetch("/api/admin/content/brand", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(data),
-    });
-    setSaving(false);
-    if (!res.ok) {
-      const body = (await res.json().catch(() => null)) as { error?: string } | null;
-      setError(body?.error || "Save failed");
-      return;
-    }
-    setSuccess(true);
-    router.refresh();
+    setThemeError("");
+    if (await saveBrand(data)) setDirty(false);
   };
 
   return (
@@ -348,7 +298,7 @@ export function BrandForm({
             </p>
           </div>
         </div>
-        <Field
+        <TextField
           label="Describe your business in a sentence or two (used only to draft the voice below, not saved)"
           value={businessDescription}
           onChange={setBusinessDescription}
@@ -368,7 +318,7 @@ export function BrandForm({
             disabled={!businessDescription.trim()}
           />
         </div>
-        <Field
+        <TextField
           label="Voice description"
           value={data.voiceDescription}
           onChange={(v) => update("voiceDescription", v)}
@@ -376,7 +326,7 @@ export function BrandForm({
           rows={3}
           placeholder="e.g. confident, direct, technical but not jargon-heavy"
         />
-        <Field
+        <TextField
           label="Guidelines (do's / don'ts)"
           value={data.voiceGuidelines}
           onChange={(v) => update("voiceGuidelines", v)}
@@ -386,11 +336,7 @@ export function BrandForm({
         />
       </section>
 
-      {error ? <p className="text-sm text-destructive">{error}</p> : null}
-      {success ? <p className="text-sm text-success">Saved. Changes apply on the next page load.</p> : null}
-      <button type="submit" disabled={saving || themeInvalid} className="btn-base btn-primary">
-        {saving ? "Saving…" : "Save brand"}
-      </button>
+      <AdminSaveBar saving={saving} error={error} success={success} label="Save brand" successMessage="Saved. Changes apply on the next page load." />
     </form>
   );
 }

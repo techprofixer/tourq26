@@ -20,7 +20,7 @@ export default function VideoDemo() {
 
   return (
     <section className="band-dark border-t border-hairline">
-      <div className="mx-auto w-full max-w-[1280px] px-4 py-16 text-center sm:px-6 sm:py-20 lg:px-8 lg:py-[80px]">
+      <div className="container-page section text-center">
         <p className="mono-eyebrow text-white/55">PRODUCT DEMO</p>
         <h2 className="display-lg mx-auto mt-4 max-w-2xl text-white">
           Watch torqOS in action.
@@ -63,7 +63,7 @@ export default function VideoDemo() {
                     className="flex h-16 w-16 items-center justify-center rounded-full shadow-lg transition-transform duration-200 group-hover:scale-110 sm:h-20 sm:w-20"
                     style={{ background: "var(--brand-gradient)" }}
                   >
-                    <PlayIcon className="ml-1 h-6 w-6 text-[#050505] sm:h-7 sm:w-7" />
+                    <PlayIcon className="ml-1 h-6 w-6 text-accent-foreground sm:h-7 sm:w-7" />
                   </span>
                 </span>
               </button>

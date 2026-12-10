@@ -13,7 +13,7 @@ export default function Offers({ offersHeading, offersIntro, offersItems }: Offe
 
   return (
     <section className="band-light border-t border-hairline">
-      <div className="mx-auto w-full max-w-[1280px] px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-[80px]">
+      <div className="container-page section">
         <header className="grid gap-6 lg:grid-cols-12">
           <div className="lg:col-span-7">
             <p className="mono-eyebrow text-muted-foreground">LIMITED-TIME</p>

@@ -8,8 +8,9 @@ import { authorInitials, formatBlogDate } from "@/lib/blog-display";
 import { ServiceSectionNav } from "@/components/marketing/ServiceSectionNav";
 import { BlockRenderer } from "@/components/cms/BlockRenderer";
 import Faq from "@/components/Faq";
+import { looksLikeHtml } from "@/lib/text-utils";
 
-const looksLikeHtml = (v: string) => /<\/?[a-z][\s\S]*>/i.test(v);
+
 
 function KeyTakeaways({ block }: { block: Extract<CmsBlock, { type: "summary" }> }) {
   return (
@@ -19,7 +20,7 @@ function KeyTakeaways({ block }: { block: Extract<CmsBlock, { type: "summary" }>
       className="rounded-[var(--radius-md)] border border-hairline bg-[var(--app-muted)] p-5 sm:p-7"
     >
       <h2 id={`${block.id}-heading`} className="mono-eyebrow flex items-center gap-3 text-muted-foreground">
-        <span className="h-2 w-2 rounded-full bg-[var(--brand-mint)]" aria-hidden />
+        <span className="h-2 w-2 rounded-full bg-[var(--brand-accent)]" aria-hidden />
         {(block.heading || "In short").toUpperCase()}
       </h2>
       <ul className="mt-4 space-y-3 text-[16.5px] leading-[1.6] text-foreground">
@@ -166,7 +167,7 @@ export function BlogReader({
   return (
     <>
       <section className="band-light border-t border-hairline">
-        <div className="mx-auto w-full max-w-[1280px] px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+        <div className="container-page section">
           <div
             className={`grid gap-10 lg:gap-12 ${
               showToc ? "lg:grid-cols-[210px_minmax(0,1fr)]" : ""

@@ -2,8 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { readSiteContent } from "@/lib/content";
-import FloatingWhatsApp from "@/components/FloatingWhatsApp";
-import FloatingChatWidget from "@/components/FloatingChatWidget";
+import FloatingWidgets from "@/components/FloatingWidgets";
 import MetaPixel from "@/components/MetaPixel";
 import GoogleAnalytics from "@/components/GoogleAnalytics";
 import AnalyticsClickTracker from "@/components/AnalyticsClickTracker";
@@ -73,7 +72,7 @@ export async function generateMetadata(): Promise<Metadata> {
       : {}),
     openGraph: {
       type: "website",
-      locale: "en_IN",
+      locale: "en_US",
       url: siteUrl,
       siteName: site.siteName,
       title: site.ogTitle,
@@ -106,10 +105,12 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const [site, showWhatsApp, showChatAssistant, brand] = await Promise.all([
+  const [site, showWhatsApp, showChatAssistant, leadPopupFlag, contactFormFlag, brand] = await Promise.all([
     readSiteContent(),
     isFeatureEnabled("floating_whatsapp"),
     isFeatureEnabled("floating_chat_assistant"),
+    isFeatureEnabled("lead_popup"),
+    isFeatureEnabled("marketing_contact_form"),
     readBrandContent(),
   ]);
   const siteUrl = site.siteUrl.replace(/\/$/, "");
@@ -121,7 +122,7 @@ export default async function RootLayout({
     siteUrl,
     siteName: site.siteName,
     description: site.defaultDescription,
-    logo: absoluteAssetUrl(siteUrl, brand.logoUrl || "/opengraph-image"),
+    logo: absoluteAssetUrl(siteUrl, brand.logoUrl || "/icon.png"),
     sameAs: site.sameAs,
     org: site.org,
   });
@@ -134,7 +135,7 @@ export default async function RootLayout({
     url: siteUrl,
     description: site.defaultDescription,
     publisher: { "@id": organizationId(siteUrl) },
-    inLanguage: "en-IN",
+    inLanguage: "en",
   };
 
   return (
@@ -148,16 +149,40 @@ export default async function RootLayout({
             </>
           ) : null}
           {googleFontsSlugs.map((slug) => (
+            // Non-render-blocking: fetched as print media, switched to all by the script below.
             <link
               key={slug}
               rel="stylesheet"
               href={`https://fonts.googleapis.com/css2?family=${slug}&display=swap`}
+              media="print"
+              data-brand-font=""
             />
           ))}
+          {googleFontsSlugs.length ? (
+            <script
+              dangerouslySetInnerHTML={{
+                __html:
+                  "document.querySelectorAll('link[data-brand-font]').forEach(function(l){l.media='all'})",
+              }}
+            />
+          ) : null}
+          {googleFontsSlugs.length ? (
+            <noscript>
+              {googleFontsSlugs.map((slug) => (
+                <link key={slug} rel="stylesheet" href={`https://fonts.googleapis.com/css2?family=${slug}&display=swap`} />
+              ))}
+            </noscript>
+          ) : null}
           {themeCss ? <style id="brand-theme" dangerouslySetInnerHTML={{ __html: themeCss }} /> : null}
         </head>
       ) : null}
       <body className={`${inter.variable} ${jetbrainsMono.variable} font-sans antialiased`}>
+        <a
+          href="#main-content"
+          className="sr-only z-[100] rounded-md bg-white px-4 py-2 text-sm font-medium text-black focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+        >
+          Skip to content
+        </a>
         <JsonLd data={organizationJsonLd} />
         <JsonLd data={websiteJsonLd} />
         <MetaPixel />
@@ -165,8 +190,7 @@ export default async function RootLayout({
         <AnalyticsClickTracker />
         <UtmCapture />
         {children}
-        {showWhatsApp ? <FloatingWhatsApp /> : null}
-        {showChatAssistant ? <FloatingChatWidget /> : null}
+        <FloatingWidgets whatsapp={showWhatsApp} chat={showChatAssistant} leadPopup={leadPopupFlag && contactFormFlag} />
       </body>
     </html>
   );

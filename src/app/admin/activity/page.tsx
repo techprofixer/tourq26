@@ -1,3 +1,4 @@
+import { EmptyState } from "@/components/admin/EmptyState";
 import { redirect } from "next/navigation";
 import { isAdmin } from "@/lib/auth";
 import { listRecentActivity } from "@/lib/activity-log";
@@ -39,7 +40,7 @@ export default async function AdminActivityPage() {
       />
       <div className="mt-6 space-y-8">
         {groups.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No activity recorded yet.</p>
+          <EmptyState title="No activity recorded yet" />
         ) : (
           groups.map((group) => (
             <section key={group.day} className="space-y-2">

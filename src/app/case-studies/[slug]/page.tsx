@@ -103,9 +103,9 @@ export default async function CaseStudyDetailPage({
       <JsonLd data={articleLd} />
       <JsonLd data={breadcrumbLd} />
       <MarketingHeader />
-      <main>
+      <main id="main-content">
         <section className="hero-band hero-grid">
-          <div className="relative z-10 mx-auto w-full max-w-[1280px] px-4 pt-32 pb-14 sm:px-6 sm:pt-36 sm:pb-16 lg:px-8 lg:pt-40 lg:pb-[72px]">
+          <div className="container-page section-hero relative z-10">
             <Link
               href="/case-studies"
               className="mono-button inline-flex items-center gap-1 text-white/65 transition-colors hover:text-white"
@@ -160,7 +160,7 @@ export default async function CaseStudyDetailPage({
 
         {study.illustrative ? (
           <section className="border-t border-hairline bg-[var(--app-muted)]">
-            <p className="mx-auto w-full max-w-[1280px] px-4 py-4 text-[14px] text-muted-foreground sm:px-6 lg:px-8">
+            <p className="container-page py-4 text-[14px] text-muted-foreground">
               <strong className="text-foreground">Illustrative example.</strong> This story is a composite of patterns
               we see repeatedly. Its figures show the kind of outcome to expect, not a specific client&apos;s result.
             </p>
@@ -168,7 +168,7 @@ export default async function CaseStudyDetailPage({
         ) : null}
 
         <section className="band-light border-t border-hairline">
-          <div className="mx-auto w-full max-w-[1280px] px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
+          <div className="container-page section">
             <figure className="relative aspect-[21/9] w-full overflow-hidden rounded-[var(--radius-sm)] border border-hairline">
               <Image
                 src={study.coverImage}
@@ -183,7 +183,7 @@ export default async function CaseStudyDetailPage({
         </section>
 
         <section className="border-t border-hairline bg-[var(--app-muted)]" aria-labelledby="cs-challenge">
-          <div className="mx-auto grid w-full max-w-[1280px] gap-8 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-12 lg:gap-14 lg:px-8 lg:py-[80px]">
+          <div className="container-page section grid gap-8 lg:grid-cols-12 lg:gap-14">
             <p className="mono-eyebrow flex items-center gap-3 text-muted-foreground lg:col-span-4">
               <span className="flex h-8 w-8 items-center justify-center rounded-full bg-foreground text-[11px] text-white">01</span>
               THE CHALLENGE
@@ -196,7 +196,7 @@ export default async function CaseStudyDetailPage({
         </section>
 
         <section className="band-light border-t border-hairline" aria-labelledby="cs-approach">
-          <div className="mx-auto grid w-full max-w-[1280px] gap-8 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-12 lg:gap-14 lg:px-8 lg:py-[80px]">
+          <div className="container-page section grid gap-8 lg:grid-cols-12 lg:gap-14">
             <div className="lg:col-span-4">
               <p className="mono-eyebrow flex items-center gap-3 text-muted-foreground lg:sticky lg:top-28">
                 <span className="flex h-8 w-8 items-center justify-center rounded-full border border-black/15 text-[11px] text-foreground">02</span>
@@ -218,15 +218,15 @@ export default async function CaseStudyDetailPage({
           aria-labelledby="cs-outcome"
           {...(study.illustrative ? {} : { "data-speakable": "summary" })}
         >
-          <div className="mx-auto grid w-full max-w-[1280px] gap-8 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-12 lg:gap-14 lg:px-8 lg:py-[80px]">
+          <div className="container-page section grid gap-8 lg:grid-cols-12 lg:gap-14">
             <p className="mono-eyebrow flex items-center gap-3 text-white/55 lg:col-span-4">
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--brand-mint)] text-[11px] text-black">03</span>
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--brand-accent)] text-[11px] text-black">03</span>
               {study.illustrative ? "THE OUTCOME" : "KEY RESULTS"}
             </p>
             <div className="lg:col-span-8">
               <h2 id="cs-outcome" className="sr-only">Outcome</h2>
               <p className="stat-number text-[64px] leading-none text-white sm:text-[88px]">{study.metric}</p>
-              <p className="mono-label mt-3 text-[var(--brand-mint)]">{study.metricLabel.toUpperCase()}</p>
+              <p className="mono-label mt-3 text-[var(--brand-accent)]">{study.metricLabel.toUpperCase()}</p>
               <p className="display-md mt-8 max-w-[40ch] text-white/90">{study.outcome}</p>
             </div>
           </div>

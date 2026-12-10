@@ -60,7 +60,7 @@ export default function Testimonials({
       className="band-light border-t border-hairline"
       aria-labelledby="testimonials-heading"
     >
-      <div className="mx-auto w-full max-w-[1280px] px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-[80px]">
+      <div className="container-page section">
         <header className="grid gap-6 lg:grid-cols-12">
           <div className="lg:col-span-7">
             <p className="mono-eyebrow text-muted-foreground">{eyebrow}</p>
@@ -78,7 +78,7 @@ export default function Testimonials({
             <li key={t.id ?? t.name}>
               <Reveal delay={i * 90} className="h-full">
               <div className="card-flat card-hover flex h-full flex-col">
-              <p className="text-[15px] tracking-[0.15em] text-[var(--brand-mint)]" aria-label={`${t.rating} out of 5`}>
+              <p className="text-[15px] tracking-[0.15em] text-[var(--brand-accent)]" aria-label={`${t.rating} out of 5`}>
                 {"★".repeat(Math.max(0, Math.min(5, t.rating || 5)))}
               </p>
               <blockquote className="mt-4 flex-1 text-[16px] leading-[1.5] tracking-[-0.005em] text-foreground">

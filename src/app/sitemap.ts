@@ -61,6 +61,8 @@ function toDate(value: string | undefined): Date | undefined {
   return Number.isNaN(d.getTime()) ? undefined : d;
 }
 
+export const revalidate = 3600;
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = (await getSiteUrl()).replace(/\/$/, "");
   const [allBlogPosts, caseStudies, flags] = await Promise.all([
@@ -174,6 +176,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly" as const,
       priority: 0.85,
     }));
+
+  // Hub pages (/services, /industries, …) carry the newest lastmod of the pages beneath them, so
+  // freshness reaches the hub when a child changes (a hub itself has no stored edit date).
+  for (const entry of staticPages) {
+    if (entry.lastModified) continue;
+    const hubPath = new URL(entry.url).pathname;
+    if (!/^\/(services|solutions|industries|technologies|locations)$/.test(hubPath)) continue;
+    const children = [...cmsByPath.values()].filter((c) => new URL(c.url).pathname.startsWith(`${hubPath}/`));
+    const latest = newest(children.map((c) => (c.lastModified instanceof Date ? c.lastModified : toDate(c.lastModified))));
+    if (latest) entry.lastModified = latest;
+  }
 
   const seen = new Set<string>();
   const merged: MetadataRoute.Sitemap = [];

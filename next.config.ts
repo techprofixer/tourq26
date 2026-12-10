@@ -11,6 +11,8 @@ const nextConfig: NextConfig = {
   // see src/lib/redirects.ts + the enforcement point in src/proxy.ts.
   async redirects() {
     return [
+      // The Mumbai location page was retired; keep any inbound links and indexed URL working.
+      { source: "/locations/software-development-company-mumbai", destination: "/locations", permanent: true },
       // Canonical host (matches content `siteUrl`). Requires `www.torqstudio.com` as a domain in Vercel with valid SSL.
       {
         source: "/:path*",

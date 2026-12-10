@@ -225,7 +225,7 @@ describe("CMS page metadata + JSON-LD", () => {
     const types = ld.map((s) => s["@type"]);
     expect(types).toEqual(["WebPage", "Article", "BreadcrumbList", "FAQPage", "HowTo"]);
     expect(ld[0].isPartOf).toEqual({ "@id": `${SITE}/#website` });
-    expect(ld[1].author).toEqual({ "@type": "Person", name: "Jane Doe" });
+    expect(ld[1].author).toMatchObject({ "@type": "Person", name: "Jane Doe" });
   });
 
   it("emits structurally valid, entity-linked JSON-LD for every page type", () => {

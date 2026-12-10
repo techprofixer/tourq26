@@ -1,5 +1,6 @@
 import { prisma, withDbTimeout } from "@/lib/db";
 import { ENTITY_HUB_PATH, getEntityCatalogCards } from "@/lib/entity-catalog";
+import { getResolvedFeatureFlags, type FeatureFlagKey } from "@/lib/feature-flags";
 
 export type NavLink = {
   label: string;
@@ -18,6 +19,7 @@ function getDefaultNavLinks(): NavLink[] {
     { label: "Services", href: "/services", openInNewTab: false },
     { label: "Solutions", href: "/solutions", openInNewTab: false },
     { label: "Industries", href: "/industries", openInNewTab: false },
+    { label: "Case studies", href: "/case-studies", openInNewTab: false },
     { label: "Why Us", href: "/#why-us", openInNewTab: false },
     { label: "Blog", href: "/blog", openInNewTab: false },
     { label: "Freebies", href: "/freebies", openInNewTab: false },
@@ -87,4 +89,37 @@ export async function writePrimaryNav(links: NavLink[]): Promise<void> {
       }),
     ),
   ]);
+}
+
+/** Route prefixes that 307 to /feature-unavailable when their flag is off (mirrors proxy.ts / sitemap.ts). */
+const FLAG_GATED_PREFIXES: [string, FeatureFlagKey][] = [
+  ["/torqos", "torqos_landing"],
+  ["/business-systems", "business_systems_audit"],
+  ["/contact", "marketing_contact_form"],
+];
+
+/**
+ * Drops links that would land on a dead end: flag-gated pages whose flag is off, and
+ * /services/<slug> links with no published page or static fallback. Shared by the header and
+ * footer so neither can advertise a URL the site won't serve. Fails open on lookup errors.
+ */
+export async function filterAvailableLinks<T extends { href: string }>(links: T[]): Promise<T[]> {
+  const [flags, services] = await Promise.all([
+    getResolvedFeatureFlags().catch(() => null),
+    links.some((l) => l.href.startsWith(`${ENTITY_HUB_PATH.SERVICE}/`))
+      ? getEntityCatalogCards("SERVICE").catch(() => null)
+      : Promise.resolve(null),
+  ]);
+  const serviceSlugs = services ? new Set(services.map((c) => c.slug)) : null;
+  return links.filter((l) => {
+    const path = l.href.split(/[?#]/)[0];
+    if (flags) {
+      const gate = FLAG_GATED_PREFIXES.find(([prefix]) => path === prefix || path.startsWith(`${prefix}/`));
+      if (gate && !flags[gate[1]]) return false;
+    }
+    if (serviceSlugs && path.startsWith(`${ENTITY_HUB_PATH.SERVICE}/`)) {
+      return serviceSlugs.has(path.slice(ENTITY_HUB_PATH.SERVICE.length + 1));
+    }
+    return true;
+  });
 }

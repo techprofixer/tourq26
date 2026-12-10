@@ -4,12 +4,14 @@ import MarketingHeader from "@/components/MarketingHeader";
 import Footer from "@/components/Footer";
 import JsonLd from "@/components/JsonLd";
 import { getSiteUrl } from "@/lib/site-url";
-import { breadcrumbListJsonLd, DEFAULT_OG_IMAGE, INDEXABLE_ROBOTS } from "@/lib/seo";
+import { breadcrumbListJsonLd, socialMeta, INDEXABLE_ROBOTS } from "@/lib/seo";
 import { readCaseStudies } from "@/lib/case-studies-content";
 import { readPricingPlans } from "@/lib/pricing-content";
 import { requireMarketingFeature } from "@/lib/require-marketing-feature";
 import TorqosAnalytics from "./TorqosAnalytics";
-import DemoCta from "./DemoCta";
+import TrackedCtaLink from "@/components/marketing/TrackedCtaLink";
+import { ToneChip } from "@/components/marketing/ToneChip";
+import CtaBand from "@/components/marketing/CtaBand";
 import VideoDemo from "./VideoDemo";
 import PlatformExplorer from "./PlatformExplorer";
 import PricingPlans from "./PricingPlans";
@@ -45,17 +47,11 @@ import {
 export async function generateMetadata(): Promise<Metadata> {
   const baseUrl = await getSiteUrl();
   return {
-    title: "torqOS — The Business Operating System for Growing Companies | Torq Studio",
+    title: "torqOS: The Business Operating System",
     description:
       "torqOS unifies your CRM, operations, finances and reporting into one system — so your team stops running the business on spreadsheets and WhatsApp. Book a demo.",
     alternates: { canonical: `${baseUrl}/torqos` },
-    openGraph: {
-      images: [DEFAULT_OG_IMAGE],
-      title: "torqOS — The Business Operating System for Growing Companies | Torq Studio",
-      description:
-        "torqOS unifies your CRM, operations, finances and reporting into one system — so your team stops running the business on spreadsheets and WhatsApp. Book a demo.",
-      url: `${baseUrl}/torqos`,
-    },
+    ...socialMeta({ title: "torqOS — The Business Operating System for Growing Companies | Torq Studio", description: "torqOS unifies your CRM, operations, finances and reporting into one system — so your team stops running the business on spreadsheets and WhatsApp. Book a demo.", url: `${baseUrl}/torqos` }),
     robots: INDEXABLE_ROBOTS,
   };
 }
@@ -238,16 +234,10 @@ const STAT_TILES = [
 ];
 
 const ACTIVITY_ROWS = [
-  { title: "Acme Logistics", tag: "NEW LEAD", tone: "blue" as const },
-  { title: "Quotation #1042", tag: "SENT", tone: "mint" as const },
-  { title: "Job #204 — AC Service", tag: "DONE", tone: "white" as const },
+  { title: "Acme Logistics", tag: "NEW LEAD", tone: "secondary" as const },
+  { title: "Quotation #1042", tag: "SENT", tone: "accent" as const },
+  { title: "Job #204 — AC Service", tag: "DONE", tone: "neutral" as const },
 ];
-
-const ACTIVITY_TONE_CLASSES: Record<(typeof ACTIVITY_ROWS)[number]["tone"], string> = {
-  blue: "border-[var(--brand-orange)]/40 text-[var(--brand-orange)]",
-  mint: "border-[var(--brand-mint)]/50 text-[var(--brand-mint)]",
-  white: "border-white/20 text-white/60",
-};
 
 export default async function TorqosPage() {
   await requireMarketingFeature("torqos_landing", "torqos_landing");
@@ -264,15 +254,15 @@ export default async function TorqosPage() {
       <JsonLd data={breadcrumbLd} />
       <TorqosAnalytics />
       <MarketingHeader />
-      <main>
+      <main id="main-content">
         {/* Hero */}
         <section className="hero-band">
-          <div className="relative z-10 mx-auto grid w-full max-w-[1280px] grid-cols-1 items-center gap-14 px-4 pt-28 pb-16 sm:px-6 sm:pt-32 sm:pb-20 lg:grid-cols-12 lg:gap-10 lg:px-8 lg:pt-36 lg:pb-24">
+          <div className="container-page section-hero relative z-10 grid grid-cols-1 items-center gap-14 lg:grid-cols-12 lg:gap-10">
             <div className="lg:col-span-7">
               <p className="mono-eyebrow animate-fade-up text-white/55 opacity-0 animate-delay-1">
                 TORQOS — THE BUSINESS OPERATING SYSTEM
               </p>
-              <h1 className="display-xxl animate-fade-up mt-5 max-w-[15ch] text-white opacity-0 animate-delay-2">
+              <h1 className="display-xxl animate-rise mt-5 max-w-[15ch] text-white">
                 One system to run your entire business.
               </h1>
               <p className="animate-fade-up mt-6 max-w-xl text-[17px] leading-[1.5] text-white/70 opacity-0 animate-delay-3">
@@ -281,9 +271,9 @@ export default async function TorqosPage() {
                 disconnected apps.
               </p>
               <div className="animate-fade-up mt-9 flex flex-col items-start gap-3 opacity-0 animate-delay-4">
-                <DemoCta ctaId="hero" className="btn-base btn-primary">
+                <TrackedCtaLink event="booking_click" params={{ product: "torqos" }} href="/contact" ctaId="hero" className="btn-base btn-primary">
                   Book a Demo
-                </DemoCta>
+                </TrackedCtaLink>
                 <span className="mono-label text-white/45">
                   30-MINUTE WALKTHROUGH · NO OBLIGATION
                 </span>
@@ -305,12 +295,12 @@ export default async function TorqosPage() {
                       {SIDEBAR_MODULES.map(({ short, Icon }, i) => (
                         <div
                           key={short}
-                          className={`flex items-center gap-2 rounded-[4px] px-2 py-2 ${
+                          className={`flex items-center gap-2 rounded-[var(--radius-sm)] px-2 py-2 ${
                             i === 0 ? "bg-white/10" : ""
                           }`}
                         >
                           <Icon className="h-3.5 w-3.5 shrink-0 text-white/55" />
-                          <span className="hidden truncate text-[10px] tracking-wide text-white/45 sm:inline">
+                          <span className="hidden truncate text-[11px] tracking-wide text-white/45 sm:inline">
                             {short}
                           </span>
                         </div>
@@ -319,8 +309,8 @@ export default async function TorqosPage() {
                     <div className="col-span-9 space-y-3 p-3 sm:p-4">
                       <div className="grid grid-cols-3 gap-2 sm:gap-3">
                         {STAT_TILES.map((stat) => (
-                          <div key={stat.label} className="rounded-[4px] border border-white/10 p-2 sm:p-3">
-                            <p className="mono-label text-[9px] text-white/35 sm:text-[10px]">{stat.label}</p>
+                          <div key={stat.label} className="rounded-[var(--radius-sm)] border border-white/10 p-2 sm:p-3">
+                            <p className="mono-label text-[11px] text-white/35 sm:text-[11px]">{stat.label}</p>
                             <p className="mt-1.5 truncate text-[13px] font-medium text-white sm:text-[14px]">
                               {stat.value}
                             </p>
@@ -333,7 +323,7 @@ export default async function TorqosPage() {
                                     height: `${h}%`,
                                     background:
                                       i === stat.bars.length - 1
-                                        ? "var(--brand-mint)"
+                                        ? "var(--brand-accent)"
                                         : "rgba(255,255,255,0.18)",
                                   }}
                                 />
@@ -346,18 +336,14 @@ export default async function TorqosPage() {
                         {ACTIVITY_ROWS.map((row) => (
                           <div
                             key={row.title}
-                            className="flex items-center gap-3 rounded-[4px] border border-white/10 px-3 py-2"
+                            className="flex items-center gap-3 rounded-[var(--radius-sm)] border border-white/10 px-3 py-2"
                           >
                             <span className="h-6 w-6 shrink-0 rounded-full bg-white/10" />
                             <div className="min-w-0 flex-1">
                               <p className="truncate text-[12px] text-white/70">{row.title}</p>
                               <div className="mt-1.5 h-1 w-1/3 rounded-full bg-white/10" />
                             </div>
-                            <span
-                              className={`mono-label shrink-0 rounded-full border px-2 py-1 text-[9px] ${ACTIVITY_TONE_CLASSES[row.tone]}`}
-                            >
-                              {row.tag}
-                            </span>
+                            <ToneChip tone={row.tone}>{row.tag}</ToneChip>
                           </div>
                         ))}
                       </div>
@@ -374,7 +360,7 @@ export default async function TorqosPage() {
 
         {/* Problem */}
         <section className="band-light border-t border-hairline">
-          <div className="mx-auto w-full max-w-[1280px] px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-[80px]">
+          <div className="container-page section">
             <p className="mono-eyebrow text-muted-foreground">THE PROBLEM</p>
             <h2 className="display-lg mt-4 max-w-2xl text-foreground">
               Growing businesses outgrow spreadsheets fast.
@@ -394,7 +380,7 @@ export default async function TorqosPage() {
 
         {/* Solution */}
         <section className="border-t border-hairline">
-          <div className="mx-auto w-full max-w-[1280px] px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-[80px]">
+          <div className="container-page section">
             <div className="grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-8">
               <div className="lg:col-span-6">
                 <p className="mono-eyebrow text-muted-foreground">THE SOLUTION</p>
@@ -459,7 +445,7 @@ export default async function TorqosPage() {
 
         {/* Platform modules — interactive tab explorer */}
         <section className="band-dark border-t border-hairline">
-          <div className="mx-auto w-full max-w-[1280px] px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-[80px]">
+          <div className="container-page section">
             <p className="mono-eyebrow text-white/55">PLATFORM MODULES</p>
             <h2 className="display-lg mt-4 max-w-2xl text-white">
               See how each module fits into the same system.
@@ -470,7 +456,7 @@ export default async function TorqosPage() {
 
         {/* Modules */}
         <section className="band-light border-t border-hairline">
-          <div className="mx-auto w-full max-w-[1280px] px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-[80px]">
+          <div className="container-page section">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
               <div>
                 <p className="mono-eyebrow text-muted-foreground">WHAT&apos;S INSIDE</p>
@@ -488,7 +474,7 @@ export default async function TorqosPage() {
 
         {/* Who it's for */}
         <section className="border-t border-hairline">
-          <div className="mx-auto w-full max-w-[1280px] px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-[80px]">
+          <div className="container-page section">
             <p className="mono-eyebrow text-muted-foreground">WHO IT&apos;S FOR</p>
             <h2 className="display-lg mt-4 max-w-2xl text-foreground">
               Built for operations-heavy businesses ready to scale.
@@ -512,7 +498,7 @@ export default async function TorqosPage() {
         {/* Proof / case studies */}
         {caseStudies.length > 0 ? (
           <section className="band-light border-t border-hairline">
-            <div className="mx-auto w-full max-w-[1280px] px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-[80px]">
+            <div className="container-page section">
               <p className="mono-eyebrow text-muted-foreground">PROOF</p>
               <h2 className="display-lg mt-4 max-w-2xl text-foreground">Results, not promises.</h2>
               <div className="mt-10 grid gap-5 lg:grid-cols-3">
@@ -538,7 +524,7 @@ export default async function TorqosPage() {
         {/* Pricing */}
         {pricingPlans.length > 0 ? (
           <section className="border-t border-hairline">
-            <div className="mx-auto w-full max-w-[1280px] px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-[80px]">
+            <div className="container-page section">
               <div className="text-center">
                 <p className="mono-eyebrow text-muted-foreground">PRICING</p>
                 <h2 className="display-lg mx-auto mt-4 max-w-2xl text-foreground">
@@ -555,24 +541,15 @@ export default async function TorqosPage() {
           </section>
         ) : null}
 
-        {/* Final CTA */}
-        <section className="hero-band">
-          <div className="relative z-10 mx-auto w-full max-w-[1280px] px-4 py-16 text-center sm:px-6 sm:py-20 lg:px-8">
-            <p className="mono-eyebrow text-white/55">SEE IT ON YOUR OPERATIONS</p>
-            <h2 className="display-lg mx-auto mt-4 max-w-2xl text-white">
-              Book a demo and see torqOS built around your business.
-            </h2>
-            <p className="mx-auto mt-6 max-w-xl text-[16px] leading-[1.5] text-white/70">
-              In 30 minutes, we&apos;ll show you exactly how torqOS would look running your
-              leads, your workflows, and your data — no obligation.
-            </p>
-            <div className="mt-8 flex flex-col items-center gap-3">
-              <DemoCta ctaId="final" className="btn-base btn-primary">
-                Book a Demo
-              </DemoCta>
-            </div>
-          </div>
-        </section>
+        <CtaBand
+          eyebrow="SEE IT ON YOUR OPERATIONS"
+          heading="Book a demo and see torqOS built around your business."
+          body="In 30 minutes, we'll show you exactly how torqOS would look running your leads, your workflows, and your data — no obligation."
+        >
+          <TrackedCtaLink event="booking_click" params={{ product: "torqos" }} href="/contact" ctaId="final" className="btn-base btn-primary">
+            Book a Demo
+          </TrackedCtaLink>
+        </CtaBand>
       </main>
       <Footer />
     </div>

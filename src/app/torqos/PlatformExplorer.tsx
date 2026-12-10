@@ -1,7 +1,8 @@
 "use client";
 
+import { ToneChip, type Tone } from "@/components/marketing/ToneChip";
 import { useState } from "react";
-import DemoCta from "./DemoCta";
+import TrackedCtaLink from "@/components/marketing/TrackedCtaLink";
 import {
   ChecklistIcon,
   ContactCardIcon,
@@ -17,22 +18,6 @@ import {
  * convention — never a claim about real customer data.
  */
 
-type Tone = "orange" | "mint" | "white";
-
-const TONE_CLASSES: Record<Tone, string> = {
-  orange: "border-[var(--brand-orange)]/40 text-[var(--brand-orange)]",
-  mint: "border-[var(--brand-mint)]/50 text-[var(--brand-mint)]",
-  white: "border-white/20 text-white/60",
-};
-
-function Chip({ tone, children }: { tone: Tone; children: React.ReactNode }) {
-  return (
-    <span className={`mono-label shrink-0 rounded-full border px-2 py-1 text-[9px] ${TONE_CLASSES[tone]}`}>
-      {children}
-    </span>
-  );
-}
-
 function Row({
   title,
   subtitle,
@@ -45,12 +30,12 @@ function Row({
   tag: string;
 }) {
   return (
-    <div className="flex items-center gap-3 rounded-[4px] border border-white/10 px-3 py-2.5">
+    <div className="flex items-center gap-3 rounded-[var(--radius-sm)] border border-white/10 px-3 py-2.5">
       <div className="min-w-0 flex-1">
         <p className="truncate text-[12.5px] text-white/80">{title}</p>
         <p className="mono-label mt-1 truncate text-white/35">{subtitle}</p>
       </div>
-      <Chip tone={tone}>{tag}</Chip>
+      <ToneChip tone={tone}>{tag}</ToneChip>
     </div>
   );
 }
@@ -71,16 +56,16 @@ const TABS = [
             { label: "OPEN DEALS", value: "37" },
             { label: "CONV. RATE", value: "3.4%" },
           ].map((s) => (
-            <div key={s.label} className="rounded-[4px] border border-white/10 p-2.5 sm:p-3">
-              <p className="mono-label text-[9px] text-white/35 sm:text-[10px]">{s.label}</p>
+            <div key={s.label} className="rounded-[var(--radius-sm)] border border-white/10 p-2.5 sm:p-3">
+              <p className="mono-label text-[11px] text-white/35 sm:text-[11px]">{s.label}</p>
               <p className="mt-2 text-[15px] font-medium text-white sm:text-[17px]">{s.value}</p>
             </div>
           ))}
         </div>
         <div className="space-y-2">
-          <Row title="Meridian Logistics" subtitle="New lead · assigned to Sara" tone="orange" tag="NEW" />
-          <Row title="Quotation #1188" subtitle="Sent to Acme Retail Group" tone="mint" tag="SENT" />
-          <Row title="Job #341 — Pump Service" subtitle="Closed by field team" tone="white" tag="DONE" />
+          <Row title="Meridian Logistics" subtitle="New lead · assigned to Sara" tone="secondary" tag="NEW" />
+          <Row title="Quotation #1188" subtitle="Sent to Acme Retail Group" tone="accent" tag="SENT" />
+          <Row title="Job #341 — Pump Service" subtitle="Closed by field team" tone="neutral" tag="DONE" />
         </div>
       </div>
     ),
@@ -94,10 +79,10 @@ const TABS = [
     body: "Dispatch, track, and close jobs with full visibility for schedulers, technicians, and customers — no more status updates over the phone.",
     panel: (
       <div className="space-y-2 p-3 sm:p-4">
-        <Row title="#3021 — AC Installation" subtitle="Technician: R. Fernandez" tone="orange" tag="IN PROGRESS" />
-        <Row title="#3020 — Generator Service" subtitle="Technician: D. Okafor" tone="mint" tag="SCHEDULED" />
-        <Row title="#3018 — Pipe Repair" subtitle="Technician: A. Haddad" tone="white" tag="DONE" />
-        <Row title="#3017 — Site Inspection" subtitle="Technician: Unassigned" tone="orange" tag="PENDING" />
+        <Row title="#3021 — AC Installation" subtitle="Technician: R. Fernandez" tone="secondary" tag="IN PROGRESS" />
+        <Row title="#3020 — Generator Service" subtitle="Technician: D. Okafor" tone="accent" tag="SCHEDULED" />
+        <Row title="#3018 — Pipe Repair" subtitle="Technician: A. Haddad" tone="neutral" tag="DONE" />
+        <Row title="#3017 — Site Inspection" subtitle="Technician: Unassigned" tone="secondary" tag="PENDING" />
       </div>
     ),
   },
@@ -110,9 +95,9 @@ const TABS = [
     body: "No more leads sitting in someone's inbox. Every conversation, quote, and deal stage is visible to the whole team, in real time.",
     panel: (
       <div className="space-y-2 p-3 sm:p-4">
-        <Row title="Northbay Distributors" subtitle="$18,400 · Proposal sent" tone="orange" tag="QUALIFIED" />
-        <Row title="Vantage Property Group" subtitle="$9,200 · Follow-up due" tone="mint" tag="NEGOTIATION" />
-        <Row title="Acme Retail Group" subtitle="$24,000 · Contract signed" tone="white" tag="WON" />
+        <Row title="Northbay Distributors" subtitle="$18,400 · Proposal sent" tone="secondary" tag="QUALIFIED" />
+        <Row title="Vantage Property Group" subtitle="$9,200 · Follow-up due" tone="accent" tag="NEGOTIATION" />
+        <Row title="Acme Retail Group" subtitle="$24,000 · Contract signed" tone="neutral" tag="WON" />
       </div>
     ),
   },
@@ -130,14 +115,14 @@ const TABS = [
             { label: "COLLECTED", value: "$92,140" },
             { label: "OUTSTANDING", value: "$14,900" },
           ].map((s) => (
-            <div key={s.label} className="rounded-[4px] border border-white/10 p-2.5 sm:p-3">
-              <p className="mono-label text-[9px] text-white/35 sm:text-[10px]">{s.label}</p>
+            <div key={s.label} className="rounded-[var(--radius-sm)] border border-white/10 p-2.5 sm:p-3">
+              <p className="mono-label text-[11px] text-white/35 sm:text-[11px]">{s.label}</p>
               <p className="mt-2 text-[15px] font-medium text-white sm:text-[17px]">{s.value}</p>
             </div>
           ))}
         </div>
-        <Row title="Invoice #INV-2291" subtitle="Meridian Logistics" tone="mint" tag="PAID" />
-        <Row title="Invoice #INV-2294" subtitle="Vantage Property Group" tone="orange" tag="DUE IN 3 DAYS" />
+        <Row title="Invoice #INV-2291" subtitle="Meridian Logistics" tone="accent" tag="PAID" />
+        <Row title="Invoice #INV-2294" subtitle="Vantage Property Group" tone="secondary" tag="DUE IN 3 DAYS" />
       </div>
     ),
   },
@@ -150,9 +135,9 @@ const TABS = [
     body: "Every customer issue gets tracked from first message to resolution — with the same visibility your ops and CRM teams already have.",
     panel: (
       <div className="space-y-2 p-3 sm:p-4">
-        <Row title="#T-514 — Delayed delivery" subtitle="Northbay Distributors" tone="orange" tag="HIGH" />
-        <Row title="#T-512 — Invoice question" subtitle="Acme Retail Group" tone="white" tag="LOW" />
-        <Row title="#T-509 — Warranty claim" subtitle="Vantage Property Group" tone="mint" tag="RESOLVED" />
+        <Row title="#T-514 — Delayed delivery" subtitle="Northbay Distributors" tone="secondary" tag="HIGH" />
+        <Row title="#T-512 — Invoice question" subtitle="Acme Retail Group" tone="neutral" tag="LOW" />
+        <Row title="#T-509 — Warranty claim" subtitle="Vantage Property Group" tone="accent" tag="RESOLVED" />
       </div>
     ),
   },
@@ -191,9 +176,9 @@ export default function PlatformExplorer() {
         <div className="lg:col-span-5">
           <h3 className="display-lg max-w-md text-white">{tab.headline}</h3>
           <p className="mt-5 max-w-md text-[15px] leading-[1.6] text-white/65">{tab.body}</p>
-          <DemoCta ctaId={`explorer-${tab.key}`} className="btn-base btn-outline mt-8">
+          <TrackedCtaLink event="booking_click" params={{ product: "torqos" }} href="/contact" ctaId={`explorer-${tab.key}`} className="btn-base btn-outline mt-8">
             Explore the Dashboard
-          </DemoCta>
+          </TrackedCtaLink>
         </div>
 
         <div className="lg:col-span-7">

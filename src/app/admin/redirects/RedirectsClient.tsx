@@ -4,6 +4,9 @@ import { useState } from "react";
 import type { RedirectDto } from "@/lib/redirects";
 import { ADMIN_INPUT_CLASS as inputClass } from "@/components/admin/form-styles";
 import { useAdminMutation } from "@/hooks/useAdminMutation";
+import { confirmAction } from "@/components/admin/ConfirmDialog";
+import { EmptyState } from "@/components/admin/EmptyState";
+import { StatusBanner } from "@/components/admin/StatusBanner";
 
 export function RedirectsClient({ initialRedirects }: { initialRedirects: RedirectDto[] }) {
   const [redirects, setRedirects] = useState<RedirectDto[]>(initialRedirects);
@@ -37,7 +40,15 @@ export function RedirectsClient({ initialRedirects }: { initialRedirects: Redire
     });
   };
 
-  const remove = async (id: string) => {
+  const remove = async (r: RedirectDto) => {
+    const ok = await confirmAction({
+      title: "Delete this redirect?",
+      description: `${r.fromPath} will stop redirecting and may return a 404.`,
+      confirmLabel: "Delete",
+      danger: true,
+    });
+    if (!ok) return;
+    const id = r.id;
     setRedirects((prev) => prev.filter((r) => r.id !== id));
     await fetch(`/api/admin/redirects/${id}`, { method: "DELETE" });
   };
@@ -63,7 +74,7 @@ export function RedirectsClient({ initialRedirects }: { initialRedirects: Redire
             </select>
           </div>
         </div>
-        {error ? <p className="text-sm text-destructive">{error}</p> : null}
+        {error ? <StatusBanner kind="error">{error}</StatusBanner> : null}
         <button type="button" disabled={saving || !fromPath || !toPath} onClick={add} className="btn-base btn-primary">
           {saving ? "Adding…" : "Add redirect"}
         </button>
@@ -72,7 +83,7 @@ export function RedirectsClient({ initialRedirects }: { initialRedirects: Redire
       <section className="card-flat space-y-3">
         <h2 className="display-sm text-foreground">Rules</h2>
         {redirects.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No redirects yet.</p>
+          <EmptyState title="No redirects yet" description="Add one above to send an old URL to a new page." />
         ) : (
           <div className="space-y-2">
             {redirects.map((r) => (
@@ -89,7 +100,7 @@ export function RedirectsClient({ initialRedirects }: { initialRedirects: Redire
                   <button type="button" onClick={() => toggleActive(r)} className="btn-base btn-secondary !px-2 !py-1 text-xs">
                     {r.isActive ? "Disable" : "Enable"}
                   </button>
-                  <button type="button" onClick={() => remove(r.id)} className="btn-base btn-secondary !px-2 !py-1 text-xs text-destructive">
+                  <button type="button" onClick={() => remove(r)} className="btn-base btn-secondary !px-2 !py-1 text-xs text-destructive">
                     Delete
                   </button>
                 </div>

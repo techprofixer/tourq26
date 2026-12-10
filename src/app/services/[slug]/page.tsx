@@ -7,7 +7,7 @@ import { CmsPageView, findPublishedPage } from "@/components/cms/CmsEntityPage";
 import { getServicePage, servicePages, serviceContentToBlocks } from "@/data/services-content";
 import { readSiteContent } from "@/lib/content";
 import { getSiteUrl } from "@/lib/site-url";
-import { breadcrumbListJsonLd, faqPageJsonLd, serviceJsonLd, webPageJsonLd, howToJsonLd, DEFAULT_OG_IMAGE, INDEXABLE_ROBOTS, seoTitle, fitDescription } from "@/lib/seo";
+import { breadcrumbListJsonLd, faqPageJsonLd, serviceJsonLd, webPageJsonLd, socialMeta, INDEXABLE_ROBOTS, seoTitle, fitDescription } from "@/lib/seo";
 import { BlockRenderer } from "@/components/cms/BlockRenderer";
 import { RelatedContentSection } from "@/components/marketing/RelatedContentSection";
 import { buildPageMetadata } from "@/lib/cms/metadata";
@@ -32,7 +32,7 @@ export async function generateMetadata({
   const site = await readSiteContent();
   const baseUrl = site.siteUrl.replace(/\/$/, "");
 
-  const cms = await findPublishedPage(`/services/${slug}`);
+  const cms = await findPublishedPage(`/services/${slug}`, { tolerateDbError: true });
   if (cms) return buildPageMetadata(cms, baseUrl, site.siteName);
 
   const page = getServicePage(slug);
@@ -41,12 +41,7 @@ export async function generateMetadata({
     title: seoTitle(page.title, site.siteName),
     description: fitDescription(page.description),
     alternates: { canonical: `${baseUrl}/services/${page.slug}` },
-    openGraph: {
-      images: [DEFAULT_OG_IMAGE],
-      title: `${page.title} | Torq Studio`,
-      description: page.description,
-      url: `${baseUrl}/services/${page.slug}`,
-    },
+    ...socialMeta({ title: `${page.title} | Torq Studio`, description: page.description, url: `${baseUrl}/services/${page.slug}` }),
     robots: INDEXABLE_ROBOTS,
   };
 }
@@ -58,7 +53,7 @@ export default async function ServiceDetailPage({
 }) {
   const { slug } = await params;
 
-  const cms = await findPublishedPage(`/services/${slug}`);
+  const cms = await findPublishedPage(`/services/${slug}`, { tolerateDbError: true });
   if (cms) return <CmsPageView page={cms} />;
 
   const page = getServicePage(slug);
@@ -82,13 +77,6 @@ export default async function ServiceDetailPage({
     name: `${page.title} | Torq Studio`,
     description: page.description,
   });
-  const processBlock = serviceContentToBlocks(page).find((b) => b.type === "process");
-  const howToLd = howToJsonLd({
-    siteUrl,
-    path: `/services/${page.slug}`,
-    name: `How we deliver ${page.title.toLowerCase()}`,
-    steps: processBlock?.type === "process" ? processBlock.steps : [],
-  });
   const serviceLd = serviceJsonLd({
     siteUrl,
     path: `/services/${page.slug}`,
@@ -103,9 +91,8 @@ export default async function ServiceDetailPage({
       <JsonLd data={breadcrumbLd} />
       <JsonLd data={webLd} />
       <JsonLd data={serviceLd} />
-      <JsonLd data={howToLd} />
       <MarketingHeader />
-      <main>
+      <main id="main-content">
         <BlockRenderer
           blocks={serviceContentToBlocks(page)}
           variant="service"

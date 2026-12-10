@@ -60,6 +60,8 @@ export function BlogPostCard({ post, variant = "compact" }: Props) {
               <img
                 src={post.coverImage}
                 alt=""
+                loading="lazy"
+                decoding="async"
                 className="absolute inset-0 h-full w-full object-cover"
               />
             ) : (
@@ -102,6 +104,10 @@ export function BlogPostCard({ post, variant = "compact" }: Props) {
           <img
             src={post.coverImage}
             alt=""
+            width={1200}
+            height={630}
+            loading="lazy"
+            decoding="async"
             className="aspect-[1200/630] w-full border-b border-hairline object-cover"
           />
         ) : null}

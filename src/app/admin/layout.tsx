@@ -1,14 +1,7 @@
 import { isAdmin } from "@/lib/auth";
-import {
-  readBlogPosts,
-  readContactSubmissions,
-  readChatFeedback,
-} from "@/lib/content";
 import { getResolvedFeatureFlags } from "@/lib/feature-flags";
-import { readCaseStudies } from "@/lib/case-studies-content";
-import { countNewAuditLeads } from "@/lib/audit-leads-content";
-import { AdminSidebar } from "./AdminSidebar";
-import { AdminTopBar } from "./AdminTopBar";
+import { readAdminBadgeCounts } from "@/lib/admin-counts";
+import { AdminShell } from "./AdminShell";
 import "quill/dist/quill.snow.css";
 
 export default async function AdminLayout({
@@ -24,37 +17,11 @@ export default async function AdminLayout({
     );
   }
 
-  const [posts, submissions, flags, caseStudies, chatFeedback, newLeadCount] = await Promise.all([
-    readBlogPosts(),
-    readContactSubmissions(),
-    getResolvedFeatureFlags(),
-    readCaseStudies(),
-    readChatFeedback(),
-    countNewAuditLeads(),
-  ]);
-  const draftCount = posts.filter(
-    (p) => (p.status ?? "published") === "draft",
-  ).length;
+  const [counts, flags] = await Promise.all([readAdminBadgeCounts(), getResolvedFeatureFlags()]);
 
   return (
-    <div className="flex h-[100dvh] flex-col overflow-hidden bg-background text-foreground">
-      <AdminTopBar />
-      <div className="flex min-h-0 flex-1 overflow-hidden">
-        <AdminSidebar
-          blogCount={posts.length}
-          draftCount={draftCount}
-          contactCount={submissions.length}
-          caseStudyCount={caseStudies.length}
-          chatFeedbackCount={chatFeedback.length}
-          newLeadCount={newLeadCount}
-          maintenanceOn={flags.maintenance_mode === true}
-        />
-        <main className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain bg-background">
-          <div className="mx-auto w-full max-w-[1100px] px-5 py-8 lg:px-8 lg:py-10">
-            {children}
-          </div>
-        </main>
-      </div>
-    </div>
+    <AdminShell counts={counts} maintenanceOn={flags.maintenance_mode === true}>
+      {children}
+    </AdminShell>
   );
 }

@@ -5,10 +5,11 @@ import FaqList, { type FaqRendered } from "@/components/FaqList";
 import { sanitizeBlogHtml } from "@/lib/blog-sanitize";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import { buildWhatsAppMessage } from "@/lib/contact-topics";
+import { looksLikeHtml } from "@/lib/text-utils";
+
 
 export type FaqItem = { question: string; answer: string };
 
-const looksLikeHtml = (v: string) => /<\/?[a-z][\s\S]*>/i.test(v);
 const escapeHtml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const toText = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 
@@ -45,7 +46,7 @@ export default function Faq({
 
   return (
     <section id={id} className="border-t border-hairline bg-[var(--app-muted)]" aria-labelledby={`${id}-heading`}>
-      <div className="mx-auto grid w-full max-w-[1280px] gap-10 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-12 lg:gap-14 lg:px-8 lg:py-[80px]">
+      <div className="container-page section grid gap-10 lg:grid-cols-12 lg:gap-14">
         <header className="self-start lg:sticky lg:top-28 lg:col-span-4">
           <p className="mono-eyebrow flex items-center gap-3 text-muted-foreground">
             <span className="h-px w-8 bg-foreground/30" aria-hidden /> FAQ

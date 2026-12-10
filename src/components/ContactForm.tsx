@@ -1,6 +1,7 @@
 "use client";
 
-import { useId, useState } from "react";
+import FormField from "@/components/FormField";
+import { useState } from "react";
 import { MAX_CONTACT_MESSAGE_LENGTH } from "@/lib/constants";
 import { readStoredUtmParams } from "@/lib/utm";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
@@ -217,7 +218,7 @@ export default function ContactForm({
         if (waAvailable) sendWhatsApp();
         else void sendEmail();
       }}
-      className="relative space-y-6"
+      className="form-modern relative space-y-7"
       noValidate
     >
       {/* Honeypot — off-screen rather than display:none so bots still fill it. */}
@@ -227,7 +228,7 @@ export default function ContactForm({
       </div>
 
       <fieldset>
-        <legend className="mono-label text-muted-foreground">WHAT ARE YOU LOOKING FOR?</legend>
+        <legend className="mono-label">What are you looking for?</legend>
         <div className="mt-3 flex flex-wrap gap-2">
           {PROJECT_TOPICS.map((t) => {
             const on = formData.topic === t.key;
@@ -237,13 +238,9 @@ export default function ContactForm({
                 type="button"
                 aria-pressed={on}
                 onClick={() => setField("topic")(on ? "" : t.key)}
-                className={`mono-label rounded-full border px-4 py-2.5 transition-all duration-200 ${
-                  on
-                    ? "border-foreground bg-foreground text-white"
-                    : "border-black/15 text-foreground hover:-translate-y-px hover:border-foreground"
-                }`}
+                className="form-chip"
               >
-                {t.label.toUpperCase()}
+                {t.label}
               </button>
             );
           })}
@@ -251,16 +248,16 @@ export default function ContactForm({
       </fieldset>
 
       <div className="grid gap-5 sm:grid-cols-2">
-        <Field id="name" label="Name" required autoComplete="name" value={formData.name} onChange={setField("name")} placeholder="Your name" error={errors.name} />
-        <Field id="company" label="Company" autoComplete="organization" value={formData.company} onChange={setField("company")} placeholder="Optional" />
-        <Field id="email" label="Email" type="email" required={!waAvailable} autoComplete="email" value={formData.email} onChange={setField("email")} placeholder="you@company.com" error={errors.email} />
-        <Field id="phone" label="Phone / WhatsApp" type="tel" autoComplete="tel" value={formData.phone} onChange={setField("phone")} placeholder="Optional" />
+        <FormField id="name" label="Name" required autoComplete="name" value={formData.name} onChange={setField("name")} placeholder="Your name" error={errors.name} />
+        <FormField id="company" label="Company" autoComplete="organization" value={formData.company} onChange={setField("company")} placeholder="Optional" />
+        <FormField id="email" label="Email" type="email" required={!waAvailable} autoComplete="email" value={formData.email} onChange={setField("email")} placeholder="you@company.com" error={errors.email} />
+        <FormField id="phone" label="Phone / WhatsApp" type="tel" autoComplete="tel" value={formData.phone} onChange={setField("phone")} placeholder="Optional" />
       </div>
 
       <div>
         <div className="flex items-baseline justify-between gap-3">
-          <label htmlFor="message" className="mono-label block text-muted-foreground">
-            PROJECT DETAILS <span className="text-foreground">*</span>
+          <label htmlFor="message" className="mono-label block">
+            Project details <span className="text-foreground">*</span>
           </label>
           <span className="mono-label" style={{ color: nearLimit ? "var(--app-destructive)" : "var(--app-muted-fg)" }}>
             {formData.message.length}/{MAX_MESSAGE}
@@ -291,10 +288,10 @@ export default function ContactForm({
         </p>
       )}
 
-      <div className="flex flex-col gap-3 border-t border-hairline pt-6 sm:flex-row sm:flex-wrap sm:items-center">
+      <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:flex-wrap sm:items-center">
         {waAvailable ? (
           <>
-            <button type="submit" className="btn-base btn-shine !bg-whatsapp !px-7 !py-4 text-white hover:brightness-95">
+            <button type="submit" className="btn-base !bg-whatsapp !px-7 !py-4 text-white shadow-[0_8px_20px_-8px_rgba(37,211,102,0.6)] hover:brightness-95">
               <WhatsAppIcon className="h-5 w-5" /> Send on WhatsApp
             </button>
             <button type="button" onClick={() => void sendEmail()} disabled={status === "sending"} className="btn-base btn-outline !py-4">
@@ -306,58 +303,8 @@ export default function ContactForm({
             {status === "sending" ? "Sending…" : "Send message"}
           </button>
         )}
-        <span className="mono-label text-muted-foreground sm:ml-auto">NO COMMITMENT · 24 HOUR REPLY</span>
+        <span className="mono-label sm:ml-auto">No commitment · 24 hour reply</span>
       </div>
     </form>
-  );
-}
-
-function Field({
-  id,
-  label,
-  type = "text",
-  required = false,
-  autoComplete,
-  value,
-  onChange,
-  placeholder,
-  error,
-}: {
-  id: string;
-  label: string;
-  type?: string;
-  required?: boolean;
-  autoComplete?: string;
-  value: string;
-  onChange: (v: string) => void;
-  placeholder?: string;
-  error?: string;
-}) {
-  const errorId = useId();
-  return (
-    <div>
-      <label htmlFor={id} className="mono-label block text-muted-foreground">
-        {label.toUpperCase()}
-        {required ? <span className="ml-1 text-foreground">*</span> : null}
-      </label>
-      <input
-        id={id}
-        type={type}
-        required={required}
-        autoComplete={autoComplete}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className="text-input mt-2"
-        placeholder={placeholder}
-        aria-invalid={Boolean(error)}
-        aria-describedby={error ? errorId : undefined}
-        style={error ? { borderColor: "var(--app-destructive)" } : undefined}
-      />
-      {error ? (
-        <p id={errorId} role="alert" className="mt-1.5 text-[13px] text-[color:var(--app-destructive)]">
-          {error}
-        </p>
-      ) : null}
-    </div>
   );
 }

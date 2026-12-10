@@ -2,6 +2,7 @@
 
 import { useMemo, useRef, useState } from "react";
 import { useAdminMutation } from "@/hooks/useAdminMutation";
+import { confirmAction } from "@/components/admin/ConfirmDialog";
 
 type DocDto = { sourceId: string; title: string; url: string | null; chunkCount: number; updatedAt: string };
 
@@ -132,7 +133,7 @@ export function KnowledgeBaseClient({ initialDocs }: { initialDocs: DocDto[] }) 
   };
 
   const remove = async (doc: DocDto) => {
-    if (!window.confirm(`Remove "${doc.title}" from the chat assistant's knowledge?`)) return;
+    if (!(await confirmAction({ title: `Remove "${doc.title}"?`, description: "It will no longer be used by the chat assistant.", confirmLabel: "Remove", danger: true }))) return;
     setDocs((prev) => prev.filter((d) => d.sourceId !== doc.sourceId));
     await fetch(`/api/admin/knowledge-base/${doc.sourceId}`, { method: "DELETE" });
   };
@@ -259,7 +260,7 @@ export function KnowledgeBaseClient({ initialDocs }: { initialDocs: DocDto[] }) 
           </div>
         ) : null}
         {success ? (
-          <div className="flex items-start gap-2 rounded-sm border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2.5 text-sm text-emerald-700">
+          <div className="flex items-start gap-2 rounded-sm border border-success/30 bg-success/10 px-3.5 py-2.5 text-sm text-success">
             <IconCheck />
             <span>{success}</span>
           </div>

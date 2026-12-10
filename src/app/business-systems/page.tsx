@@ -4,11 +4,12 @@ import MarketingHeader from "@/components/MarketingHeader";
 import Footer from "@/components/Footer";
 import JsonLd from "@/components/JsonLd";
 import { getSiteUrl } from "@/lib/site-url";
-import { breadcrumbListJsonLd, DEFAULT_OG_IMAGE, INDEXABLE_ROBOTS, seoTitle, fitDescription } from "@/lib/seo";
+import { breadcrumbListJsonLd, socialMeta, INDEXABLE_ROBOTS, seoTitle, fitDescription } from "@/lib/seo";
 import { readCaseStudies } from "@/lib/case-studies-content";
 import { requireMarketingFeature } from "@/lib/require-marketing-feature";
 import BusinessSystemsAnalytics from "./BusinessSystemsAnalytics";
-import AuditCta from "./AuditCta";
+import TrackedCtaLink from "@/components/marketing/TrackedCtaLink";
+import CtaBand from "@/components/marketing/CtaBand";
 
 export async function generateMetadata(): Promise<Metadata> {
   const baseUrl = await getSiteUrl();
@@ -18,13 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
       "Torq Studio builds custom CRM, automation, AI and business systems that help growing businesses replace manual processes with smarter workflows.",
     ),
     alternates: { canonical: `${baseUrl}/business-systems` },
-    openGraph: {
-      images: [DEFAULT_OG_IMAGE],
-      title: "Business Automation & Custom Software for Growing Businesses | Torq Studio",
-      description:
-        "Torq Studio builds custom CRM, automation, AI and business systems that help growing businesses replace manual processes with smarter workflows.",
-      url: `${baseUrl}/business-systems`,
-    },
+    ...socialMeta({ title: "Business Automation & Custom Software for Growing Businesses | Torq Studio", description: "Torq Studio builds custom CRM, automation, AI and business systems that help growing businesses replace manual processes with smarter workflows.", url: `${baseUrl}/business-systems` }),
     robots: INDEXABLE_ROBOTS,
   };
 }
@@ -81,10 +76,10 @@ export default async function BusinessSystemsPage() {
       <JsonLd data={breadcrumbLd} />
       <BusinessSystemsAnalytics />
       <MarketingHeader />
-      <main>
+      <main id="main-content">
         {/* Hero */}
         <section className="hero-band">
-          <div className="relative z-10 mx-auto w-full max-w-[1280px] px-4 pt-28 pb-16 text-center sm:px-6 sm:pt-32 sm:pb-20 lg:px-8 lg:pt-36 lg:pb-24">
+          <div className="container-page section-hero relative z-10 text-center">
             <p className="mono-eyebrow text-white/55">FREE BUSINESS SYSTEMS AUDIT</p>
             <h1 className="display-xxl mx-auto mt-5 max-w-3xl text-white">
               Still running your business on WhatsApp + Excel?
@@ -94,9 +89,9 @@ export default async function BusinessSystemsPage() {
               customers, tasks and operations into one place.
             </p>
             <div className="mt-9 flex flex-col items-center gap-3">
-              <AuditCta ctaId="hero" className="btn-base btn-primary">
+              <TrackedCtaLink href="/business-systems/audit" event="cta_click" ctaId="hero" className="btn-base btn-primary">
                 Book a Free Business Systems Audit
-              </AuditCta>
+              </TrackedCtaLink>
               <span className="mono-label text-white/45">
                 20–30 MINUTE CONSULTATION · NO OBLIGATION
               </span>
@@ -106,7 +101,7 @@ export default async function BusinessSystemsPage() {
 
         {/* Problem */}
         <section className="band-light border-t border-hairline">
-          <div className="mx-auto w-full max-w-[1280px] px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-[80px]">
+          <div className="container-page section">
             <p className="mono-eyebrow text-muted-foreground">THE PROBLEM</p>
             <h2 className="display-lg mt-4 max-w-2xl text-foreground">
               Your business has grown. Your systems haven&apos;t.
@@ -115,7 +110,7 @@ export default async function BusinessSystemsPage() {
               {PROBLEMS.map((p) => (
                 <li
                   key={p}
-                  className="flex items-start gap-3 rounded-[4px] border border-hairline p-4 text-[15px] text-foreground"
+                  className="flex items-start gap-3 rounded-[var(--radius-sm)] border border-hairline p-4 text-[15px] text-foreground"
                 >
                   <span className="mt-1.5 inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-foreground" aria-hidden />
                   {p}
@@ -127,7 +122,7 @@ export default async function BusinessSystemsPage() {
 
         {/* Solution */}
         <section className="border-t border-hairline">
-          <div className="mx-auto w-full max-w-[1280px] px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-[80px]">
+          <div className="container-page section">
             <p className="mono-eyebrow text-muted-foreground">THE SOLUTION</p>
             <h2 className="display-lg mt-4 max-w-2xl text-foreground">
               One system. Built around your business.
@@ -142,7 +137,7 @@ export default async function BusinessSystemsPage() {
 
         {/* Services */}
         <section className="band-light border-t border-hairline">
-          <div className="mx-auto w-full max-w-[1280px] px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-[80px]">
+          <div className="container-page section">
             <p className="mono-eyebrow text-muted-foreground">WHAT WE BUILD</p>
             <h2 className="display-lg mt-4 max-w-2xl text-foreground">
               Services that replace manual work.
@@ -160,7 +155,7 @@ export default async function BusinessSystemsPage() {
 
         {/* Who it's for */}
         <section className="border-t border-hairline">
-          <div className="mx-auto w-full max-w-[1280px] px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-[80px]">
+          <div className="container-page section">
             <p className="mono-eyebrow text-muted-foreground">WHO IT&apos;S FOR</p>
             <h2 className="display-lg mt-4 max-w-2xl text-foreground">
               Built for operations-heavy businesses.
@@ -181,7 +176,7 @@ export default async function BusinessSystemsPage() {
         {/* Proof / case studies */}
         {caseStudies.length > 0 ? (
           <section className="band-light border-t border-hairline">
-            <div className="mx-auto w-full max-w-[1280px] px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-[80px]">
+            <div className="container-page section">
               <p className="mono-eyebrow text-muted-foreground">PROOF</p>
               <h2 className="display-lg mt-4 max-w-2xl text-foreground">Results, not promises.</h2>
               <div className="mt-10 grid gap-5 lg:grid-cols-3">
@@ -204,7 +199,7 @@ export default async function BusinessSystemsPage() {
 
         {/* Offer */}
         <section className="border-t border-hairline">
-          <div className="mx-auto w-full max-w-[1280px] px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-[80px]">
+          <div className="container-page section">
             <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
               <div className="lg:col-span-6">
                 <p className="mono-eyebrow text-muted-foreground">THE OFFER</p>
@@ -224,28 +219,19 @@ export default async function BusinessSystemsPage() {
                     </li>
                   ))}
                 </ul>
-                <AuditCta ctaId="offer" className="btn-base btn-primary mt-8 inline-flex">
+                <TrackedCtaLink href="/business-systems/audit" event="cta_click" ctaId="offer" className="btn-base btn-primary mt-8 inline-flex">
                   Book My Free Audit
-                </AuditCta>
+                </TrackedCtaLink>
               </div>
             </div>
           </div>
         </section>
 
-        {/* Final CTA */}
-        <section className="hero-band">
-          <div className="relative z-10 mx-auto w-full max-w-[1280px] px-4 py-16 text-center sm:px-6 sm:py-20 lg:px-8">
-            <h2 className="display-lg text-white">Ready to see what a real system looks like?</h2>
-            <div className="mt-8 flex flex-col items-center gap-3">
-              <AuditCta ctaId="final" className="btn-base btn-primary">
-                Book a Free Business Systems Audit
-              </AuditCta>
-              <span className="mono-label text-white/45">
-                20–30 MINUTE CONSULTATION · NO OBLIGATION
-              </span>
-            </div>
-          </div>
-        </section>
+        <CtaBand heading="Ready to see what a real system looks like?" footnote="20–30 MINUTE CONSULTATION · NO OBLIGATION">
+          <TrackedCtaLink href="/business-systems/audit" event="cta_click" ctaId="final" className="btn-base btn-primary">
+            Book a Free Business Systems Audit
+          </TrackedCtaLink>
+        </CtaBand>
       </main>
       <Footer />
     </div>

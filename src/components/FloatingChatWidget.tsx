@@ -338,7 +338,7 @@ export default function FloatingChatWidget() {
           role="dialog"
           aria-modal="true"
           aria-label="Torq Studio chat assistant"
-          className="animate-scale-in fixed bottom-40 right-6 z-50 flex h-[32rem] max-h-[calc(100vh-11rem)] w-[22rem] max-w-[calc(100vw-3rem)] flex-col overflow-hidden rounded-sm border border-[var(--app-hairline)] bg-[var(--app-bg)] shadow-[rgba(1,1,32,0.1)_0px_4px_10px_0px]"
+          className="animate-scale-in fixed bottom-40 right-6 z-50 flex h-[32rem] max-h-[calc(100dvh-11rem)] w-[22rem] max-w-[calc(100vw-3rem)] flex-col overflow-hidden rounded-sm border border-[var(--app-hairline)] bg-[var(--app-bg)] shadow-[rgba(1,1,32,0.1)_0px_4px_10px_0px]"
         >
           <div className="flex items-center gap-3 border-b border-[var(--app-hairline)] px-4 py-3">
             <BotAvatar className="h-9 w-9" />

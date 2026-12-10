@@ -13,7 +13,7 @@ export function ProofStrip({ group }: { group: RelatedLinkGroup | undefined }) {
 
   return (
     <section className="border-t border-hairline band-light" aria-labelledby="proof-heading">
-      <div className="mx-auto w-full max-w-[1280px] px-4 py-12 sm:px-6 sm:py-14 lg:px-8 lg:py-16">
+      <div className="container-page section">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="mono-eyebrow flex items-center gap-3 text-muted-foreground">
