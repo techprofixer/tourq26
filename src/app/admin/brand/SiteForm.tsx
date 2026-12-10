@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import type { SiteContent, OrgProfile } from "@/lib/content";
 import { organizationJsonLd } from "@/lib/seo";
 import { AiGenerateButton } from "@/components/admin/AiGenerateButton";
 import { ADMIN_INPUT_CLASS } from "@/components/admin/form-styles";
+import { useAdminSave, useUnsavedChangesGuard } from "@/hooks/useAdminSave";
+import { AdminSaveBar } from "@/components/admin/AdminSaveBar";
 
 function CharHint({ value, softMax, label }: { value: string; softMax: number; label: string }) {
   const n = value.length;
@@ -29,11 +30,10 @@ export function SiteForm({
   /** Fires on every field change so a parent can drive a live preview — save logic stays local. */
   onChange?: (data: SiteContent) => void;
 }) {
-  const router = useRouter();
   const [data, setData] = useState(initialData);
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState(false);
+  const [dirty, setDirty] = useState(false);
+  const { save, saving, error, success, reset } = useAdminSave<SiteContent>({ url: "/api/admin/content/site" });
+  useUnsavedChangesGuard(dirty);
 
   useEffect(() => {
     onChange?.(data);
@@ -41,30 +41,16 @@ export function SiteForm({
   }, [data]);
 
   const update = <K extends keyof SiteContent>(key: K, value: SiteContent[K]) => {
-    setSuccess(false);
+    reset();
+    setDirty(true);
     setData((prev) => ({ ...prev, [key]: value }));
   };
 
-  const save = async () => {
-    setError("");
-    setSuccess(false);
-    setSaving(true);
-    const res = await fetch("/api/admin/content/site", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(data),
-    });
-    setSaving(false);
-    if (!res.ok) {
-      setError("Save failed");
-      return;
-    }
-    setSuccess(true);
-    router.refresh();
-  };
-
   return (
-    <form onSubmit={(e) => { e.preventDefault(); void save(); }} className="mt-6 max-w-2xl space-y-10">
+    <form onSubmit={(e) => {
+      e.preventDefault();
+      void save(data).then((ok) => ok && setDirty(false));
+    }} className="mt-6 max-w-2xl space-y-10">
 
       <section className="card-flat space-y-4">
         <h2 className="font-display text-base font-semibold text-foreground">Site identity & URL</h2>
@@ -473,11 +459,7 @@ export function SiteForm({
         </div>
       </section>
 
-      {error ? <p className="text-sm text-destructive">{error}</p> : null}
-      {success ? <p className="text-sm text-success">Saved. Metadata will update on the next page load.</p> : null}
-      <button type="submit" disabled={saving} className="btn-base btn-primary">
-        {saving ? "Saving…" : "Save site & SEO"}
-      </button>
+      <AdminSaveBar saving={saving} error={error} success={success} label="Save site & SEO" successMessage="Saved. Metadata will update on the next page load." />
     </form>
   );
 }

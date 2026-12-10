@@ -86,7 +86,7 @@ export function getDefaultOrgProfile(): OrgProfile {
     locality: "",
     region: "",
     postalCode: "",
-    country: "IN",
+    country: "",
     foundingYear: "",
     knowsAbout: [
       "Mobile app development",
@@ -333,7 +333,7 @@ function getDefaultSiteContent(): SiteContent {
       "mobile app development company",
       "custom software development company",
       "web platform development",
-      "ERP software development India",
+      "ERP software development",
       "custom CRM development",
       "AI chatbot development",
       "hire dedicated developers",

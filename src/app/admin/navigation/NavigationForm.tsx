@@ -1,44 +1,34 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import type { NavLink } from "@/lib/nav-content";
 import { ADMIN_INPUT_CLASS as inputClass } from "@/components/admin/form-styles";
 import { reorder } from "@/lib/text-utils";
+import { useAdminSave, useUnsavedChangesGuard } from "@/hooks/useAdminSave";
+import { AdminSaveBar } from "@/components/admin/AdminSaveBar";
 
 
 export function NavigationForm({ initialLinks }: { initialLinks: NavLink[] }) {
-  const router = useRouter();
-  const [links, setLinks] = useState(initialLinks);
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState(false);
+  const [links, setLinksState] = useState(initialLinks);
+  const [dirty, setDirty] = useState(false);
+  const { save, saving, error, success, reset } = useAdminSave<{ links: NavLink[] }>({ url: "/api/admin/content/navigation" });
+  useUnsavedChangesGuard(dirty);
+
+  const setLinks: typeof setLinksState = (v) => {
+    reset();
+    setDirty(true);
+    setLinksState(v);
+  };
 
   const updateLink = (index: number, patch: Partial<NavLink>) => {
-    setSuccess(false);
     setLinks((prev) => prev.map((l, i) => (i === index ? { ...l, ...patch } : l)));
   };
 
-  const save = async () => {
-    setError("");
-    setSuccess(false);
-    setSaving(true);
-    const res = await fetch("/api/admin/content/navigation", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ links }),
-    });
-    setSaving(false);
-    if (!res.ok) {
-      setError("Save failed");
-      return;
-    }
-    setSuccess(true);
-    router.refresh();
-  };
-
   return (
-    <form onSubmit={(e) => { e.preventDefault(); void save(); }} className="mt-8 max-w-2xl space-y-6">
+    <form onSubmit={(e) => {
+      e.preventDefault();
+      void save({ links }).then((ok) => ok && setDirty(false));
+    }} className="mt-8 max-w-2xl space-y-6">
       <section className="card-flat space-y-4">
         <h2 className="font-display text-base font-semibold text-foreground">Primary navigation</h2>
         <p className="text-sm text-muted-foreground">
@@ -115,11 +105,7 @@ export function NavigationForm({ initialLinks }: { initialLinks: NavLink[] }) {
         </div>
       </section>
 
-      {error ? <p className="text-sm text-destructive">{error}</p> : null}
-      {success ? <p className="text-sm text-success">Saved. The nav will update on the next page load.</p> : null}
-      <button type="submit" disabled={saving} className="btn-base btn-primary">
-        {saving ? "Saving…" : "Save navigation"}
-      </button>
+      <AdminSaveBar saving={saving} error={error} success={success} label="Save navigation" successMessage="Saved. The nav will update on the next page load." />
     </form>
   );
 }

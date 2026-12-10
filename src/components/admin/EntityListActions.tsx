@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { confirmAction } from "@/components/admin/ConfirmDialog";
 
 export function EntityListActions({
   editHref,
@@ -15,14 +16,16 @@ export function EntityListActions({
 }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
 
   const handleDelete = async () => {
-    if (!confirm(confirmMessage)) return;
+    if (!(await confirmAction({ title: "Delete this item?", description: confirmMessage, confirmLabel: "Delete", danger: true }))) return;
     setBusy(true);
+    setError("");
     const res = await fetch(deleteUrl, { method: "DELETE" });
     setBusy(false);
     if (res.ok) router.refresh();
-    else alert("Failed to delete");
+    else setError("Failed to delete");
   };
 
   return (
@@ -37,10 +40,11 @@ export function EntityListActions({
         type="button"
         onClick={handleDelete}
         disabled={busy}
-        className="mono-button rounded-sm border border-transparent bg-[color:rgba(220,38,38,0.08)] px-2.5 py-1 text-[color:var(--app-destructive)] transition-colors hover:bg-[color:rgba(220,38,38,0.18)] disabled:opacity-50"
+        className="mono-button rounded-sm border border-transparent bg-destructive/10 px-2.5 py-1 text-destructive transition-colors hover:bg-destructive/20 disabled:opacity-50"
       >
         {busy ? "…" : "DELETE"}
       </button>
+      {error ? <span role="alert" className="text-xs text-destructive">{error}</span> : null}
     </div>
   );
 }

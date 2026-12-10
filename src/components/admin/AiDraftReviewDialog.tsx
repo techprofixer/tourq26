@@ -83,7 +83,7 @@ export function AiDraftReviewDialog({
                 ) : null}
 
                 {warnings.length > 0 ? (
-                  <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3.5">
+                  <div className="rounded-lg border border-warning/40 bg-warning/10 p-3.5">
                     <p className="mono-label text-muted-foreground">CHECK BEFORE PUBLISHING</p>
                     <ul className="mt-1.5 list-disc space-y-0.5 pl-5 text-[12.5px]">
                       {warnings.map((w) => (

@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { FeatureFlagDefinition, FeatureFlagKey } from "@/lib/feature-flags-schema";
 import { Spinner } from "@/components/Spinner";
+import { confirmAction } from "@/components/admin/ConfirmDialog";
+import { StatusBanner } from "@/components/admin/StatusBanner";
 
 type Catalog = FeatureFlagDefinition[];
 
@@ -12,6 +14,7 @@ export function FeatureFlagsForm() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ type: "ok" | "err"; text: string } | null>(null);
+  const [initial, setInitial] = useState<Record<FeatureFlagKey, boolean> | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -22,6 +25,7 @@ export function FeatureFlagsForm() {
       if (!res.ok) throw new Error(data.error || "Load failed");
       setCatalog(data.catalog ?? []);
       setValues(data.resolved ?? null);
+      setInitial(data.resolved ?? null);
     } catch (e) {
       setMessage({ type: "err", text: e instanceof Error ? e.message : "Load failed" });
     } finally {
@@ -45,6 +49,15 @@ export function FeatureFlagsForm() {
 
   async function save() {
     if (!values) return;
+    if (values.maintenance_mode && !initial?.maintenance_mode) {
+      const ok = await confirmAction({
+        title: "Turn on maintenance mode?",
+        description: "The public site will show the maintenance page (HTTP 503) to all visitors until you turn it off.",
+        confirmLabel: "Turn on",
+        danger: true,
+      });
+      if (!ok) return;
+    }
     setSaving(true);
     setMessage(null);
     try {
@@ -56,6 +69,7 @@ export function FeatureFlagsForm() {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || "Save failed");
       setValues(data.resolved ?? values);
+      setInitial(data.resolved ?? values);
       setMessage({ type: "ok", text: "Saved. Edge behaviour updates on the next request (KV) or immediately (local file)." });
     } catch (e) {
       setMessage({ type: "err", text: e instanceof Error ? e.message : "Save failed" });
@@ -80,11 +94,7 @@ export function FeatureFlagsForm() {
         break-glass. With <strong>Vercel KV</strong>, marketing route gates also run at the edge; with local
         files only, page-level checks still apply.
       </p>
-      {message && (
-        <p className={message.type === "ok" ? "text-sm text-success" : "text-sm text-destructive"}>
-          {message.text}
-        </p>
-      )}
+      {message && <StatusBanner kind={message.type === "ok" ? "success" : "error"}>{message.text}</StatusBanner>}
       {Array.from(byCategory.entries()).map(([category, defs]) => (
         <section key={category}>
           <h2 className="text-lg font-semibold text-foreground">{category}</h2>

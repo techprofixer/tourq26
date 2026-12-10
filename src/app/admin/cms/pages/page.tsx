@@ -33,7 +33,7 @@ export default async function AdminCmsPagesPage() {
       />
 
       {dbError ? (
-        <p className="mt-6 rounded-md border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-900">
+        <p className="mt-6 rounded-md border border-warning/30 bg-warning/10 px-4 py-3 text-sm text-warning">
           MongoDB not ready: {dbError}. Set <code>DATABASE_URL</code> and run{" "}
           <code>npx prisma db push</code> then <code>npm run db:seed:cms</code>.
         </p>
@@ -43,11 +43,11 @@ export default async function AdminCmsPagesPage() {
         <table className="w-full min-w-[720px] text-left text-sm">
           <thead className="border-b border-border/60 bg-muted/40">
             <tr>
-              <th className="px-4 py-3 font-medium">Title</th>
-              <th className="px-4 py-3 font-medium">Path</th>
-              <th className="px-4 py-3 font-medium">Type</th>
-              <th className="px-4 py-3 font-medium">Status</th>
-              <th className="px-4 py-3 font-medium">Updated</th>
+              <th scope="col" className="px-4 py-3 font-medium">Title</th>
+              <th scope="col" className="px-4 py-3 font-medium">Path</th>
+              <th scope="col" className="px-4 py-3 font-medium">Type</th>
+              <th scope="col" className="px-4 py-3 font-medium">Status</th>
+              <th scope="col" className="px-4 py-3 font-medium">Updated</th>
             </tr>
           </thead>
           <tbody>

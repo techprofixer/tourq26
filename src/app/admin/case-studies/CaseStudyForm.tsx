@@ -150,8 +150,8 @@ export function CaseStudyForm({
             />
           </div>
           <p className="mt-2 text-xs text-muted-foreground">
-            Meta description: <span className={data.description.length > 160 || (data.description.length > 0 && data.description.length < 110) ? "text-amber-600" : "text-success"}>{data.description.length}</span> chars
-            (aim for 110–160). Title shown in Google: <span className={`${(data.seoTitle || data.title).length > 60 ? "text-amber-600" : "text-success"}`}>{(data.seoTitle || data.title).length}</span> chars (aim ≤ 60).
+            Meta description: <span className={data.description.length > 160 || (data.description.length > 0 && data.description.length < 110) ? "text-warning" : "text-success"}>{data.description.length}</span> chars
+            (aim for 110–160). Title shown in Google: <span className={`${(data.seoTitle || data.title).length > 60 ? "text-warning" : "text-success"}`}>{(data.seoTitle || data.title).length}</span> chars (aim ≤ 60).
           </p>
         </div>
         <div>

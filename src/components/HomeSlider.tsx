@@ -18,7 +18,7 @@ export default function HomeSlider({ heading, items }: HomeSliderProps) {
 
   return (
     <section className="band-light border-t border-hairline">
-      <div className="mx-auto w-full max-w-[1280px] px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-[80px]">
+      <div className="container-page section">
         {heading ? <p className="mono-eyebrow text-muted-foreground">{heading}</p> : null}
         <div className="relative mt-6 overflow-hidden rounded-[var(--radius-md)] border border-hairline">
           <div

@@ -19,8 +19,8 @@ type SeverityFilter = (typeof SEVERITY_FILTERS)[number];
 const KINDS = Object.keys(PAGE_KIND_LABEL) as PageKind[];
 
 const BADGE: Record<Severity, string> = {
-  error: "border-red-500/30 bg-red-500/10 text-red-700 dark:text-red-400",
-  warning: "border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-400",
+  error: "border-destructive/30 bg-destructive/10 text-destructive dark:text-destructive",
+  warning: "border-warning/30 bg-warning/10 text-warning dark:text-warning",
   info: "border-border/60 bg-muted text-muted-foreground",
 };
 
@@ -58,7 +58,7 @@ function LengthChip({ len, min, max, hardMax }: { len: number; min: number; max:
   return (
     <span
       className={`mono-label inline-block rounded border px-1.5 py-0.5 tabular-nums ${
-        ok ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400" : BADGE[tone]
+        ok ? "border-success/30 bg-success/10 text-success dark:text-success" : BADGE[tone]
       }`}
     >
       {len}
@@ -93,7 +93,7 @@ function Row({ r }: { r: SeoPageReport }) {
       </td>
       <td className="px-4 py-3">
         {r.issues.length === 0 ? (
-          <span className="mono-label text-emerald-700 dark:text-emerald-400">OK</span>
+          <span className="mono-label text-success dark:text-success">OK</span>
         ) : (
           <div className="flex flex-wrap gap-1">
             {r.issues.map((i) => (
@@ -149,7 +149,7 @@ export default async function AdminSeoHealthPage({
       (type === "all" || r.kind === type) &&
       (severity === "all" || (severity === "error" ? r.errors > 0 : r.warnings > 0)),
   );
-  const scoreTone = stats.score >= 90 ? "text-emerald-600" : stats.score >= 70 ? "text-amber-600" : "text-red-600";
+  const scoreTone = stats.score >= 90 ? "text-success" : stats.score >= 70 ? "text-warning" : "text-destructive";
 
   return (
     <div>
@@ -166,16 +166,16 @@ export default async function AdminSeoHealthPage({
       />
 
       {data.notices.map((n) => (
-        <p key={n} className="mt-6 rounded-md border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-900 dark:text-amber-300">
+        <p key={n} className="mt-6 rounded-md border border-warning/30 bg-warning/10 px-4 py-3 text-sm text-warning dark:text-warning">
           {n} Showing what could be loaded.
         </p>
       ))}
 
       <div className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-4">
         <Tile label="PAGES CHECKED" value={stats.total} />
-        <Tile label="ERRORS" value={stats.errors} tone={stats.errors ? "text-red-600" : undefined} />
-        <Tile label="WARNINGS" value={stats.warnings} tone={stats.warnings ? "text-amber-600" : undefined} />
-        <Tile label="CLEAN" value={stats.clean} tone="text-emerald-600" />
+        <Tile label="ERRORS" value={stats.errors} tone={stats.errors ? "text-destructive" : undefined} />
+        <Tile label="WARNINGS" value={stats.warnings} tone={stats.warnings ? "text-warning" : undefined} />
+        <Tile label="CLEAN" value={stats.clean} tone="text-success" />
       </div>
 
       <div className="mt-8 space-y-3">
@@ -204,12 +204,12 @@ export default async function AdminSeoHealthPage({
         <table className="w-full min-w-[860px] text-left text-sm">
           <thead className="border-b border-border/60 bg-muted/40">
             <tr>
-              <th className="px-4 py-3 font-medium">Page</th>
-              <th className="px-4 py-3 font-medium">Type</th>
-              <th className="px-4 py-3 font-medium">Title</th>
-              <th className="px-4 py-3 font-medium">Desc.</th>
-              <th className="px-4 py-3 font-medium">Issues</th>
-              <th className="px-4 py-3" />
+              <th scope="col" className="px-4 py-3 font-medium">Page</th>
+              <th scope="col" className="px-4 py-3 font-medium">Type</th>
+              <th scope="col" className="px-4 py-3 font-medium">Title</th>
+              <th scope="col" className="px-4 py-3 font-medium">Desc.</th>
+              <th scope="col" className="px-4 py-3 font-medium">Issues</th>
+              <th scope="col" className="px-4 py-3" />
             </tr>
           </thead>
           <tbody>

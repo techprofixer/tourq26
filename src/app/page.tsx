@@ -15,6 +15,12 @@ import Industries from "@/components/Industries";
 import Faq from "@/components/Faq";
 import HomePageContent from "@/components/HomePageContent";
 import Footer from "@/components/Footer";
+import TechMarquee from "@/components/home/TechMarquee";
+import ProofBand from "@/components/home/ProofBand";
+import TechStack from "@/components/home/TechStack";
+import EngagementModels from "@/components/home/EngagementModels";
+import BlogTeaser from "@/components/home/BlogTeaser";
+import { StickyMobileCta } from "@/components/marketing/StickyMobileCta";
 import JsonLd from "@/components/JsonLd";
 import { readTestimonials, readSiteContent } from "@/lib/content";
 import { readHomeContent, isOfferBannerLive, customHomeJsonLd, type HomeSectionKey } from "@/lib/home-content";
@@ -50,7 +56,7 @@ export async function generateMetadata(): Promise<Metadata> {
       ? {
           openGraph: {
             type: "website" as const,
-            locale: "en_IN",
+            locale: "en_US",
             url: canonical,
             siteName: site.siteName,
             title: ogTitle || site.ogTitle,
@@ -190,6 +196,8 @@ export default async function Home() {
           heroImageUrl={home.heroImageUrl}
           heroImageAlt={home.heroImageAlt}
         />
+        <ProofBand />
+        <TechMarquee />
         {home.sliderEnabled ? <HomeSlider heading={home.sliderHeading} items={home.sliderItems} /> : null}
         {home.offersEnabled ? (
           <Offers offersHeading={home.offersHeading} offersIntro={home.offersIntro} offersItems={home.offersItems} />
@@ -197,6 +205,10 @@ export default async function Home() {
         {home.sectionOrder.map((key) => (
           <Fragment key={key}>{bodySections[key]}</Fragment>
         ))}
+        <TechStack />
+        <EngagementModels />
+        <HomePageContent />
+        <BlogTeaser />
         <CTA
           ctaEyebrow={home.ctaEyebrow}
           ctaHeading={home.ctaHeading}
@@ -208,8 +220,8 @@ export default async function Home() {
           ctaEmail={home.ctaEmail}
           ctaFootnote={home.ctaFootnote}
         />
-        <HomePageContent />
       </main>
+      <StickyMobileCta href="/contact" />
       <Footer />
     </>
   );

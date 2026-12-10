@@ -157,7 +157,7 @@ export default async function AdminDashboardPage() {
                       <span
                         aria-hidden
                         className="inline-block h-1.5 w-1.5 shrink-0 rounded-full"
-                        style={{ background: "var(--brand-orange)" }}
+                        style={{ background: "var(--brand-secondary)" }}
                       />
                     ) : null}
                     <span className="min-w-0 flex-1 truncate text-[14px] font-medium text-foreground">
@@ -250,10 +250,10 @@ export default async function AdminDashboardPage() {
 }
 
 const TILE_ACCENTS = {
-  periwinkle: "var(--brand-periwinkle)",
-  mint: "var(--brand-mint)",
-  orange: "var(--brand-orange)",
-  magenta: "var(--brand-magenta)",
+  periwinkle: "var(--brand-secondary-2)",
+  mint: "var(--brand-accent)",
+  orange: "var(--brand-secondary)",
+  magenta: "var(--brand-accent-2)",
 } as const;
 
 function Tile({
@@ -295,7 +295,7 @@ function MaintenancePill({ on }: { on: boolean }) {
       className={`mono-label inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 ${
         on
           ? "bg-[color:var(--app-destructive)]/10 text-[color:var(--app-destructive)]"
-          : "bg-[color:var(--brand-mint)] text-[color:var(--app-fg)]"
+          : "bg-[color:var(--brand-accent)] text-[color:var(--app-fg)]"
       }`}
     >
       <span

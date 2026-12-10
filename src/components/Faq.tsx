@@ -46,7 +46,7 @@ export default function Faq({
 
   return (
     <section id={id} className="border-t border-hairline bg-[var(--app-muted)]" aria-labelledby={`${id}-heading`}>
-      <div className="mx-auto grid w-full max-w-[1280px] gap-10 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-12 lg:gap-14 lg:px-8 lg:py-[80px]">
+      <div className="container-page section grid gap-10 lg:grid-cols-12 lg:gap-14">
         <header className="self-start lg:sticky lg:top-28 lg:col-span-4">
           <p className="mono-eyebrow flex items-center gap-3 text-muted-foreground">
             <span className="h-px w-8 bg-foreground/30" aria-hidden /> FAQ

@@ -16,14 +16,14 @@ export function AuditLeadTable({ leads }: { leads: AuditLead[] }) {
       <table className="w-full min-w-[840px] text-left text-[13.5px]">
         <thead>
           <tr className="border-b border-hairline bg-muted/30 text-muted-foreground">
-            <th className="px-4 py-3 font-normal">Lead</th>
-            <th className="px-4 py-3 font-normal">Company</th>
-            <th className="px-4 py-3 font-normal">Score</th>
-            <th className="px-4 py-3 font-normal">Status</th>
-            <th className="px-4 py-3 font-normal">Budget</th>
-            <th className="px-4 py-3 font-normal">Timeline</th>
-            <th className="px-4 py-3 font-normal">Source</th>
-            <th className="px-4 py-3 font-normal">Date</th>
+            <th scope="col" className="px-4 py-3 font-normal">Lead</th>
+            <th scope="col" className="px-4 py-3 font-normal">Company</th>
+            <th scope="col" className="px-4 py-3 font-normal">Score</th>
+            <th scope="col" className="px-4 py-3 font-normal">Status</th>
+            <th scope="col" className="px-4 py-3 font-normal">Budget</th>
+            <th scope="col" className="px-4 py-3 font-normal">Timeline</th>
+            <th scope="col" className="px-4 py-3 font-normal">Source</th>
+            <th scope="col" className="px-4 py-3 font-normal">Date</th>
           </tr>
         </thead>
         <tbody>

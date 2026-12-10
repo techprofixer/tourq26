@@ -14,7 +14,6 @@ import {
 } from "@/lib/seo-generate";
 import { ImageUploadField } from "@/components/admin/ImageUploadField";
 import { BlockPreviewList } from "@/components/admin/BlogPostPreview";
-import { SerpPreview } from "@/components/admin/SerpPreview";
 import { countWords } from "@/lib/blog-server";
 import { AiDraftReviewDialog } from "@/components/admin/AiDraftReviewDialog";
 import { AiGenerateButton, fullPageExtraFields } from "@/components/admin/AiGenerateButton";
@@ -30,7 +29,12 @@ import { Card, Row, SidebarField, StatusPill } from "@/components/admin/EditorPa
 import { analyzePageSeo, blocksToSeoInput, summarizeSeoChecks } from "@/lib/seo-analysis";
 import { autoLinkBlocks } from "@/lib/cms/auto-link";
 import { SuggestedLinksBar } from "@/components/admin/cms/SuggestedLinksBar";
-import { BlockListEditor, Icon, ICON } from "@/components/admin/cms/BlockListEditor";
+import { BlockListEditor } from "@/components/admin/cms/BlockListEditor";
+import { Icon, ICON } from "@/components/admin/cms/block-icons";
+import { confirmAction } from "@/components/admin/ConfirmDialog";
+import { PageSearchSection } from "./PageSearchSection";
+import { Toggle } from "@/components/admin/Toggle";
+import { StatusBanner } from "@/components/admin/StatusBanner";
 
 type PageEditorProps = {
   mode: "create" | "edit";
@@ -87,47 +91,6 @@ const INPUT = "mt-1.5 w-full rounded-md border border-border bg-background px-3 
 const SIDEBAR_INPUT = "w-full rounded-md border border-border bg-background px-2.5 py-1.5 text-[13px]";
 
 type SaveIntent = "keep" | "publish" | "unpublish";
-
-function CharCount({ value, max }: { value: number; max: number }) {
-  return (
-    <span
-      className={`mono-label tabular-nums ${value > max ? "text-[color:var(--app-destructive)]" : "text-muted-foreground"}`}
-    >
-      {value} / {max}
-    </span>
-  );
-}
-
-function Toggle({
-  checked,
-  onChange,
-  label,
-  description,
-}: {
-  checked: boolean;
-  onChange: (v: boolean) => void;
-  label: string;
-  description: string;
-}) {
-  return (
-    <label className="flex cursor-pointer items-start justify-between gap-3">
-      <span>
-        <span className="block text-[13px] font-medium text-foreground">{label}</span>
-        <span className="block text-[12px] leading-snug text-muted-foreground">{description}</span>
-      </span>
-      <input
-        type="checkbox"
-        className="peer sr-only"
-        checked={checked}
-        onChange={(e) => onChange(e.target.checked)}
-      />
-      <span
-        aria-hidden
-        className="relative mt-0.5 inline-flex h-5 w-9 shrink-0 rounded-full bg-muted transition-colors peer-checked:bg-foreground peer-focus-visible:ring-2 peer-focus-visible:ring-foreground/30 after:absolute after:left-0.5 after:top-0.5 after:h-4 after:w-4 after:rounded-full after:bg-background after:shadow after:transition-transform peer-checked:after:translate-x-4"
-      />
-    </label>
-  );
-}
 
 export function PageEditor({
   mode,
@@ -482,7 +445,7 @@ export function PageEditor({
             <span className="mono-label hidden items-center gap-1.5 text-muted-foreground md:inline-flex" aria-live="polite">
               {dirty ? (
                 <>
-                  <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+                  <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-warning" />
                   UNSAVED CHANGES
                 </>
               ) : savedNotice ? (
@@ -507,10 +470,14 @@ export function PageEditor({
             <button
               type="button"
               disabled={saving !== null}
-              onClick={() => {
-                if (window.confirm("Unpublish this page? It will be removed from the site and search engines will be notified.")) {
-                  void save("unpublish");
-                }
+              onClick={async () => {
+                const ok = await confirmAction({
+                  title: "Unpublish this page?",
+                  description: "It will be removed from the site and search engines will be notified.",
+                  confirmLabel: "Unpublish",
+                  danger: true,
+                });
+                if (ok) void save("unpublish");
               }}
               className="btn-base btn-outline"
             >
@@ -574,9 +541,9 @@ export function PageEditor({
       ) : null}
 
       {error ? (
-        <p role="alert" className="mb-4 rounded-md border border-[color:var(--app-destructive)] bg-[color:rgba(220,38,38,0.06)] px-3 py-2 text-[13px] text-[color:var(--app-destructive)]">
-          {error}
-        </p>
+        <div className="mb-4">
+          <StatusBanner kind="error">{error}</StatusBanner>
+        </div>
       ) : null}
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
@@ -723,162 +690,30 @@ export function PageEditor({
             startOpen
           />
 
-          <section className="card-flat space-y-5 p-5 sm:p-6" aria-labelledby="search-heading">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <h2 id="search-heading" className="display-sm text-foreground">
-                  Search appearance
-                </h2>
-                <p className="mt-1 text-sm text-muted-foreground">How this page shows up in Google and AI answers.</p>
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  className="btn-base btn-outline"
-                  onClick={generateSeo}
-                  disabled={!title.trim() && !excerpt.trim() && blocks.length === 0}
-                >
-                  From content
-                </button>
-                <AiGenerateButton<{ metaTitle: string; metaDescription: string }>
-                  task="seoMetaPair"
-                  context={{
-                    title,
-                    focusKeyword: focusKeyword || targetKeyword,
-                    bodyText: extractTextFromCmsBlocks(blocks) || excerpt,
-                  }}
-                  onResult={({ metaTitle: mt, metaDescription: md }) => {
-                    setMetaTitle(mt);
-                    setMetaDescription(md);
-                  }}
-                  label="Write with AI"
-                  disabled={!title.trim() && !excerpt.trim() && blocks.length === 0}
-                />
-              </div>
-            </div>
-
-            <SerpPreview
-              siteUrl={siteUrl}
-              path={previewPath}
-              title={(metaTitle.trim() || title || "Page title") + (siteName ? ` | ${siteName}` : "")}
-              description={metaDescription || excerpt}
-            />
-
-            <div className="grid gap-4 sm:grid-cols-2">
-              <label className="block text-sm sm:col-span-2">
-                <span className="flex items-center justify-between gap-2">
-                  <span className="mono-label text-muted-foreground">Meta title</span>
-                  <CharCount value={(metaTitle || title).length} max={60} />
-                </span>
-                <input
-                  className={INPUT}
-                  value={metaTitle}
-                  placeholder={title || "Defaults to page title"}
-                  onChange={(e) => setMetaTitle(e.target.value)}
-                />
-              </label>
-              <label className="block text-sm sm:col-span-2">
-                <span className="flex items-center justify-between gap-2">
-                  <span className="mono-label text-muted-foreground">Meta description</span>
-                  <CharCount value={metaDescription.length} max={160} />
-                </span>
-                <textarea
-                  className={INPUT}
-                  rows={3}
-                  value={metaDescription}
-                  placeholder="Write or generate from page content"
-                  onChange={(e) => setMetaDescription(e.target.value)}
-                />
-              </label>
-              <label className="block text-sm">
-                <span className="mono-label text-muted-foreground">Focus keyword</span>
-                <input
-                  className={INPUT}
-                  value={focusKeyword}
-                  placeholder="e.g. crm development"
-                  onChange={(e) => setFocusKeyword(e.target.value)}
-                />
-              </label>
-              <label className="block text-sm">
-                <span className="mono-label text-muted-foreground">Brief target keyword</span>
-                <input
-                  className={INPUT}
-                  value={targetKeyword}
-                  placeholder={focusKeyword || "Defaults to focus keyword"}
-                  onChange={(e) => setTargetKeyword(e.target.value)}
-                />
-              </label>
-              <label className="block text-sm sm:col-span-2">
-                <span className="flex items-baseline justify-between gap-2">
-                  <span className="mono-label text-muted-foreground">Secondary keywords</span>
-                  <AiGenerateButton<{ keywords: string[] }>
-                    task="keywordSuggestions"
-                    variant="inline"
-                    label="Suggest"
-                    context={{ title, bodyText: extractTextFromCmsBlocks(blocks) || excerpt }}
-                    onResult={({ keywords }) =>
-                      setSecondaryKeywords(
-                        Array.from(
-                          new Set([
-                            ...secondaryKeywords.split(",").map((s) => s.trim()).filter(Boolean),
-                            ...keywords,
-                          ]),
-                        ).join(", "),
-                      )
-                    }
-                    disabled={!title.trim() && blocks.length === 0}
-                  />
-                </span>
-                <input
-                  className={INPUT}
-                  value={secondaryKeywords}
-                  placeholder="Comma-separated"
-                  onChange={(e) => setSecondaryKeywords(e.target.value)}
-                />
-              </label>
-            </div>
-
-            <details className="group rounded-md border border-border/70">
-              <summary className="flex cursor-pointer list-none items-center justify-between px-3 py-2.5">
-                <span className="mono-label text-muted-foreground">Advanced — canonical & custom schema</span>
-                <span className="text-muted-foreground transition-transform group-open:rotate-180">
-                  <Icon d={ICON.chevron} />
-                </span>
-              </summary>
-              <div className="space-y-4 border-t border-border/70 p-3">
-                <label className="block text-sm">
-                  <span className="mono-label text-muted-foreground">Canonical URL override</span>
-                  <input
-                    className={`${INPUT} font-mono text-[13px]`}
-                    value={canonical}
-                    placeholder={`${siteUrl.replace(/\/$/, "")}${previewPath}`}
-                    onChange={(e) => setCanonical(e.target.value)}
-                  />
-                  <span className="mt-1 block text-xs text-muted-foreground">
-                    Leave blank (self-canonical). Only set this when the page duplicates another URL — it is then
-                    left out of the sitemap and llms.txt.
-                  </span>
-                </label>
-                <label className="block text-sm">
-                  <span className="mono-label text-muted-foreground">Custom JSON-LD</span>
-                  <textarea
-                    className={`${INPUT} font-mono text-[12px]`}
-                    rows={6}
-                    value={jsonLdCustom}
-                    placeholder={'{ "@context": "https://schema.org", "@type": "HowTo", ... }'}
-                    onChange={(e) => setJsonLdCustom(e.target.value)}
-                    spellCheck={false}
-                  />
-                  <span
-                    className={`mt-1 block text-xs ${jsonLdError ? "text-[color:var(--app-destructive)]" : "text-muted-foreground"}`}
-                  >
-                    {jsonLdError ??
-                      "Appended after the auto-generated WebPage, Service/Article, Breadcrumb and FAQ schema."}
-                  </span>
-                </label>
-              </div>
-            </details>
-          </section>
+          <PageSearchSection
+            siteUrl={siteUrl}
+            siteName={siteName}
+            previewPath={previewPath}
+            title={title}
+            excerpt={excerpt}
+            blocks={blocks}
+            metaTitle={metaTitle}
+            setMetaTitle={setMetaTitle}
+            metaDescription={metaDescription}
+            setMetaDescription={setMetaDescription}
+            focusKeyword={focusKeyword}
+            setFocusKeyword={setFocusKeyword}
+            targetKeyword={targetKeyword}
+            setTargetKeyword={setTargetKeyword}
+            secondaryKeywords={secondaryKeywords}
+            setSecondaryKeywords={setSecondaryKeywords}
+            canonical={canonical}
+            setCanonical={setCanonical}
+            jsonLdCustom={jsonLdCustom}
+            setJsonLdCustom={setJsonLdCustom}
+            jsonLdError={jsonLdError}
+            generateSeo={generateSeo}
+          />
         </div>
 
         {/* ── Sidebar ───────────────────────────────────────────────────── */}

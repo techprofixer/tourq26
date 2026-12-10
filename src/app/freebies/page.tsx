@@ -39,7 +39,7 @@ export default async function FreebiesPage() {
       <main id="main-content">
         {/* Hero band — dark */}
         <section className="hero-band">
-          <div className="relative z-10 mx-auto grid w-full max-w-[1280px] grid-cols-1 gap-10 px-4 pt-32 pb-20 sm:px-6 sm:pt-36 sm:pb-24 lg:grid-cols-12 lg:gap-12 lg:px-8 lg:pt-40 lg:pb-[80px]">
+          <div className="container-page section-hero relative z-10 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
             <div className="lg:col-span-8">
               <p className="mono-eyebrow text-white/55">FREE RESOURCES</p>
               <h1 className="display-xxl mt-5 text-white">
@@ -61,7 +61,7 @@ export default async function FreebiesPage() {
 
         {/* Resources grid */}
         <section className="band-light border-t border-hairline">
-          <div className="mx-auto w-full max-w-[1280px] px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-[80px]">
+          <div className="container-page section">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
               <p className="mono-eyebrow text-muted-foreground">CURRENT LIBRARY</p>
               <p className="display-md max-w-xl text-foreground">

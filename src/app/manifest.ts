@@ -18,6 +18,7 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
       brand.faviconUrl
         ? { src: brand.faviconUrl, sizes: "any" }
         : { src: DEFAULT_ICON_URL, sizes: "512x512", type: "image/png", purpose: "any" },
+      { src: DEFAULT_ICON_URL, sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
   };
 }

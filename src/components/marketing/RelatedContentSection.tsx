@@ -18,7 +18,7 @@ export function RelatedContentSection({ groups }: { groups: RelatedLinkGroup[] }
 
   return (
     <section className="border-t border-hairline bg-[var(--app-muted)]">
-      <div className="mx-auto w-full max-w-[1280px] px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-[80px]">
+      <div className="container-page section">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="mono-eyebrow text-muted-foreground">EXPLORE MORE</p>

@@ -177,7 +177,7 @@ export default function Header({
       }`}
       data-band={dark ? "dark" : "auto"}
     >
-      <div className="mx-auto flex h-16 w-full max-w-[1280px] items-center gap-4 px-4 sm:px-6 lg:gap-6 lg:px-8">
+      <div className="container-page flex h-16 items-center gap-4 lg:gap-6">
         {/* Logo */}
         <Link
           href="/"
@@ -357,7 +357,7 @@ export default function Header({
           ref={toggleRef}
           aria-expanded={mobileOpen}
           aria-controls="mobile-nav"
-          className={`relative -mr-2 ml-auto flex h-10 w-10 items-center justify-center rounded-full transition-colors lg:hidden ${
+          className={`relative -mr-2 ml-auto flex h-11 w-11 items-center justify-center rounded-full transition-colors lg:hidden ${
             dark ? "hover:bg-white/10" : "hover:bg-black/5"
           }`}
           onClick={() => setMobileOpen((v) => !v)}
@@ -447,7 +447,7 @@ export default function Header({
                                 href={link.href}
                                 tabIndex={expanded ? undefined : -1}
                                 onClick={() => setMobileOpen(false)}
-                                className="mono-button mt-1 inline-flex items-center gap-2 px-3 py-2.5 text-[12px] text-[var(--brand-mint)]"
+                                className="mono-button mt-1 inline-flex items-center gap-2 px-3 py-2.5 text-[12px] text-[var(--brand-accent)]"
                               >
                                 View all {link.label}
                                 <ArrowRight />
@@ -469,7 +469,7 @@ export default function Header({
                     >
                       {link.label}
                       {active ? (
-                        <span className="h-1.5 w-1.5 rounded-full bg-[var(--brand-mint)]" aria-hidden="true" />
+                        <span className="h-1.5 w-1.5 rounded-full bg-[var(--brand-accent)]" aria-hidden="true" />
                       ) : null}
                     </Link>
                   )}

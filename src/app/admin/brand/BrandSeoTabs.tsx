@@ -58,7 +58,7 @@ function ContrastBadge({ level }: { level: ContrastLevel }) {
     level === "Fail"
       ? "bg-[color:var(--app-destructive)]/10 text-[color:var(--app-destructive)]"
       : level === "AA Large"
-        ? "bg-amber-500/15 text-amber-700"
+        ? "bg-warning/15 text-warning"
         : "bg-[color:var(--app-success)]/10 text-[color:var(--app-success)]";
   return <span className={`rounded px-1.5 py-0.5 text-[10.5px] font-semibold ${tone}`}>{level}</span>;
 }
@@ -138,7 +138,7 @@ function PreviewPanel({
           {/* Light band — content */}
           <div className="space-y-3 bg-background p-4">
             <p className="text-[13px] leading-relaxed text-muted-foreground">
-              Body copy with an <span className="font-medium text-[var(--brand-orange)] underline underline-offset-2">inline link</span> in the secondary color.
+              Body copy with an <span className="font-medium text-[var(--brand-secondary)] underline underline-offset-2">inline link</span> in the secondary color.
             </p>
             <div className="rounded-[var(--radius-md)] border border-border p-3">
               <p className="mono-eyebrow text-muted-foreground">Card</p>

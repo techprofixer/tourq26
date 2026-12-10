@@ -1,3 +1,6 @@
+"use client";
+
+import { useId } from "react";
 import { ADMIN_INPUT_CLASS } from "@/components/admin/form-styles";
 
 /** Labelled single-line / multi-line text field used across the admin content forms. */
@@ -9,6 +12,8 @@ export function TextField({
   rows = 3,
   placeholder,
   type = "text",
+  hint,
+  className,
 }: {
   label: string;
   value: string;
@@ -17,12 +22,19 @@ export function TextField({
   rows?: number;
   placeholder?: string;
   type?: string;
+  hint?: string;
+  /** Applied to the wrapper (e.g. grid spans). */
+  className?: string;
 }) {
+  const id = useId();
   return (
-    <div>
-      <label className="block text-sm font-medium text-foreground/90">{label}</label>
+    <div className={className}>
+      <label htmlFor={id} className="block text-sm font-medium text-foreground/90">
+        {label}
+      </label>
       {textarea ? (
         <textarea
+          id={id}
           value={value}
           onChange={(e) => onChange(e.target.value)}
           rows={rows}
@@ -31,6 +43,7 @@ export function TextField({
         />
       ) : (
         <input
+          id={id}
           type={type}
           value={value}
           onChange={(e) => onChange(e.target.value)}
@@ -38,6 +51,7 @@ export function TextField({
           className={ADMIN_INPUT_CLASS}
         />
       )}
+      {hint ? <p className="mt-1 text-xs text-muted-foreground">{hint}</p> : null}
     </div>
   );
 }

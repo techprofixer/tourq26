@@ -95,6 +95,14 @@ export async function CmsPageView({
         {proof ? <ProofStrip group={proof} /> : null}
         {trailing.length > 0 ? <BlockRenderer blocks={trailing} variant={variant} /> : null}
         {exploreGroups ? <RelatedContentSection groups={exploreGroups} /> : null}
+        {page.updatedAt ? (
+          <p className="container-page pb-6 text-xs text-muted-foreground">
+            Last updated{" "}
+            <time dateTime={new Date(page.updatedAt).toISOString()}>
+              {new Date(page.updatedAt).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}
+            </time>
+          </p>
+        ) : null}
         {category && (category === "services" || !(conversion && hasCtaBlock)) ? (
           <CategoryContact
             category={category}

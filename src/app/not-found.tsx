@@ -25,6 +25,18 @@ export default function NotFound() {
         >
           Back to home
         </Link>
+        <nav aria-label="Helpful links" className="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm">
+          {[
+            ["/services", "Services"],
+            ["/case-studies", "Case studies"],
+            ["/blog", "Blog"],
+            ["/contact", "Contact"],
+          ].map(([href, label]) => (
+            <Link key={href} href={href} className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+              {label}
+            </Link>
+          ))}
+        </nav>
       </div>
     </div>
   );

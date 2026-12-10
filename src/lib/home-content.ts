@@ -339,14 +339,14 @@ export function customHomeJsonLd(raw: string): Record<string, unknown>[] {
 function getDefaultHomeContent(): HomeContent {
   return {
     heroEyebrow: "SOFTWARE DEVELOPMENT & CONSULTING",
-    heroHeading: "Turn your ideas into powerful digital solutions.",
+    heroHeading: "Custom software that turns your ideas into scalable products.",
     heroSubheading:
       "Torq Studio builds custom software, mobile apps, web platforms, API integrations and AI-powered automation for startups, enterprises and growing businesses — scalable, secure and built to evolve with you.",
     heroPrimaryCtaLabel: "Get started",
     heroPrimaryCtaHref: "/contact",
-    heroSecondaryCtaLabel: "Book free consultation",
-    heroSecondaryCtaHref: "/contact",
-    heroTertiaryCtaLabel: "See results",
+    heroSecondaryCtaLabel: "See our work",
+    heroSecondaryCtaHref: "/case-studies",
+    heroTertiaryCtaLabel: "",
     heroTertiaryCtaHref: "/#case-studies",
     heroTags: ["Mobile apps", "Web platforms", "APIs", "AI workflows", "Consulting"],
 

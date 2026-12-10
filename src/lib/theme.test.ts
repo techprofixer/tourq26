@@ -46,7 +46,7 @@ describe("buildThemeVars", () => {
 
   it("rebuilds the gradient when only the secondary changes", () => {
     const vars = buildThemeVars({ colorSecondary: "#e11d48" });
-    expect(vars["--brand-orange"]).toBe("#e11d48");
+    expect(vars["--brand-secondary"]).toBe("#e11d48");
     expect(vars["--brand-gradient"]).toContain("#e11d48");
     expect(vars["--brand-gradient"]).toContain(DEFAULT_THEME_COLORS.colorAccent);
   });

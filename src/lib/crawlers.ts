@@ -21,6 +21,10 @@ export const AI_SEARCH_CRAWLERS = [
   "Perplexity-User",
   "DuckAssistBot",
   "MistralAI-User",
+  "Meta-ExternalFetcher",
+  "Google-CloudVertexBot",
+  "YouBot",
+  "Applebot",
 ] as const;
 
 /** Training-only crawlers / opt-out tokens — content goes into model training corpora. */
@@ -35,6 +39,12 @@ export const AI_TRAINING_CRAWLERS = [
   "Bytespider",
   "cohere-training-data-crawler",
   "Amazonbot",
+  "Diffbot",
+  "ImagesiftBot",
+  "Timpibot",
+  "AI2Bot",
+  "Omgilibot",
+  "PetalBot",
 ] as const;
 
 export function buildRobotsRules(opts: {

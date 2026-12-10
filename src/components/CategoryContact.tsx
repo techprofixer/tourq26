@@ -51,7 +51,7 @@ export default function CategoryContact({
       className="border-t border-hairline bg-[var(--app-muted)]"
       aria-labelledby="category-contact-heading"
     >
-      <div className="mx-auto w-full max-w-[1280px] px-4 py-14 sm:px-6 lg:px-8 lg:py-16">
+      <div className="container-page section">
         <Reveal>
           <div className="grid gap-8 overflow-hidden rounded-3xl border border-black/[0.06] bg-white p-6 shadow-[0_24px_60px_-28px_rgba(15,23,42,0.18)] sm:p-10 lg:grid-cols-12 lg:gap-12">
             <div className={inlineForm ? "lg:col-span-5" : "lg:col-span-7"}>

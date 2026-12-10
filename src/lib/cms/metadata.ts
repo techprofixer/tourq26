@@ -1,3 +1,4 @@
+import { DEFAULT_AUTHOR_NAME } from "@/lib/contact-topics";
 import type { Metadata } from "next";
 import type { PageWithSeo } from "@/lib/cms/pages";
 import { getPageBlocks } from "@/lib/cms/pages";
@@ -131,7 +132,7 @@ export function buildPageMetadata(
       title: seo?.ogTitle || socialTitle,
       description: seo?.ogDescription || description,
       url: canonical,
-      locale: "en_IN",
+      locale: "en_US",
       ...(siteName ? { siteName } : {}),
       images: [image],
       ...(isArticle
@@ -139,7 +140,7 @@ export function buildPageMetadata(
             type: "article" as const,
             publishedTime: dates.published,
             modifiedTime: dates.modified,
-            ...(seo?.authorName ? { authors: [seo.authorName] } : {}),
+            authors: [{ name: seo?.authorName || DEFAULT_AUTHOR_NAME }],
           }
         : { type: "website" as const }),
     },
@@ -223,7 +224,8 @@ export function buildPageJsonLd(page: PageWithSeo, siteUrl: string, siteName: st
   schemas.push(breadcrumbListJsonLd(siteUrl, buildPageBreadcrumbs(page)));
 
   const process = blocks.find((b) => b.type === "process");
-  if (process) {
+  // HowTo is for instructional content; a service's delivery "process" block is marketing, not a how-to.
+  if (process && page.type === "GUIDE") {
     schemas.push(howToJsonLd({ siteUrl, path: page.path, name: process.heading || `How we deliver ${page.title}`, steps: process.steps }));
   }
 

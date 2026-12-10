@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { confirmAction } from "@/components/admin/ConfirmDialog";
 
 type EntityRow = {
   id: string;
@@ -157,7 +158,7 @@ export function EntitiesClient({
   }
 
   async function deleteRow(row: EntityRow) {
-    if (!confirm(`Delete "${row.name}"? This does not delete any page it links to.`)) return;
+    if (!(await confirmAction({ title: `Delete "${row.name}"?`, description: "This does not delete any page it links to.", confirmLabel: "Delete", danger: true }))) return;
     setBusy(true);
     setMessage(null);
     try {
@@ -223,12 +224,12 @@ export function EntitiesClient({
         <table className="w-full min-w-[860px] text-left text-sm">
           <thead className="border-b border-border/60 bg-muted/40">
             <tr>
-              <th className="px-4 py-3 font-medium">Name</th>
-              <th className="px-4 py-3 font-medium">Slug</th>
-              <th className="px-4 py-3 font-medium">Category</th>
-              <th className="px-4 py-3 font-medium">Summary</th>
-              <th className="px-4 py-3 font-medium">Page</th>
-              <th className="px-4 py-3 font-medium">Actions</th>
+              <th scope="col" className="px-4 py-3 font-medium">Name</th>
+              <th scope="col" className="px-4 py-3 font-medium">Slug</th>
+              <th scope="col" className="px-4 py-3 font-medium">Category</th>
+              <th scope="col" className="px-4 py-3 font-medium">Summary</th>
+              <th scope="col" className="px-4 py-3 font-medium">Page</th>
+              <th scope="col" className="px-4 py-3 font-medium">Actions</th>
             </tr>
           </thead>
           <tbody>

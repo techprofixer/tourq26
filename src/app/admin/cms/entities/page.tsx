@@ -41,7 +41,7 @@ export default async function AdminCmsEntitiesPage() {
         description="Services, Solutions, Industries, Technologies, and Locations — the graph that powers SEO and internal linking."
       />
       {dbError ? (
-        <p className="mt-6 rounded-md border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm">
+        <p className="mt-6 rounded-md border border-warning/30 bg-warning/10 px-4 py-3 text-sm">
           MongoDB not ready: {dbError}
         </p>
       ) : (

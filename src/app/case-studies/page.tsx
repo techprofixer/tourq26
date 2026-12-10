@@ -51,7 +51,7 @@ export default async function CaseStudiesIndexPage() {
       <MarketingHeader />
       <main id="main-content">
         <section className="hero-band hero-grid">
-          <div className="relative z-10 mx-auto grid w-full max-w-[1280px] grid-cols-1 gap-10 px-4 pt-32 pb-14 sm:px-6 sm:pt-36 sm:pb-16 lg:grid-cols-12 lg:gap-12 lg:px-8 lg:pt-40 lg:pb-[72px]">
+          <div className="container-page section-hero relative z-10 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
             <div className="lg:col-span-8">
               <p className="mono-eyebrow text-white/55">PROOF IN PRACTICE</p>
               <h1 className="display-xxl mt-5 text-white">Case studies.</h1>
@@ -72,7 +72,7 @@ export default async function CaseStudiesIndexPage() {
         </section>
 
         <section className="band-light border-t border-hairline">
-          <div className="mx-auto w-full max-w-[1280px] px-4 py-14 sm:px-6 sm:py-16 lg:px-8 lg:py-[72px]">
+          <div className="container-page section">
             <p className="mono-eyebrow text-muted-foreground">CASE LIBRARY</p>
             {failed ? (
               <div role="alert" className="mt-6 max-w-xl rounded-[var(--radius-sm)] border border-hairline bg-[var(--app-muted)] p-6">

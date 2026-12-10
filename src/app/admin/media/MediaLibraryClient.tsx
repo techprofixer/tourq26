@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Dialog, DialogPanel, DialogTitle } from "@headlessui/react";
 import type { MediaAssetDto, MediaAssetStatus } from "@/lib/media";
 import { Spinner } from "@/components/Spinner";
+import { confirmAction } from "@/components/admin/ConfirmDialog";
 
 function formatBytes(n: number | null): string {
   if (!n) return "";
@@ -21,8 +22,8 @@ function CloudinaryBadge({ status }: { status: MediaAssetStatus | null }) {
     return <span className="text-xs text-muted-foreground">Cloudinary not configured — can&apos;t verify</span>;
   }
   return status.cloudinary.exists ? (
-    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-600">
-      <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Verified on Cloudinary
+    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-success">
+      <span className="h-1.5 w-1.5 rounded-full bg-success" /> Verified on Cloudinary
     </span>
   ) : (
     <span className="inline-flex items-center gap-1.5 text-xs font-medium text-destructive">
@@ -81,7 +82,7 @@ function AssetModal({
   };
 
   const remove = async () => {
-    if (!confirm(`Delete "${asset.filename}"? This removes it from Cloudinary too.`)) return;
+    if (!(await confirmAction({ title: `Delete "${asset.filename}"?`, description: "This removes it from Cloudinary too.", confirmLabel: "Delete", danger: true }))) return;
     setDeleting(true);
     const res = await fetch(`/api/admin/media/${asset.id}`, { method: "DELETE" });
     setDeleting(false);

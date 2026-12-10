@@ -5,10 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import type { BlogPost } from "@/lib/content";
 import { RichTextEditor } from "@/components/admin/RichTextEditor";
-import { BlogEditorInsights } from "@/components/admin/BlogEditorInsights";
 import { BlogPostPreview } from "@/components/admin/BlogPostPreview";
-import { SerpPreview } from "@/components/admin/SerpPreview";
-import { SocialPreview } from "@/components/admin/SocialPreview";
 import { TagInput } from "@/components/admin/TagInput";
 import { AiGenerateButton, fullPageExtraFields, longFormExtraFields } from "@/components/admin/AiGenerateButton";
 import { AiDraftReviewDialog } from "@/components/admin/AiDraftReviewDialog";
@@ -25,6 +22,8 @@ import { Card, Row, SidebarField, StatusPill } from "@/components/admin/EditorPa
 import { BlockListEditor } from "@/components/admin/cms/BlockListEditor";
 import { BLOG_BLOCK_TYPES, parseBlocks, type CmsBlock } from "@/lib/cms/blocks";
 import { extractTextFromCmsBlocks } from "@/lib/seo-generate";
+import { PostSeoTab } from "@/components/admin/PostSeoTab";
+import { StatusBanner } from "@/components/admin/StatusBanner";
 
 type PostStatus = "draft" | "published";
 
@@ -361,14 +360,14 @@ export function PostEditorForm(props: PostEditorProps) {
       </div>
 
       {error ? (
-        <p className="mb-4 rounded-md border border-[color:var(--app-destructive)] bg-[color:rgba(220,38,38,0.06)] px-3 py-2 text-[13px] text-[color:var(--app-destructive)]">
-          {error}
-        </p>
+        <div className="mb-4">
+          <StatusBanner kind="error">{error}</StatusBanner>
+        </div>
       ) : null}
       {successMsg ? (
-        <p className="mb-4 rounded-md border border-[color:var(--app-success)] bg-[color:rgba(5,150,105,0.06)] px-3 py-2 text-[13px] text-[color:var(--app-success)]">
-          {successMsg}
-        </p>
+        <div className="mb-4">
+          <StatusBanner kind="success">{successMsg}</StatusBanner>
+        </div>
       ) : null}
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
@@ -517,46 +516,23 @@ export function PostEditorForm(props: PostEditorProps) {
           ) : null}
 
           {tab === "seo" ? (
-            <div className="space-y-5">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className="text-sm text-muted-foreground">{cfg.seoHint}</p>
-                <div className="flex items-center gap-2">
-                  <button type="button" className="btn-base btn-secondary" onClick={generateSeo} disabled={noContent}>
-                    Generate from content
-                  </button>
-                  <AiGenerateButton<{ metaTitle: string; metaDescription: string }>
-                    task="seoMetaPair"
-                    context={{ title, focusKeyword, bodyText: bodyText || excerpt || description }}
-                    onResult={applyAiMeta}
-                    label="Generate with AI"
-                    disabled={noContent}
-                  />
-                </div>
-              </div>
-              <SerpPreview
-                siteUrl={siteUrl}
-                path={effectiveSlug ? `${cfg.publicBase}/${effectiveSlug}` : cfg.publicBase}
-                title={(seoTitle.trim() || title) + (siteName ? ` | ${siteName}` : "")}
-                description={description}
-              />
-              <SocialPreview
-                siteUrl={siteUrl}
-                path={`${cfg.publicBase}/${effectiveSlug || "your-slug"}`}
-                title={seoTitle.trim() || title}
-                description={description}
-                coverImage={coverImage.trim() || undefined}
-                siteName={siteName}
-                kicker={cfg.kicker}
-              />
-              <BlogEditorInsights
-                title={title}
-                description={description}
-                bodyHtml={body}
-                focusKeyword={focusKeyword}
-                slug={effectiveSlug}
-                hasCoverImage={!!coverImage.trim()}
-              />
-            </div>
+            <PostSeoTab
+              siteUrl={siteUrl}
+              siteName={siteName}
+              cfg={cfg}
+              title={title}
+              description={description}
+              seoTitle={seoTitle}
+              focusKeyword={focusKeyword}
+              excerpt={excerpt}
+              body={body}
+              bodyText={bodyText}
+              coverImage={coverImage}
+              effectiveSlug={effectiveSlug}
+              noContent={noContent}
+              generateSeo={generateSeo}
+              applyAiMeta={applyAiMeta}
+            />
           ) : null}
         </div>
 

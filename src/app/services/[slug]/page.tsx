@@ -7,7 +7,7 @@ import { CmsPageView, findPublishedPage } from "@/components/cms/CmsEntityPage";
 import { getServicePage, servicePages, serviceContentToBlocks } from "@/data/services-content";
 import { readSiteContent } from "@/lib/content";
 import { getSiteUrl } from "@/lib/site-url";
-import { breadcrumbListJsonLd, faqPageJsonLd, serviceJsonLd, webPageJsonLd, howToJsonLd, socialMeta, INDEXABLE_ROBOTS, seoTitle, fitDescription } from "@/lib/seo";
+import { breadcrumbListJsonLd, faqPageJsonLd, serviceJsonLd, webPageJsonLd, socialMeta, INDEXABLE_ROBOTS, seoTitle, fitDescription } from "@/lib/seo";
 import { BlockRenderer } from "@/components/cms/BlockRenderer";
 import { RelatedContentSection } from "@/components/marketing/RelatedContentSection";
 import { buildPageMetadata } from "@/lib/cms/metadata";
@@ -77,17 +77,6 @@ export default async function ServiceDetailPage({
     name: `${page.title} | Torq Studio`,
     description: page.description,
   });
-  const processBlock = serviceContentToBlocks(page).find((b) => b.type === "process");
-  const processSteps = processBlock?.type === "process" ? processBlock.steps : [];
-  // HowTo with no steps is invalid structured data, so skip it entirely.
-  const howToLd = processSteps.length
-    ? howToJsonLd({
-        siteUrl,
-        path: `/services/${page.slug}`,
-        name: `How we deliver ${page.title.toLowerCase()}`,
-        steps: processSteps,
-      })
-    : null;
   const serviceLd = serviceJsonLd({
     siteUrl,
     path: `/services/${page.slug}`,
@@ -102,7 +91,6 @@ export default async function ServiceDetailPage({
       <JsonLd data={breadcrumbLd} />
       <JsonLd data={webLd} />
       <JsonLd data={serviceLd} />
-      {howToLd ? <JsonLd data={howToLd} /> : null}
       <MarketingHeader />
       <main id="main-content">
         <BlockRenderer

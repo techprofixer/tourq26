@@ -1,3 +1,5 @@
+import { DEFAULT_AUTHOR_NAME } from "@/lib/contact-topics";
+
 /** Site-wide share image from `app/opengraph-image.tsx`. File-based OG images only merge into the
  *  segment that owns the file — any page that sets its own `openGraph` object replaces it and must
  *  repeat this, or it ships with no og:image at all. (Twitter inherits from openGraph.images.) */
@@ -36,7 +38,7 @@ export function socialMeta(params: {
     openGraph: {
       type,
       siteName,
-      locale: "en_IN",
+      locale: "en_US",
       title,
       description,
       url,
@@ -66,6 +68,16 @@ export function breadcrumbListJsonLd(siteUrl: string, items: BreadcrumbItem[]) {
   };
 }
 
+/** Author as a schema.org Person tied to the organization, so AI/search engines can attribute content. */
+export function authorPersonJsonLd(siteUrl: string, name: string) {
+  return {
+    "@type": "Person" as const,
+    name: name.trim(),
+    url: `${siteUrl}/about`,
+    worksFor: { "@id": organizationId(siteUrl) },
+  };
+}
+
 export function blogPostingJsonLd(params: {
   siteUrl: string;
   slug: string;
@@ -83,10 +95,7 @@ export function blogPostingJsonLd(params: {
   wordCount?: number;
 }) {
   const url = `${params.siteUrl}/blog/${params.slug}`;
-  const author =
-    params.authorName && params.authorName.trim()
-      ? { "@type": "Person" as const, name: params.authorName.trim() }
-      : { "@type": "Organization" as const, "@id": organizationId(params.siteUrl), name: params.siteName, url: params.siteUrl };
+  const author = authorPersonJsonLd(params.siteUrl, params.authorName || DEFAULT_AUTHOR_NAME);
 
   const resolvedImage =
     params.image && params.image.trim()
@@ -115,7 +124,7 @@ export function blogPostingJsonLd(params: {
     mainEntityOfPage: { "@type": "WebPage", "@id": url },
     url,
     image: resolvedImage,
-    inLanguage: "en-IN",
+    inLanguage: "en",
   };
   if (params.keywords && params.keywords.length > 0) {
     ld.keywords = params.keywords.join(", ");
@@ -168,7 +177,7 @@ export function webPageJsonLd(params: {
     url,
     name: params.name,
     description: params.description,
-    inLanguage: "en-IN",
+    inLanguage: "en",
     isPartOf: { "@id": websiteId(params.siteUrl) },
     publisher: { "@id": organizationId(params.siteUrl) },
     ...(params.datePublished ? { datePublished: params.datePublished } : {}),
@@ -201,13 +210,11 @@ export function articleJsonLd(params: {
     description: params.description,
     datePublished: params.datePublished,
     dateModified: params.dateModified,
-    author: params.authorName?.trim()
-      ? { "@type": "Person", name: params.authorName.trim() }
-      : { "@id": organizationId(params.siteUrl) },
+    author: authorPersonJsonLd(params.siteUrl, params.authorName || DEFAULT_AUTHOR_NAME),
     publisher: { "@id": organizationId(params.siteUrl) },
     mainEntityOfPage: { "@id": url },
     url,
-    inLanguage: "en-IN",
+    inLanguage: "en",
     ...(params.image ? { image: absoluteUrl(params.siteUrl, params.image) } : {}),
   };
 }
@@ -284,7 +291,7 @@ export function caseStudyArticleJsonLd(params: {
     headline: params.headline,
     description: params.description,
     image: `${params.siteUrl}/case-studies/${params.slug}/opengraph-image`,
-    inLanguage: "en-IN",
+    inLanguage: "en",
     isPartOf: { "@id": websiteId(params.siteUrl) },
     ...(params.result
       ? {
@@ -428,7 +435,9 @@ export function organizationJsonLd(opts: {
     ...(org.legalName ? { legalName: org.legalName } : {}),
     url: siteUrl,
     description: opts.description,
-    ...(org.country ? { areaServed: { "@type": "Country", name: org.country === "IN" ? "India" : org.country } } : {}),
+    areaServed: org.country
+      ? { "@type": "Country", name: org.country === "IN" ? "India" : org.country }
+      : { "@type": "Place", name: "Worldwide" },
     ...(hasAddress ? { address } : {}),
     ...(org.foundingYear ? { foundingDate: org.foundingYear } : {}),
     ...(org.knowsAbout.length ? { knowsAbout: org.knowsAbout } : {}),
@@ -440,7 +449,7 @@ export function organizationJsonLd(opts: {
             contactType: "sales",
             ...(org.email ? { email: org.email } : {}),
             ...(org.phone ? { telephone: org.phone } : {}),
-            availableLanguage: ["English", "Hindi"],
+            availableLanguage: ["English"],
             ...(org.country ? { areaServed: org.country } : {}),
           },
         }

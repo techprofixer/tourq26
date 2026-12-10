@@ -9,7 +9,7 @@ import WhatsAppIcon from "@/components/WhatsAppIcon";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import { CONTACT_EMAIL } from "@/lib/contact-topics";
 import { getSiteUrl } from "@/lib/site-url";
-import { breadcrumbListJsonLd, socialMeta, INDEXABLE_ROBOTS } from "@/lib/seo";
+import { breadcrumbListJsonLd, webPageJsonLd, socialMeta, INDEXABLE_ROBOTS } from "@/lib/seo";
 import { SupportingProseSection } from "@/components/marketing/SupportingProseSection";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -46,12 +46,21 @@ export default async function ContactPage({ searchParams }: { searchParams: Sear
   return (
     <div className="min-h-screen bg-background">
       <JsonLd data={breadcrumbLd} />
+      <JsonLd
+        data={webPageJsonLd({
+          siteUrl,
+          path: "/contact",
+          name: "Contact Torq Studio",
+          description: "Talk to Torq Studio about custom software, mobile apps, web platforms, API integration, AI automation or consulting.",
+          type: "ContactPage",
+        })}
+      />
       <MarketingHeader />
       <main id="main-content">
         {/* Hero — headline + three ways to reach us */}
         <section className="hero-band hero-grid">
           <div className="hero-orb hero-orb-a" aria-hidden />
-          <div className="relative z-10 mx-auto grid w-full max-w-[1280px] grid-cols-1 items-center gap-12 px-4 pb-16 pt-28 sm:px-6 sm:pb-20 sm:pt-32 lg:grid-cols-12 lg:gap-10 lg:px-8 lg:pb-24 lg:pt-36">
+          <div className="container-page section-hero relative z-10 grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-10">
             <div className="lg:col-span-7">
               <p className="mono-eyebrow animate-fade-up inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-2 text-white/75 opacity-0 animate-delay-1">
                 <span className="pulse-dot" aria-hidden /> GET IN TOUCH
@@ -132,7 +141,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Sear
 
         {/* Form + what happens next */}
         <section id="enquiry" className="band-light scroll-mt-24 border-t border-hairline">
-          <div className="mx-auto grid w-full max-w-[1280px] gap-10 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-12 lg:gap-14 lg:px-8 lg:py-[80px]">
+          <div className="container-page section grid gap-10 lg:grid-cols-12 lg:gap-14">
             <aside className="lg:col-span-4">
               <div className="lg:sticky lg:top-28">
                 <p className="mono-eyebrow text-muted-foreground">HOW IT WORKS</p>
@@ -179,7 +188,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Sear
 
         {/* Quick answers */}
         <section className="border-t border-hairline bg-[var(--app-muted)]">
-          <div className="mx-auto grid w-full max-w-[1280px] gap-10 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-12 lg:gap-14 lg:px-8">
+          <div className="container-page section grid gap-10 lg:grid-cols-12 lg:gap-14">
             <header className="lg:col-span-4">
               <p className="mono-eyebrow text-muted-foreground">BEFORE YOU WRITE</p>
               <h2 className="display-lg mt-4 text-foreground">Quick answers.</h2>

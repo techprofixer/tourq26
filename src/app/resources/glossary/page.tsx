@@ -44,7 +44,7 @@ export default async function GlossaryPage() {
       <MarketingHeader />
       <main id="main-content">
         <section className="hero-band">
-          <div className="relative z-10 mx-auto w-full max-w-[1280px] px-4 pt-32 pb-16 sm:px-6 sm:pt-36 sm:pb-20 lg:px-8 lg:pt-40">
+          <div className="container-page section-hero relative z-10">
             <p className="mono-eyebrow text-white/55">RESOURCES</p>
             <h1 className="display-xxl mt-5 max-w-[20ch] text-white">Software glossary.</h1>
             <p className="mt-6 max-w-2xl text-[17px] leading-[1.5] text-white/70">
@@ -54,7 +54,7 @@ export default async function GlossaryPage() {
         </section>
 
         <section className="band-light border-t border-hairline">
-          <div className="mx-auto w-full max-w-[1280px] px-4 py-16 sm:px-6 lg:px-8 lg:py-[80px]">
+          <div className="container-page section">
             <dl className="grid gap-6 sm:grid-cols-2">
               {glossaryTerms.map((t) => (
                 <div key={t.slug} id={t.slug} className="card-flat scroll-mt-24">

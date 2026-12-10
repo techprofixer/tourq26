@@ -29,7 +29,7 @@ export default async function Footer() {
       </h2>
 
       {/* Brand summary + columns */}
-      <div className="mx-auto w-full max-w-[1280px] px-4 pt-16 pb-12 sm:px-6 sm:pt-20 lg:px-8 lg:pt-[80px]">
+      <div className="container-page section">
         <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
           <div className="lg:col-span-4">
             <Link

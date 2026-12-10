@@ -116,7 +116,7 @@ export async function buildLlmsTxtBody(): Promise<string> {
 
 > ${site.defaultDescription}
 
-${site.siteName} is a software engineering studio (mobile apps, web, AI integration, consulting). This file is a curated index for language models and agents; canonical content lives on the linked pages. For the full text of every page in one file, fetch [llms-full.txt](${base}/llms-full.txt).
+${site.siteName} builds custom software, mobile apps, web platforms, API integrations and AI-powered automation, and provides technology consulting, for startups, enterprises and growing businesses. This file is a curated index for language models and agents; canonical content lives on the linked pages. For the full text of every page in one file, fetch [llms-full.txt](${base}/llms-full.txt).
 
 ${extra ? `${extra}\n\n` : ""}## Company
 
@@ -124,7 +124,9 @@ ${companyLinks.join("\n")}
 
 ${cmsSections(cmsPages, base)}${section(
     "Case studies",
-    caseStudies.map((c) => linkLine(c.title, `${base}/case-studies/${c.slug}`, c.description)),
+    caseStudies.map((c) =>
+      linkLine(c.title, `${base}/case-studies/${c.slug}`, `${c.illustrative ? "(Illustrative example) " : ""}${c.description ?? ""}`),
+    ),
   )}${section(
     "Blog",
     blog.slice(0, 100).map((p) => linkLine(p.title, `${base}/blog/${p.slug}`, p.description)),
@@ -210,6 +212,11 @@ export async function buildLlmsFullTxtBody(): Promise<string> {
   const doc = (title: string, url: string, updated: string | undefined, body: string) =>
     `## ${title}\n\nURL: ${url}${updated ? `\nUpdated: ${updated.slice(0, 10)}` : ""}\n\n${body.trim()}`;
 
+  // Core marketing pages first so they survive truncation.
+  docs.push(
+    doc("About", `${base}/about`, undefined, `${site.defaultDescription}\n\nWe build custom software, mobile apps, web platforms, API integrations and AI-powered automation, and offer technology consulting for startups, enterprises and growing businesses.`),
+    doc("Contact", `${base}/contact`, undefined, `Start a project or ask a question: ${base}/contact. Typical reply within one business day.`),
+  );
   for (const p of cmsPages) {
     docs.push(
       doc(p.title, `${base}${p.path}`, p.updatedAt.toISOString(), blocksToMarkdown(getPageBlocks(p))),
@@ -224,9 +231,14 @@ export async function buildLlmsFullTxtBody(): Promise<string> {
   }
 
   let body = `# ${site.siteName}\n\n> ${site.defaultDescription}\n\nFull text of ${site.siteName}'s public pages for language models. Index: ${base}/llms.txt\n\n`;
+  let included = 0;
   for (const d of docs) {
     if (body.length + d.length > FULL_TXT_MAX_CHARS) break;
     body += `${d}\n\n---\n\n`;
+    included++;
+  }
+  if (included < docs.length) {
+    body += `> Truncated: ${docs.length - included} further documents are listed in ${base}/llms.txt.\n`;
   }
   return body;
 }

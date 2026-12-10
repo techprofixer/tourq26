@@ -72,11 +72,11 @@ export function makeHubPage(opts: {
     return (
       <div className="min-h-screen bg-background">
         <JsonLd data={breadcrumbListJsonLd(siteUrl, [{ name: "Home", path: "/" }, { name: opts.title, path: prefix }])} />
-        <JsonLd data={webPageJsonLd({ siteUrl, path: prefix, name: `${opts.title} | Torq Studio`, description: opts.description })} />
+        <JsonLd data={webPageJsonLd({ siteUrl, path: prefix, name: `${opts.title} | Torq Studio`, description: opts.description, type: "CollectionPage" })} />
         <MarketingHeader />
         <main id="main-content">
           <section className="hero-band hero-grid">
-            <div className="relative z-10 mx-auto grid w-full max-w-[1280px] gap-10 px-4 pb-16 pt-32 sm:px-6 sm:pt-36 lg:grid-cols-12 lg:px-8 lg:pb-20 lg:pt-40">
+            <div className="container-page section-hero relative z-10 grid gap-10 lg:grid-cols-12">
               <div className="lg:col-span-8">
                 <p className="mono-eyebrow text-white/55">{opts.eyebrow}</p>
                 <h1 className="display-xxl mt-5 max-w-[18ch] text-white">{opts.title}</h1>
@@ -98,7 +98,7 @@ export function makeHubPage(opts: {
           {opts.prose ? <SupportingProseSection {...opts.prose} /> : null}
 
           <section className="band-light border-t border-hairline">
-            <div className="mx-auto w-full max-w-[1280px] px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-[80px]">
+            <div className="container-page section">
               {items.length === 0 ? (
                 <p className="text-muted-foreground">
                   Hub pages will appear after CMS entities are seeded and published.

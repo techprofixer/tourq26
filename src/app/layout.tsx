@@ -2,8 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { readSiteContent } from "@/lib/content";
-import FloatingWhatsApp from "@/components/FloatingWhatsApp";
-import FloatingChatWidget from "@/components/FloatingChatWidget";
+import FloatingWidgets from "@/components/FloatingWidgets";
 import MetaPixel from "@/components/MetaPixel";
 import GoogleAnalytics from "@/components/GoogleAnalytics";
 import AnalyticsClickTracker from "@/components/AnalyticsClickTracker";
@@ -73,7 +72,7 @@ export async function generateMetadata(): Promise<Metadata> {
       : {}),
     openGraph: {
       type: "website",
-      locale: "en_IN",
+      locale: "en_US",
       url: siteUrl,
       siteName: site.siteName,
       title: site.ogTitle,
@@ -134,11 +133,11 @@ export default async function RootLayout({
     url: siteUrl,
     description: site.defaultDescription,
     publisher: { "@id": organizationId(siteUrl) },
-    inLanguage: "en-IN",
+    inLanguage: "en",
   };
 
   return (
-    <html lang="en-IN" data-scroll-behavior="smooth">
+    <html lang="en" data-scroll-behavior="smooth">
       {googleFontsSlugs.length || themeCss ? (
         <head>
           {googleFontsSlugs.length ? (
@@ -189,8 +188,7 @@ export default async function RootLayout({
         <AnalyticsClickTracker />
         <UtmCapture />
         {children}
-        {showWhatsApp ? <FloatingWhatsApp /> : null}
-        {showChatAssistant ? <FloatingChatWidget /> : null}
+        <FloatingWidgets whatsapp={showWhatsApp} chat={showChatAssistant} />
       </body>
     </html>
   );

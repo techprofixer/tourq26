@@ -28,7 +28,7 @@
  * Components consume tokens through the semantic Tailwind utilities exposed
  * via `@theme inline` (`bg-background`, `text-foreground`, `border-hairline`,
  * `font-display`, `font-mono`, etc.) or via raw `var(--…)` for brand-fixed
- * surfaces such as `--brand-canvas-dark` / `--brand-mint`.
+ * surfaces such as `--brand-canvas-dark` / `--brand-accent`.
  */
 
 /* -------------------------------------------------------------------------- */
@@ -50,10 +50,10 @@
   --radius-full: 9999px;
 
   /* Brand palette — invariant across themes */
-  --brand-orange: #2f63b8; /* Torq Blue */
-  --brand-magenta: #ffd100; /* Torq Yellow */
-  --brand-periwinkle: #2f63b8; /* Torq Blue */
-  --brand-mint: #ffd100; /* Torq Yellow */
+  --brand-secondary: #2f63b8; /* Torq Blue */
+  --brand-accent-2: #ffd100; /* Torq Yellow */
+  --brand-secondary-2: #2f63b8; /* Torq Blue */
+  --brand-accent: #ffd100; /* Torq Yellow */
   --brand-canvas-dark: #050505; /* Torq Black */
   --brand-surface-dark-soft: #1f1f1f;
   --brand-hairline-on-dark: #141414;
@@ -61,9 +61,9 @@
   /* Brand gradient — used as the single decorative chrome */
   --brand-gradient: linear-gradient(
     100deg,
-    var(--brand-orange) 0%,
-    var(--brand-magenta) 48%,
-    var(--brand-periwinkle) 100%
+    var(--brand-secondary) 0%,
+    var(--brand-accent-2) 48%,
+    var(--brand-secondary-2) 100%
   );
 }
 
@@ -86,15 +86,16 @@ html {
   --app-primary-fg: #ffffff;
   --app-primary-muted: rgba(5, 5, 5, 0.06);
 
-  --app-accent: var(--brand-mint);
+  --app-accent: var(--brand-accent);
   --app-accent-fg: #050505;
   --app-accent-hover: #e6bc00;
-  --app-accent-muted: rgba(255, 209, 0, 0.18);
+  --app-accent-muted: color-mix(in srgb, var(--brand-accent) 18%, transparent);
 
   --app-ring: rgba(5, 5, 5, 0.45);
   --app-destructive: #dc2626;
   --app-destructive-fg: #ffffff;
   --app-success: #059669;
+  --app-warning: #b45309;
   --app-glass-bg: rgba(255, 255, 255, 0.85);
   --app-glass-border: rgba(0, 0, 0, 0.06);
   --app-whatsapp: #25d366;
@@ -135,6 +136,7 @@ html {
   --color-destructive: var(--app-destructive);
   --color-destructive-foreground: var(--app-destructive-fg);
   --color-success: var(--app-success);
+  --color-warning: var(--app-warning);
   --color-whatsapp: var(--app-whatsapp);
   --color-whatsapp-foreground: var(--app-whatsapp-foreground);
 
@@ -303,18 +305,18 @@ textarea:focus-visible {
   opacity: 0.55;
   background: linear-gradient(
     100deg,
-    rgba(47, 99, 184, 0.9) 0%,
-    rgba(255, 209, 0, 0.65) 50%,
-    rgba(47, 99, 184, 0.6) 100%
+    color-mix(in srgb, var(--brand-secondary) 90%, transparent) 0%,
+    color-mix(in srgb, var(--brand-accent) 65%, transparent) 50%,
+    color-mix(in srgb, var(--brand-secondary) 60%, transparent) 100%
   );
 }
 .brand-ribbon > .ribbon-inner {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse 50% 35% at 30% 30%, rgba(47, 99, 184, 0.55), transparent 70%),
-    radial-gradient(ellipse 45% 30% at 70% 60%, rgba(255, 209, 0, 0.5), transparent 70%),
-    radial-gradient(ellipse 55% 40% at 50% 85%, rgba(47, 99, 184, 0.55), transparent 70%);
+    radial-gradient(ellipse 50% 35% at 30% 30%, color-mix(in srgb, var(--brand-secondary) 55%, transparent), transparent 70%),
+    radial-gradient(ellipse 45% 30% at 70% 60%, color-mix(in srgb, var(--brand-accent) 50%, transparent), transparent 70%),
+    radial-gradient(ellipse 55% 40% at 50% 85%, color-mix(in srgb, var(--brand-secondary) 55%, transparent), transparent 70%);
   mix-blend-mode: screen;
 }
 
@@ -340,6 +342,12 @@ textarea:focus-visible {
     transform 0.18s ease;
   white-space: nowrap;
 }
+@media (pointer: coarse) {
+  .btn-base,
+  .form-modern .form-chip {
+    min-height: var(--tap-min);
+  }
+}
 .btn-base:disabled {
   opacity: 0.55;
   cursor: not-allowed;
@@ -354,7 +362,7 @@ textarea:focus-visible {
 }
 
 .btn-mint {
-  background-color: var(--brand-mint);
+  background-color: var(--brand-accent);
   color: var(--app-accent-fg);
 }
 .btn-mint:hover:not(:disabled) {
@@ -470,6 +478,44 @@ textarea:focus-visible {
 }
 .text-input::placeholder {
   color: var(--app-muted-fg);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Layout primitives. One place to tune page width and vertical rhythm.         */
+/* -------------------------------------------------------------------------- */
+:root {
+  --container-max: 1280px;
+  --section-y: clamp(40px, 5.5vw, 56px); /* compact section rhythm */
+  --hero-pt: clamp(96px, 10vw, 112px); /* clears the 64px fixed header */
+  --hero-pb: clamp(40px, 5vw, 64px);
+  --banner-h: 40px;
+  --tap-min: 44px;
+}
+.container-page {
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+@media (min-width: 640px) {
+  .container-page {
+    padding-inline: 1.5rem;
+  }
+}
+@media (min-width: 1024px) {
+  .container-page {
+    padding-inline: 2rem;
+  }
+}
+.section {
+  padding-block: var(--section-y);
+}
+.section-hero {
+  padding-top: var(--hero-pt);
+  padding-bottom: var(--hero-pb);
+}
+.section-hero-banner {
+  padding-top: calc(var(--hero-pt) + var(--banner-h));
 }
 
 /* -------------------------------------------------------------------------- */
@@ -716,14 +762,14 @@ textarea:focus-visible {
   height: 460px;
   right: -80px;
   top: -120px;
-  background: rgba(47, 99, 184, 0.55);
+  background: color-mix(in srgb, var(--brand-secondary) 55%, transparent);
 }
 .hero-orb-b {
   width: 380px;
   height: 380px;
   left: -100px;
   bottom: -140px;
-  background: rgba(255, 209, 0, 0.22);
+  background: color-mix(in srgb, var(--brand-accent) 22%, transparent);
   animation-delay: -9s;
 }
 @keyframes orb-drift {
@@ -737,7 +783,7 @@ textarea:focus-visible {
   height: 7px;
   width: 7px;
   border-radius: 9999px;
-  background: #22c55e;
+  background: var(--app-success);
 }
 .pulse-dot::after {
   content: "";
@@ -822,13 +868,13 @@ textarea:focus-visible {
   inset: 0;
   z-index: -1;
   border-radius: inherit;
-  background: radial-gradient(340px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 209, 0, 0.16), transparent 62%);
+  background: radial-gradient(340px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--brand-accent) 16%, transparent), transparent 62%);
   opacity: 0;
   transition: opacity 0.25s ease;
   pointer-events: none;
 }
 .band-dark .spotlight-card::before {
-  background: radial-gradient(340px circle at var(--mx, 50%) var(--my, 50%), rgba(47, 99, 184, 0.35), transparent 62%);
+  background: radial-gradient(340px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--brand-secondary) 35%, transparent), transparent 62%);
 }
 .spotlight-card:hover::before {
   opacity: 1;
@@ -897,8 +943,8 @@ textarea:focus-visible {
   border-color: var(--app-fg);
 }
 .faq-item[open] .faq-icon {
-  background: var(--brand-mint);
-  border-color: var(--brand-mint);
+  background: var(--brand-accent);
+  border-color: var(--brand-accent);
 }
 .faq-item[open] .faq-icon::after {
   transform: translate(-50%, -50%) rotate(0deg);
@@ -934,6 +980,14 @@ textarea:focus-visible {
     animation: none;
     width: var(--w);
   }
+  /* Marquee falls back to a static wrapped row without the duplicated copy. */
+  .marquee-track {
+    flex-wrap: wrap;
+    width: auto;
+  }
+  .marquee-track [data-clone] {
+    display: none;
+  }
   .reveal-hidden,
   .reveal-shown {
     transition: none;
@@ -946,94 +1000,6 @@ textarea:focus-visible {
   .card-hover:hover {
     transform: none;
   }
-}
-
-/* -------------------------------------------------------------------------- */
-/* Hub Q&A — scoped hub theme (kept to avoid regressing interview UI)         */
-/* -------------------------------------------------------------------------- */
-#hub-root[data-hub-theme="dark"] .hub-qa-inline-code {
-  background-color: rgba(244, 63, 94, 0.22);
-  color: #fecdd3;
-}
-#hub-root[data-hub-theme="light"] .hub-qa-inline-code {
-  background-color: #ffe4e6;
-  color: #881337;
-}
-#hub-root[data-hub-theme="dark"] .hub-qa-link {
-  color: #fbbf24;
-}
-#hub-root[data-hub-theme="dark"] .hub-qa-link:hover {
-  color: #fde68a;
-}
-#hub-root[data-hub-theme="light"] .hub-qa-link {
-  color: #b45309;
-}
-#hub-root[data-hub-theme="light"] .hub-qa-link:hover {
-  color: #92400e;
-}
-
-.hub-btn-primary {
-  background-color: var(--hub-primary, #000000);
-  color: var(--hub-primary-foreground, #ffffff);
-  transition: background-color 0.15s ease, transform 0.2s ease;
-}
-.hub-btn-primary:hover {
-  background-color: var(--hub-primary-hover, #1a1a1a);
-}
-.hub-text-accent {
-  color: var(--hub-primary, #000000);
-}
-.hub-text-accent:hover {
-  color: var(--hub-primary-hover, #1a1a1a);
-}
-
-#hub-root[data-hub-theme="dark"] .hub-hero-highlight {
-  background-color: rgba(250, 204, 21, 0.22);
-  color: #fef08a;
-}
-#hub-root[data-hub-theme="light"] .hub-hero-highlight {
-  background-color: rgba(254, 240, 138, 0.95);
-  color: #1c1917;
-}
-#hub-root[data-hub-theme="dark"] .hub-fs-row:hover {
-  background-color: rgba(255, 255, 255, 0.045);
-}
-#hub-root[data-hub-theme="light"] .hub-fs-row:hover {
-  background-color: rgba(0, 0, 0, 0.035);
-}
-
-#hub-root[data-hub-theme="dark"] .hub-swatch-amber {
-  background-color: rgba(245, 158, 11, 0.22);
-  color: #fcd34d;
-}
-#hub-root[data-hub-theme="dark"] .hub-swatch-sky {
-  background-color: rgba(14, 165, 233, 0.2);
-  color: #7dd3fc;
-}
-#hub-root[data-hub-theme="dark"] .hub-swatch-emerald {
-  background-color: rgba(16, 185, 129, 0.2);
-  color: #6ee7b7;
-}
-#hub-root[data-hub-theme="dark"] .hub-swatch-purple {
-  background-color: rgba(168, 85, 247, 0.2);
-  color: #d8b4fe;
-}
-
-#hub-root[data-hub-theme="light"] .hub-swatch-amber {
-  background-color: #fef3c7;
-  color: #92400e;
-}
-#hub-root[data-hub-theme="light"] .hub-swatch-sky {
-  background-color: #e0f2fe;
-  color: #075985;
-}
-#hub-root[data-hub-theme="light"] .hub-swatch-emerald {
-  background-color: #d1fae5;
-  color: #065f46;
-}
-#hub-root[data-hub-theme="light"] .hub-swatch-purple {
-  background-color: #f3e8ff;
-  color: #6b21a8;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -1291,7 +1257,7 @@ textarea:focus-visible {
   transition: border-color 0.2s ease, transform 0.2s ease;
 }
 .outcome-card:hover {
-  border-color: var(--brand-mint);
+  border-color: var(--brand-accent);
   transform: translateY(-2px);
 }
 .timeline-step {

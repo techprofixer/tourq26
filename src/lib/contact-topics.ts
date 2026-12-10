@@ -6,6 +6,9 @@
 
 export const CONTACT_EMAIL = "connect@torqstudio.com";
 
+/** Default byline for posts and pages without an explicit author. */
+export const DEFAULT_AUTHOR_NAME = "Faizan";
+
 export const PROJECT_TOPICS = [
   { key: "mobile", label: "Mobile app" },
   { key: "web", label: "Web / API" },

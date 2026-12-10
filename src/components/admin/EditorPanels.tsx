@@ -6,7 +6,7 @@ export function StatusPill({ status }: { status: "draft" | "published" }) {
   return (
     <span
       className={`mono-label inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 ${
-        isPub ? "bg-[color:var(--brand-mint)] text-[color:var(--app-fg)]" : "bg-muted text-muted-foreground"
+        isPub ? "bg-[color:var(--brand-accent)] text-[color:var(--app-fg)]" : "bg-muted text-muted-foreground"
       }`}
     >
       <span

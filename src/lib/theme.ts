@@ -196,8 +196,8 @@ export function buildThemeVars(theme: Partial<ThemeInput>): ThemeVars {
   const accent = parseHex(theme.colorAccent ?? "");
   if (accent) {
     const hex = toHex(accent);
-    vars["--brand-mint"] = hex;
-    vars["--brand-magenta"] = hex;
+    vars["--brand-accent"] = hex;
+    vars["--brand-accent-2"] = hex;
     vars["--app-accent"] = hex;
     vars["--app-accent-hover"] = hoverOf(accent);
     vars["--app-accent-fg"] = readableOn(hex);
@@ -207,8 +207,8 @@ export function buildThemeVars(theme: Partial<ThemeInput>): ThemeVars {
   const secondary = parseHex(theme.colorSecondary ?? "");
   if (secondary) {
     const hex = toHex(secondary);
-    vars["--brand-orange"] = hex;
-    vars["--brand-periwinkle"] = hex;
+    vars["--brand-secondary"] = hex;
+    vars["--brand-secondary-2"] = hex;
   }
 
   // Declared explicitly (not only via globals.css) because a custom property's var() references

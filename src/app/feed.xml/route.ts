@@ -23,6 +23,7 @@ export async function GET() {
           path: `/blog/${p.slug}`,
           title: p.title,
           description: p.description,
+          body: p.body,
           date: p.dateUpdated ?? p.date,
           category: "Blog",
         }))
@@ -34,12 +35,13 @@ export async function GET() {
     .slice(0, 30);
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
 <channel>
 <title>${esc(site.siteName)}</title>
 <link>${esc(baseUrl)}</link>
 <description>${esc(site.defaultDescription)}</description>
-<language>en-IN</language>
+<language>en</language>
+<lastBuildDate>${new Date(items[0]?.ts ?? Date.now()).toUTCString()}</lastBuildDate>
 <atom:link href="${esc(baseUrl)}/feed.xml" rel="self" type="application/rss+xml"/>
 ${items
   .map(
@@ -50,7 +52,7 @@ ${items
 <pubDate>${new Date(i.ts).toUTCString()}</pubDate>
 <category>${esc(i.category)}</category>
 <description>${esc(i.description ?? "")}</description>
-</item>`,
+${i.body ? `<content:encoded><![CDATA[${i.body.replace(/]]>/g, "]]&gt;")}]]></content:encoded>\n` : ""}</item>`,
   )
   .join("\n")}
 </channel>
